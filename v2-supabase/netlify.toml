@@ -1,0 +1,11 @@
+# Netlify — site tĩnh, không cần bước build.
+[build]
+  publish = "."
+
+# Tránh để trình duyệt đoán sai kiểu nội dung.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"

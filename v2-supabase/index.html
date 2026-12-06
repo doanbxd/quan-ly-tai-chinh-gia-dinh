@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý tài chính gia đình — v2.1 dùng chung</title>
+<!--
+  Quản lý tài chính gia đình v1.0 — 2026-12-06
+  Bản 1 GIA ĐÌNH, dùng ngay, KHÔNG đăng nhập, KHÔNG máy chủ, KHÔNG Supabase.
+  Dữ liệu chỉ lưu trong trình duyệt của anh (localStorage), sao lưu bằng JSON/CSV.
+  Mở rộng sau: thêm đăng nhập + đồng bộ nhiều máy thì gắn Supabase vào đúng
+  chỗ load/save, giữ nguyên toàn bộ giao diện và dữ liệu đã có.
+  Cách dùng: nhấp đúp file này, hoặc kéo lên Netlify Drop (file tĩnh, 1 file).
+-->
+<style>
+  :root { --green:#14532d; --green2:#166534; --green-bright:#15803d; --bg:#f1f5f1; --card:#fff; --muted:#64748b; --red:#b91c1c; --red-bright:#dc2626; --amber:#92400e; --amber-bright:#d97706; --border:#dbe4db; --ink:#1e293b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:linear-gradient(135deg,#14532d,#166534 60%,#15803d); color:#fff; padding:18px 20px; }
+  header h1 { margin:0; font-size:20px; }
+  header p { margin:4px 0 0; opacity:.9; font-size:13px; }
+  main { max-width:1060px; margin:0 auto; padding:18px 14px 60px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:16px; box-shadow:0 1px 3px rgba(20,83,45,.06); }
+  .card h2 { margin:0 0 6px; font-size:18px; }
+  .muted { color:var(--muted); font-size:13px; }
+  label { display:block; font-size:13px; font-weight:600; margin:10px 0 4px; }
+  input, select, textarea { width:100%; padding:11px; border:1px solid #cbd5c9; border-radius:9px; font-size:16px; background:#fff; }
+  input:focus, select:focus { outline:2px solid #86efac; border-color:var(--green2); }
+  button { background:var(--green2); color:#fff; border:0; padding:11px 18px; border-radius:999px; font-weight:700; cursor:pointer; font-size:15px; min-height:44px; }
+  button.secondary { background:#e2e8e0; color:var(--ink); }
+  button.danger { background:var(--red); }
+  button:disabled { opacity:.55; cursor:not-allowed; }
+  #txSubmit.chi { background:var(--red); }
+  .row { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  @media (max-width:700px) { .row { grid-template-columns:1fr; } }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  @media (max-width:700px) { .kpis { grid-template-columns:1fr 1fr; } }
+  .kpi { background:#f8faf8; border:1px solid var(--border); border-radius:12px; padding:12px; }
+  .kpi b { font-size:clamp(17px,4.5vw,21px); display:block; overflow-wrap:anywhere; }
+  .kpi b.neg { color:var(--red); }
+  .kpi.in b { color:var(--green-bright); }
+  .kpi.out b { color:var(--red-bright); }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; }
+  .tabs button { margin-right:0; margin-bottom:0; min-height:40px; }
+  .tabs button.active { outline:3px solid #bbf7d0; }
+  .tabs button:not(.active) { background:#e2e8e0; color:#1e293b; }
+  @media (max-width:700px) { .tabs { flex-wrap:wrap; } }
+  .chip { padding:7px 12px; font-size:14px; min-height:36px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid #e5e7eb; vertical-align:top; }
+  td button { padding:6px 10px; font-size:13px; min-height:32px; margin:1px 2px 1px 0; }
+  .amt { white-space:nowrap; font-weight:700; }
+  .amt-in { color:var(--green-bright); }
+  .amt-out { color:var(--red-bright); }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:1px; }
+  .bar { height:12px; background:#e5e7eb; border-radius:999px; overflow:hidden; }
+  .bar > div { height:100%; background:var(--green2); }
+  .bar > div.over { background:var(--red); }
+  .bar > div.near { background:var(--amber-bright); }
+  .bar.thin { height:8px; }
+  .warn { border-left:5px solid var(--amber-bright); background:#fffbeb; padding:10px 12px; border-radius:8px; margin:8px 0; }
+  .danger-box { border-left:5px solid var(--red); background:#fef2f2; padding:10px 12px; border-radius:8px; margin:8px 0; }
+  .ok { border-left:5px solid var(--green2); background:#f0fdf4; padding:10px 12px; border-radius:8px; margin:8px 0; }
+  .empty { background:#f8faf8; border:1px dashed #cbd5c9; border-radius:10px; padding:14px; }
+  #toast { position:fixed; left:50%; transform:translateX(-50%); bottom:18px; background:#111827; color:#fff; padding:10px 16px; border-radius:999px; display:none; z-index:50; max-width:92vw; text-align:center; }
+  #toast button { padding:4px 12px; margin-left:8px; font-size:13px; min-height:28px; }
+  .hidden { display:none !important; }
+  .flex { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .small { font-size:12px; }
+  .overview { border:2px solid #bbf7d0; background:linear-gradient(180deg,#f0fdf4,#fff); }
+  .ov-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:8px; }
+  .ov { background:#fff; border:1px solid var(--border); border-radius:12px; padding:12px; }
+  .ov b { font-size:clamp(17px,4.5vw,21px); display:block; overflow-wrap:anywhere; }
+  @media (max-width:700px) {
+    .ov-grid { grid-template-columns:1fr; }
+    th:nth-child(4), td:nth-child(4) { display:none; }
+    table { font-size:13px; }
+    th, td { padding:7px 4px; }
+    main { padding:12px 10px 48px; }
+    .card { padding:14px; }
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js?v=20261207"></script>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="familyTitle">Quản lý tài chính gia đình</h1>
+    <p>Bản dùng chung 1 gia đình — v2.1 · Mỗi người 1 tài khoản, chung 1 sổ · Dữ liệu lưu trên Supabase.</p>
+  </div>
+  <div class="flex" id="headerActions">
+    <span id="whoami" class="small"></span>
+    <button id="logoutBtn" class="secondary hidden" type="button">Đăng xuất</button>
+  </div>
+</header>
+
+<main>
+
+  <div id="setupView" class="card hidden">
+    <h2>Chưa cấu hình Supabase</h2>
+    <p>Ứng dụng này chưa kết nối được máy chủ vì <b>config.js</b> vẫn còn giá trị placeholder.</p>
+    <p class="muted">Làm theo README.md: tạo project Supabase miễn phí, chạy file supabase/schema.sql, rồi điền Project URL và anon key thật vào config.js. Không dùng service_role key ở đây.</p>
+  </div>
+
+  <div id="loadingView" class="card"><p>Đang tải…</p></div>
+
+  <section id="authView" class="card hidden">
+    <h2>Đăng nhập / Đăng ký</h2>
+    <p class="muted">Mỗi người trong nhà đăng ký 1 tài khoản riêng bằng email và mật khẩu. Đăng nhập xong, anh tạo gia đình mới (làm Chủ hộ) hoặc xin vào gia đình đã có bằng mã mời. Tài khoản dùng được ngay, không cần ai duyệt tài khoản.</p>
+    <div class="tabs">
+      <button type="button" id="tabLogin" class="active">Đăng nhập</button>
+      <button type="button" id="tabRegister" class="secondary">Đăng ký tài khoản mới</button>
+    </div>
+    <form id="authForm">
+      <div id="nameField" class="hidden">
+        <label for="authName">Họ tên</label>
+        <input id="authName" type="text" placeholder="Ví dụ: Đoàn">
+      </div>
+      <label for="authEmail">Email</label>
+      <input id="authEmail" type="email" required placeholder="ban@example.com">
+      <label for="authPass">Mật khẩu</label>
+      <input id="authPass" type="password" required minlength="6" placeholder="Tối thiểu 6 ký tự">
+      <div style="margin-top:14px" class="flex">
+        <button id="authSubmit" type="submit">Đăng nhập</button>
+        <button id="forgotBtn" type="button" class="secondary">Quên mật khẩu</button>
+      </div>
+      <p id="authMsg" class="muted"></p>
+    </form>
+  </section>
+
+  <section id="noFamilyView" class="card hidden">
+    <h2>Chưa thuộc gia đình nào</h2>
+    <p class="muted">Anh có thể tạo gia đình mới và làm Chủ hộ, hoặc xin vào gia đình đã có bằng mã mời của chủ hộ.</p>
+    <form id="createFamilyForm">
+      <label for="newFamilyName">Tên gia đình mới</label>
+      <input id="newFamilyName" type="text" required placeholder="Ví dụ: Nhà anh Đoàn">
+      <div style="margin-top:12px"><button type="submit">Tạo gia đình và làm chủ hộ</button></div>
+    </form>
+    <hr>
+    <form id="joinFamilyForm">
+      <label for="inviteCode">Mã mời của gia đình muốn xin vào</label>
+      <input id="inviteCode" type="text" required placeholder="Ví dụ: A1B2C3D4">
+      <div style="margin-top:12px"><button type="submit" class="secondary">Gửi đơn xin vào gia đình</button></div>
+      <p id="joinMsg" class="muted"></p>
+    </form>
+    <div id="myJoinRequests"></div>
+  </section>
+
+  <section id="appView" class="hidden">
+  <!-- 1. THÊM GIAO DỊCH Ở ĐẦU TRANG -->
+  <section class="card" id="addCard">
+    <h2>Thêm giao dịch</h2>
+    <p class="muted">Ghi một khoản thu hoặc chi. Chọn loại trước, danh mục sẽ đổi theo.</p>
+    <form id="txForm">
+      <div class="row">
+        <div>
+          <label for="txType">Loại</label>
+          <select id="txType"><option value="chi">Chi tiêu</option><option value="thu">Thu nhập</option></select>
+        </div>
+        <div>
+          <label for="txCategory">Danh mục</label>
+          <select id="txCategory"></select>
+        </div>
+        <div>
+          <label for="txAmount">Số tiền (VND)</label>
+          <input id="txAmount" type="number" min="1" required placeholder="Ví dụ: 350000" inputmode="numeric">
+          <div id="amountPreview" class="muted small" style="margin-top:4px"></div>
+          <div class="flex" style="margin-top:8px">
+            <button type="button" class="secondary chip" data-amt="50000">50k</button>
+            <button type="button" class="secondary chip" data-amt="100000">100k</button>
+            <button type="button" class="secondary chip" data-amt="200000">200k</button>
+            <button type="button" class="secondary chip" data-amt="500000">500k</button>
+            <button type="button" class="secondary chip" data-amt="1000000">1tr</button>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="txDate">Ngày</label>
+          <input id="txDate" type="date" required>
+        </div>
+        <div>
+          <label for="txMember">Thành viên</label>
+          <select id="txMember"></select>
+        </div>
+        <div>
+          <label for="txContent">Nội dung thu chi</label>
+          <input id="txContent" type="text" placeholder="Ví dụ: Đi chợ, tiền học thêm...">
+        </div>
+      </div>
+      <div style="margin-top:14px" class="flex">
+        <button id="txSubmit" type="submit">+ Thêm giao dịch</button>
+        <button id="txCancelEdit" type="button" class="secondary hidden">Hủy sửa</button>
+      </div>
+      <p id="txMsg" class="muted"></p>
+    </form>
+    <p id="viewerNote" class="muted hidden">Tài khoản của anh có vai trò Người xem trong gia đình này nên chỉ xem, không ghi được giao dịch.</p>
+  </section>
+
+  <!-- TỔNG QUAN NHANH: hôm nay + tháng này -->
+  <section class="card overview" id="overviewCard">
+    <h2>Hôm nay &amp; tháng này</h2>
+    <div class="ov-grid">
+      <div class="ov"><span class="muted">Hôm nay đã chi</span><b id="ovToday" class="amt-out">0 ₫</b></div>
+      <div class="ov"><span class="muted">Tháng này còn lại</span><b id="ovMonthLeft">0 ₫</b></div>
+      <div class="ov"><span class="muted">Tiết kiệm đạt mục tiêu</span><b id="ovSavePct">—</b><div class="bar thin" style="margin-top:6px"><div id="ovSaveBar" style="width:0%"></div></div></div>
+    </div>
+    <p id="ovTip" class="muted" style="margin:10px 0 0"></p>
+  </section>
+
+  <!-- Kỳ xem + lọc -->
+  <div class="card">
+    <div class="tabs" id="periodTabs">
+      <button type="button" data-period="today">Hôm nay</button>
+      <button type="button" data-period="week">Tuần này</button>
+      <button type="button" data-period="month" class="active">Tháng này</button>
+      <button type="button" data-period="year">Năm nay</button>
+      <button type="button" data-period="all">Tất cả</button>
+      <button type="button" data-period="custom" class="secondary">Tùy chọn ngày…</button>
+    </div>
+    <div id="customRange" class="row hidden">
+      <div><label for="fromDate">Từ ngày</label><input id="fromDate" type="date"></div>
+      <div><label for="toDate">Đến ngày</label><input id="toDate" type="date"></div>
+    </div>
+    <div id="familySelectWrap" class="hidden">
+      <label for="familySelect">Gia đình đang xem</label>
+      <select id="familySelect"></select>
+    </div>
+    <p id="periodLabel" class="muted"></p>
+    <p id="roleNote" class="muted"></p>
+  </div>
+
+  <!-- 2. SỔ GIAO DỊCH -->
+  <section class="card">
+    <h2>Sổ giao dịch</h2>
+    <p id="ledgerSummary" class="muted"></p>
+    <div class="row">
+      <div><label for="searchInput">Tìm theo nội dung, danh mục, thành viên…</label><input id="searchInput" type="text" placeholder="Tìm…"></div>
+      <div><label for="filterType">Loại</label><select id="filterType"><option value="all">Tất cả: thu &amp; chi</option><option value="thu">Chỉ thu</option><option value="chi">Chỉ chi</option></select></div>
+      <div><label for="filterCategory">Danh mục</label><select id="filterCategory"><option value="all">Mọi danh mục</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="filterMember">Thành viên</label><select id="filterMember"><option value="all">Mọi thành viên</option></select></div>
+      <div><label for="sortSelect">Sắp xếp</label><select id="sortSelect"><option value="new">Mới nhất trước</option><option value="old">Cũ nhất trước</option><option value="big">Số tiền lớn trước</option></select></div>
+    </div>
+    <div style="overflow-x:auto; margin-top:12px">
+      <table>
+        <thead><tr><th>Ngày</th><th>Danh mục / Nội dung thu chi</th><th>Thành viên</th><th>Loại</th><th>Số tiền</th><th></th></tr></thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </div>
+    <p id="ledgerEmpty" class="muted empty">Chưa có giao dịch nào trong kỳ này. Ghi khoản đầu tiên ở form phía trên nhé — chỉ mất khoảng 10 giây.</p>
+    <div class="flex" style="margin-top:10px"><button id="showMoreBtn" type="button" class="secondary hidden">Xem thêm</button></div>
+  </section>
+
+  <!-- 3. TỔNG KẾT -->
+  <section class="card">
+    <h2>Tổng kết</h2>
+    <div class="kpis">
+      <div class="kpi in"><span class="muted">Tổng thu (kỳ này)</span><b id="kpiIn">0 ₫</b></div>
+      <div class="kpi out"><span class="muted">Tổng chi (kỳ này)</span><b id="kpiOut">0 ₫</b></div>
+      <div class="kpi"><span class="muted">Còn lại (kỳ này)</span><b id="kpiBalance">0 ₫</b></div>
+      <div class="kpi"><span class="muted">Tỷ lệ tiết kiệm</span><b id="kpiSave">—</b></div>
+    </div>
+    <p class="muted" style="margin-top:10px">Số dư tổng (từ đầu, gồm số dư đầu kỳ): <b id="kpiTotalBalance">0 ₫</b> · Mục tiêu tiết kiệm tháng: <b id="kpiGoal">—</b></p>
+    <div id="goalBarBox" style="margin-top:8px"><div class="bar"><div id="goalBar" style="width:0%"></div></div><p id="goalText" class="muted small" style="margin-top:6px"></p></div>
+    <div id="sampleBox" style="margin-top:14px" class="flex">
+      <button id="createSampleBtn" type="button" class="secondary">Tạo dữ liệu mẫu để thử</button>
+      <button id="deleteAllBtn" type="button" class="danger">Xóa tất cả giao dịch</button>
+      <span class="muted small">Gia đình mới bắt đầu trống. Dữ liệu mẫu chỉ tạo khi anh bấm nút, và xóa được.</span>
+    </div>
+  </section>
+
+  <!-- 4. BIỂU ĐỒ -->
+  <section class="card">
+    <h2>Biểu đồ thu – chi 6 tháng</h2>
+    <canvas id="chart" width="900" height="260" style="width:100%; height:auto; border:1px solid #e5e7eb; border-radius:10px"></canvas>
+    <p id="chartNote" class="muted"></p>
+  </section>
+
+  <!-- 5. CƠ CẤU CHI -->
+  <section class="card">
+    <h2>Cơ cấu chi tiêu</h2>
+    <div id="structure"></div>
+    <h3 style="margin-top:16px; font-size:15px">Chi theo thành viên (tháng này)</h3>
+    <div id="byMember"></div>
+  </section>
+
+  <!-- 6. SO SÁNH -->
+  <section class="card">
+    <h2>So sánh với kỳ trước</h2>
+    <div id="compare"></div>
+  </section>
+
+  <!-- 7. CẢNH BÁO -->
+  <section class="card">
+    <h2>Cảnh báo &amp; lời khuyên</h2>
+    <div id="warnings"></div>
+  </section>
+
+  <!-- 8. NGÂN SÁCH -->
+  <section class="card">
+    <h2>Ngân sách theo danh mục (tháng)</h2>
+    <p class="muted">Danh mục đã dùng từ 80% hạn mức trở lên sẽ hiện cảnh báo ở mục trên.</p>
+    <form id="budgetForm" class="flex">
+      <select id="budgetCategory" style="flex:1; min-width:180px"></select>
+      <input id="budgetLimit" type="number" min="0" required placeholder="Hạn mức (VND)" style="flex:1; min-width:160px">
+      <button type="submit">Lưu ngân sách</button>
+    </form>
+    <div id="budgetList" style="margin-top:12px"></div>
+  </section>
+
+  <!-- 9. KHOẢN CỐ ĐỊNH -->
+  <section class="card">
+    <h2>Khoản cố định hàng tháng</h2>
+    <p class="muted">Lương, tiền nhà, điện nước… — ghi một lần, mỗi tháng bấm 1 nút là tự ghi đủ vào sổ, không ghi trùng.</p>
+    <form id="recForm" class="flex">
+      <select id="recType" style="min-width:110px"><option value="chi">Chi</option><option value="thu">Thu</option></select>
+      <input id="recName" type="text" required placeholder="Tên khoản — ví dụ: Tiền nhà" style="flex:1; min-width:180px">
+      <select id="recCategory" style="min-width:150px"></select>
+      <input id="recAmount" type="number" min="1" required placeholder="Số tiền" style="min-width:140px">
+      <input id="recDay" type="number" min="1" max="28" value="1" title="Ngày ghi trong tháng" style="width:90px">
+      <button type="submit">Thêm khoản cố định</button>
+    </form>
+    <div id="recList" style="margin-top:12px"></div>
+    <div class="flex" style="margin-top:12px">
+      <button id="applyRecBtn" type="button">Ghi các khoản cố định của tháng này</button>
+      <span id="recMsg" class="muted small"></span>
+    </div>
+  </section>
+
+  <!-- 10. CÀI ĐẶT -->
+  <section class="card">
+    <h2>Cài đặt gia đình</h2>
+    <div class="row">
+      <div><label for="setFamilyName">Tên gia đình</label><input id="setFamilyName" type="text" placeholder="Ví dụ: Nhà anh Đoàn"></div>
+      <div><label for="setGoal">Mục tiêu tiết kiệm / tháng (VND)</label><input id="setGoal" type="number" min="0" placeholder="Ví dụ: 5000000"></div>
+      <div><label for="setOpening">Số dư đầu kỳ (VND)</label><input id="setOpening" type="number" placeholder="Tiền đang có lúc bắt đầu dùng app"></div>
+    </div>
+    <div style="margin-top:12px"><button id="saveSettingsBtn" type="button">Lưu cài đặt</button> <span id="settingsMsg" class="muted small"></span></div>
+    <hr>
+    <div class="row">
+      <div>
+        <label for="newCatName">Thêm danh mục chi / thu</label>
+        <div class="flex"><select id="newCatType" style="width:100px"><option value="chi">Chi</option><option value="thu">Thu</option></select><input id="newCatName" type="text" placeholder="Ví dụ: Học phí"><button id="addCatBtn" type="button" class="secondary">Thêm</button></div>
+        <p class="muted small">Danh mục mặc định không xóa được, danh mục tự thêm thì xóa được ở đây sau khi thêm.</p>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="card">
+    <h2>Gia đình &amp; thành viên</h2>
+    <p id="inviteCodeLine" class="muted"></p>
+    <div id="memberListBox"></div>
+    <div id="joinRequestBox"></div>
+    <div style="margin-top:12px" class="flex">
+      <button id="deleteFamilyBtn" type="button" class="danger">Xóa gia đình này</button>
+      <span class="muted small">Chỉ chủ hộ xóa được. Xóa gia đình sẽ xóa luôn sổ, ngân sách, khoản cố định và thành viên của gia đình đó.</span>
+    </div>
+  </section>
+
+  <!-- 11. SAO LƯU -->
+  <section class="card">
+    <h2>Sao lưu</h2>
+    <div class="flex">
+      <button id="exportJsonBtn" type="button">Sao lưu JSON</button>
+      <button id="exportCsvBtn" type="button" class="secondary">Xuất CSV</button>
+      <label class="secondary" style="padding:11px 18px; border-radius:999px; cursor:pointer; font-weight:700">Nhập JSON <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
+    </div>
+    <p id="importMsg" class="muted">Dữ liệu lưu trên Supabase nên mở máy khác vẫn thấy. Sao lưu JSON vẫn nên làm mỗi tuần để phòng khi cần khôi phục. Nhập lại file JSON sẽ thêm giao dịch vào sổ chung, dữ liệu cũ vẫn giữ nguyên.</p>
+    <p class="muted small">Phiên bản v2.1 · 2026-12-07 · Dùng chung 1 gia đình. Giao diện mới: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu.</p>
+  </section>
+  </section>
+</main>
+
+<div id="toast"></div>
+<script src="app.js?v=20261207b"></script>
+</body>
+</html>
