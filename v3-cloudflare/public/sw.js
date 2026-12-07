@@ -1,8 +1,8 @@
-/* QLTC v3.3 — Service Worker.
+/* QLTC v3.7 — Service Worker.
    App shell: cache-first (chỉ file tĩnh, có phiên bản trong tên cache).
    /api/*: network-only — KHÔNG cache dữ liệu, KHÔNG cache phản hồi lỗi.
    Trang điều hướng: network-first, rớt mạng thì dùng lại vỏ app đã cache. */
-const CACHE_NAME = "qltc-v3.6";
+const CACHE_NAME = "qltc-v3.7";
 const APP_SHELL = [
   "/",
   "/index.html",

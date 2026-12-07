@@ -11,7 +11,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Quản lý tài chính gia đình — v3.6 (dùng chung)</title>
+<title>Quản lý tài chính gia đình — v3.7 (dùng chung)</title>
 <!--
   Quản lý tài chính gia đình v3.3 — 2026-12-07
   Bản DÙNG CHUNG, đa gia đình, có đăng nhập, dữ liệu qua API /api/
@@ -22,6 +22,9 @@
   Chạy cùng backend Cloudflare Pages Functions (functions/api/).
   v3.3: logo mới ký tự ₫ to đậm + trang chủ giới thiệu ngay màn hình đăng nhập
   + dùng thử Pro miễn phí 30 ngày (gói dùng thử/Pro/Trọn đời, xem README).
+  v3.7: đưa app ra màn hình điện thoại — dải nhắc Cài đặt app ở màn hình
+  chọn gia đình + nút Cài app + nút ở trang chủ; Android hiện hộp cài gốc,
+  iPhone hướng dẫn 3 bước bằng hình; ẩn hẳn khi đã cài.
   v3.2: PWA (manifest + service worker, cài ra màn hình điện thoại),
   sổ giao dịch dạng thẻ trên điện thoại (≤640px).
 -->
@@ -163,6 +166,20 @@
   .pw-toggle.showing .eye-off { display:block; }
   .pw-toggle.showing .eye-on { display:none; }
   .pw-toggle:focus-visible { outline:2px solid #86efac; border-radius:8px; }
+  /* Cài app ra màn hình điện thoại (mới ở v3.7): dải nhắc + hộp hướng dẫn.
+     Nút "ghost" ở hero trang chủ dùng chung kiểu với nút Đăng nhập. */
+  .home-hero .ghost { background:#fff; color:var(--green2); border:2px solid var(--green2); }
+  .install-banner { display:flex; gap:12px; align-items:center; }
+  .install-banner img { width:48px; height:48px; border-radius:12px; flex:none; }
+  .install-banner .ib-text { flex:1; min-width:0; }
+  @media (max-width:640px) { .install-banner { flex-wrap:wrap; } .install-banner .flex { width:100%; } }
+  #installDialog { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:60; display:flex; align-items:center; justify-content:center; padding:16px; }
+  #installDialog .dlg { max-width:440px; width:100%; max-height:88vh; overflow:auto; margin:0; }
+  .ios-step { display:flex; gap:12px; align-items:flex-start; margin:12px 0; }
+  .ios-step .n { flex:none; width:28px; height:28px; border-radius:50%; background:var(--green2); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; }
+  .ios-step p { margin:2px 0 0; }
+  .ios-phone { display:flex; gap:14px; align-items:center; background:#f8faf8; border:1px solid var(--border); border-radius:12px; padding:12px; margin:12px 0; }
+  .ios-phone svg { flex:none; }
 </style>
 </head>
 <body>
@@ -171,7 +188,7 @@
     <img src="/logo.png" alt="Logo Quản lý tài chính gia đình" class="brand-logo">
     <div class="brand-text">
       <h1 id="familyTitle">Quản lý tài chính gia đình</h1>
-      <p>Bản dùng chung — v3.6 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
+      <p>Bản dùng chung — v3.7 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
     </div>
   </div>
   <div id="familyBar" class="hidden" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center">
@@ -194,6 +211,7 @@
       <button type="button" id="ctaRegister">Đăng ký dùng thử miễn phí</button>
       <button type="button" id="ctaLogin" class="ghost">Đăng nhập</button>
     </div>
+    <div style="margin-top:12px"><button type="button" id="homeInstallBtn" class="ghost">Đưa app ra màn hình điện thoại</button></div>
     <p class="muted small" style="margin-top:12px">Mở link là dùng được trên mọi máy — điện thoại, máy tính đều được.</p>
   </section>
   <section class="card" id="authCard" style="max-width:560px; margin:0 auto 16px">
@@ -284,6 +302,17 @@
 </div>
 
 <div id="familyScreen" class="hidden" style="max-width:1060px; margin:0 auto; padding:18px 14px 60px">
+  <!-- DẢI NHẮC CÀI APP (mới ở v3.7): hiện ngay sau khi đăng nhập, ở đầu
+       màn hình chọn gia đình. Ẩn hẳn khi app đã được cài (chạy ở chế độ
+       standalone), khi đã cài xong, hoặc khi người dùng đã bấm "Để sau"
+       (7 ngày sau mới nhắc lại). -->
+  <div id="installBanner" class="card hidden" style="border:2px solid var(--green2); background:#f0fdf4">
+    <div class="install-banner">
+      <img src="/icon-192.png" alt="Icon app Quản lý tài chính gia đình">
+      <div class="ib-text"><b>Đưa app ra màn hình điện thoại</b><br><span class="muted">Mở app 1 chạm, không cần mở trình duyệt. Cài 1 lần, dùng mãi.</span></div>
+      <div class="flex"><button type="button" id="installBannerBtn">Cài đặt app</button><button type="button" id="installBannerLater" class="secondary">Để sau</button></div>
+    </div>
+  </div>
   <!-- Hộp báo sau khi đăng ký xong (mới ở v3.3): chỉ hiện 1 lần ngay sau
        khi đăng ký thành công, không hiện lại mỗi lần đăng nhập. -->
   <div id="registerNotice" class="card hidden" style="border:2px solid var(--green2); background:#f0fdf4">
@@ -302,7 +331,7 @@
   <section class="card">
     <div class="flex" style="justify-content:space-between">
       <h2 id="familyGreeting" style="margin:0">Xin chào</h2>
-      <span class="flex"><button id="familyUpgradeBtn" type="button">Nâng cấp Pro</button><button id="refreshFamiliesBtn" type="button" class="secondary">Tải lại</button><button id="logoutBtn2" type="button" class="secondary">Đăng xuất</button></span>
+      <span class="flex"><button id="familyUpgradeBtn" type="button">Nâng cấp Pro</button><button id="familyInstallBtn" type="button" class="secondary">Cài app</button><button id="refreshFamiliesBtn" type="button" class="secondary">Tải lại</button><button id="logoutBtn2" type="button" class="secondary">Đăng xuất</button></span>
     </div>
     <p class="muted">Chọn một gia đình để mở sổ, hoặc tạo mới / tham gia bằng mã mời. Bấm "Tải lại" để thấy đơn xin vào mới gửi tới.</p>
     <div id="familyList"></div>
@@ -605,11 +634,23 @@
       <label id="importLabel" class="secondary" style="padding:11px 18px; border-radius:999px; cursor:pointer; font-weight:700">Nhập JSON <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
     </div>
     <p id="importMsg" class="muted">Dữ liệu lưu trên web theo từng gia đình. Anh sao lưu JSON mỗi tuần, giữ file ở chỗ an toàn. Nhập lại file JSON sẽ thêm giao dịch vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
-    <p class="muted small">Phiên bản v3.6 · 2026-12-07 · Khóa hẳn khi hết 30 ngày dùng thử (không còn bản Miễn phí dùng mãi; màn hình khóa + nút Nhắn Zalo; nút "Khóa lại" ở Quản trị) + nút mắt hiện/ẩn mật khẩu ở form đăng nhập/đăng ký/đổi mật khẩu + 3 gói giá xếp lại (Trọn đời ở giữa, gắn "Khuyên dùng"). Trước đó v3.5: hoàn thiện luồng mua gói thủ công (chọn gói hiện hộp trả tiền qua Zalo, mục Quản trị duyệt khách, cột Trạng thái) + Logo mới đồng xu vàng đế cẩm thạch + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí 30 ngày (dùng thử/Pro/Trọn đời). Trước đó v3.2: PWA (cài ra màn hình điện thoại, dùng offline vỏ app) + sổ dạng thẻ trên điện thoại. Trước đó v3.1: quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
+    <p class="muted small">Phiên bản v3.7 · 2026-12-07 · Đưa app ra màn hình điện thoại (dải nhắc Cài đặt app ở màn hình chọn gia đình + nút Cài app + nút ở trang chủ; Android hiện hộp cài gốc của trình duyệt, iPhone hướng dẫn 3 bước bằng hình, ẩn hẳn khi đã cài; bấm "Để sau" thì 7 ngày sau mới nhắc lại). Trước đó v3.6: Khóa hẳn khi hết 30 ngày dùng thử (không còn bản Miễn phí dùng mãi; màn hình khóa + nút Nhắn Zalo; nút "Khóa lại" ở Quản trị) + nút mắt hiện/ẩn mật khẩu ở form đăng nhập/đăng ký/đổi mật khẩu + 3 gói giá xếp lại (Trọn đời ở giữa, gắn "Khuyên dùng"). Trước đó v3.5: hoàn thiện luồng mua gói thủ công (chọn gói hiện hộp trả tiền qua Zalo, mục Quản trị duyệt khách, cột Trạng thái) + Logo mới đồng xu vàng đế cẩm thạch + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí 30 ngày (dùng thử/Pro/Trọn đời). Trước đó v3.2: PWA (cài ra màn hình điện thoại, dùng offline vỏ app) + sổ dạng thẻ trên điện thoại. Trước đó v3.1: quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
   </section>
 </main>
 
 <button id="fabAdd" type="button" class="hidden" aria-label="Thêm giao dịch nhanh">+</button>
+<!-- HỘP CÀI APP RA MÀN HÌNH ĐIỆN THOẠI (mới ở v3.7): nội dung do JS vẽ
+     theo từng loại máy — Android có hộp cài gốc của trình duyệt, iPhone
+     hướng dẫn từng bước (Chia sẻ → Thêm vào Màn hình chính → Thêm),
+     máy tính/trình duyệt khác hướng dẫn tay. Không bao giờ mở khi app
+     đã chạy ở chế độ đã cài (standalone). -->
+<div id="installDialog" class="hidden" role="dialog" aria-modal="true" aria-labelledby="installDialogTitle">
+  <div class="card dlg">
+    <h2 id="installDialogTitle" style="margin-top:0">Đưa app ra màn hình điện thoại</h2>
+    <div id="installDialogBody"></div>
+    <div class="flex" style="margin-top:14px"><button type="button" id="installDialogClose" class="secondary">Đóng</button></div>
+  </div>
+</div>
 <div id="toast"></div>
 <script>
 "use strict";
@@ -643,6 +684,114 @@ let myPlan = { plan: "free", pro_until: null, trial_used: 0, trial_days_left: 0,
 /* Quản trị (mới ở v3.4): cờ is_admin cũng lấy từ /api/auth/me — chỉ để
    hiện/ẩn mục Quản trị, mọi API admin vẫn kiểm tra lại phía server. */
 let isAdmin = false;
+/* Đưa app ra màn hình điện thoại (mới ở v3.7): PWA install.
+   - Android/Chrome: bắt sự kiện beforeinstallprompt (trình duyệt chỉ bắn
+     khi app đủ điều kiện cài), bấm nút thì hiện hộp cài đặt gốc.
+   - iPhone/Safari: không có hộp cài gốc → hiện hướng dẫn từng bước.
+   - Đã cài (chạy ở chế độ standalone) thì ẩn hẳn mọi chỗ cài đặt.
+   - Bấm "Để sau" hoặc từ chối hộp cài thì ghi nhận, 7 ngày sau mới nhắc
+     lại — không hiện liên tục gây phiền. Cài xong thì không nhắc nữa. */
+let deferredPrompt = null;
+let installDismissedAt = 0;
+try { installDismissedAt = Number(localStorage.getItem("qltc_install_dismissed") || 0) || 0; } catch (e) { /* không có localStorage thì cứ hiện */ }
+function isStandalone() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+function isIOS() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+function installDone() {
+  try { return localStorage.getItem("qltc_install_done") === "1"; } catch (e) { return false; }
+}
+function shouldShowInstall() {
+  if (isStandalone() || installDone()) return false;
+  return !(installDismissedAt && (Date.now() - installDismissedAt < 7 * 24 * 3600 * 1000));
+}
+function updateInstallUI() {
+  const show = shouldShowInstall();
+  const banner = $("installBanner");
+  if (banner) banner.classList.toggle("hidden", !show || !currentUser || (myPlan.locked && !isAdmin));
+  const famBtn = $("familyInstallBtn");
+  if (famBtn) famBtn.classList.toggle("hidden", isStandalone() || !currentUser);
+  const homeBtn = $("homeInstallBtn");
+  if (homeBtn) homeBtn.classList.toggle("hidden", isStandalone());
+}
+function dismissInstall() {
+  installDismissedAt = Date.now();
+  try { localStorage.setItem("qltc_install_dismissed", String(installDismissedAt)); } catch (e) { /* bỏ qua */ }
+  updateInstallUI();
+}
+function closeInstallDialog() {
+  const d = $("installDialog");
+  if (d) d.classList.add("hidden");
+}
+/* Hình minh họa cho hướng dẫn iPhone: khung điện thoại với thanh dưới
+   của Safari, nút Chia sẻ được khoanh xanh (vẽ bằng SVG, không ảnh ngoài). */
+const IOS_PHONE_SVG = `<svg width="104" height="190" viewBox="0 0 104 190" role="img" aria-label="Điện thoại iPhone, nút Chia sẻ ở thanh dưới cùng của Safari"><rect x="2" y="2" width="100" height="186" rx="18" fill="#fff" stroke="#94a3b8" stroke-width="2"/><rect x="10" y="12" width="84" height="14" rx="7" fill="#e2e8f0"/><text x="52" y="23" text-anchor="middle" font-size="8" fill="#64748b">qltcgd.pages.dev</text><rect x="10" y="34" width="84" height="112" rx="8" fill="#f0fdf4"/><circle cx="52" cy="72" r="18" fill="#14532d"/><text x="52" y="79" text-anchor="middle" font-size="18" font-weight="bold" fill="#fff">₫</text><text x="52" y="112" text-anchor="middle" font-size="9" fill="#14532d">Quản lý tài chính</text><text x="52" y="124" text-anchor="middle" font-size="9" fill="#14532d">gia đình</text><rect x="10" y="154" width="84" height="26" rx="8" fill="#f1f5f9"/><g stroke="#166534" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="44" y="160" width="16" height="14" rx="2"/><path d="M52 160v-9"/><path d="M48 154l4-4 4 4"/></g><circle cx="52" cy="167" r="15" fill="none" stroke="#166534" stroke-width="2" stroke-dasharray="3 3"/></svg>`;
+function installDialogHTML() {
+  if (deferredPrompt) {
+    return `<p><b>Android (Chrome):</b> bấm nút bên dưới, trình duyệt sẽ hỏi xác nhận — bấm <b>"Cài đặt"</b> là app có icon riêng trên màn hình chính, mở 1 chạm là dùng ngay, không cần mở trình duyệt nữa.</p>
+    <div class="flex" style="margin-top:12px"><button type="button" id="installNowBtn">Cài đặt ngay</button></div>
+    <p class="muted small" style="margin-top:10px">Nếu máy bạn không hiện hộp cài đặt, làm tay cũng được: mở menu ⋮ của Chrome → "Thêm vào Màn hình chính".</p>`;
+  }
+  if (isIOS()) {
+    return `<p><b>iPhone (Safari):</b> iPhone không có hộp cài đặt tự động — làm 3 bước sau, mất khoảng 10 giây:</p>
+    <div class="ios-phone">${IOS_PHONE_SVG}<div><b>Bấm nút Chia sẻ</b><br><span class="muted">Biểu tượng ô vuông có mũi tên hướng lên, ở thanh dưới cùng của Safari (đã khoanh xanh trong hình).</span></div></div>
+    <div class="ios-step"><span class="n">1</span><div><b>Bấm nút Chia sẻ</b><p class="muted">Biểu tượng ô vuông có mũi tên hướng lên, ở thanh dưới cùng của Safari.</p></div></div>
+    <div class="ios-step"><span class="n">2</span><div><b>Bấm "Thêm vào Màn hình chính"</b><p class="muted">Trong bảng chia sẻ, cuộn xuống dưới rồi bấm dòng này (biểu tượng dấu + trong ô vuông).</p></div></div>
+    <div class="ios-step"><span class="n">3</span><div><b>Bấm "Thêm"</b><p class="muted">Ở góc trên bên phải. Xong — app có icon riêng trên màn hình chính, bấm là mở thẳng app, không cần mở Safari, không cần đăng nhập lại.</p></div></div>
+    <p class="muted small">Lưu ý: phải mở bằng Safari mới làm được — mở bằng Chrome trên iPhone thì không có mục này.</p>`;
+  }
+  return `<p><b>Máy tính / trình duyệt khác:</b> làm tay 1 lần là xong.</p>
+  <ul>
+    <li><b>Chrome trên máy tính:</b> bấm dấu ⋮ góc trên-phải → "Lưu và chia sẻ" → "Tạo lối tắt…", hoặc bấm biểu tượng cài đặt trên thanh địa chỉ (nếu có).</li>
+    <li><b>Android (Chrome):</b> bấm menu ⋮ → "Thêm vào Màn hình chính".</li>
+    <li><b>Android (Firefox):</b> bấm menu ⋮ → "Cài đặt".</li>
+    <li><b>iPhone:</b> phải dùng Safari — mở link bằng Safari rồi làm 3 bước: Chia sẻ → "Thêm vào Màn hình chính" → "Thêm".</li>
+  </ul>`;
+}
+function openInstallDialog() {
+  if (isStandalone()) return;
+  $("installDialogBody").innerHTML = installDialogHTML();
+  const nowBtn = $("installNowBtn");
+  if (nowBtn) nowBtn.addEventListener("click", runNativeInstall);
+  $("installDialog").classList.remove("hidden");
+}
+async function runNativeInstall() {
+  if (!deferredPrompt) { openInstallDialog(); return; }
+  const promptEvt = deferredPrompt;
+  deferredPrompt = null;
+  promptEvt.prompt();
+  try {
+    const choice = await promptEvt.userChoice;
+    if (choice && choice.outcome === "accepted") {
+      try { localStorage.setItem("qltc_install_done", "1"); } catch (e) { /* bỏ qua */ }
+      closeInstallDialog();
+      updateInstallUI();
+      toast("Đã cài app ra màn hình chính!");
+      return;
+    }
+  } catch (e) { /* trình duyệt cũ không trả userChoice */ }
+  dismissInstall();
+  closeInstallDialog();
+}
+function openInstallOrPrompt() {
+  if (isStandalone()) return;
+  if (deferredPrompt) { runNativeInstall(); return; }
+  openInstallDialog();
+}
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault(); /* chặn hộp tự hiện — để người dùng bấm nút mới hiện */
+  deferredPrompt = e;
+  updateInstallUI();
+});
+window.addEventListener("appinstalled", () => {
+  deferredPrompt = null;
+  try { localStorage.setItem("qltc_install_done", "1"); } catch (e) { /* bỏ qua */ }
+  closeInstallDialog();
+  updateInstallUI();
+  toast("Đã cài app ra màn hình chính!");
+});
 async function refreshMyPlan() {
   try {
     const me = await apiReq("/auth/me");
@@ -1176,6 +1325,8 @@ function showScreen(name) {
   $("familyBar").classList.toggle("hidden", name !== "app");
   /* Nut "+" noi chi hien khi dang o trong so (an tren may tinh nho CSS). */
   $("fabAdd").classList.toggle("hidden", name !== "app");
+  /* Cài app ra màn hình (mới ở v3.7): dải nhắc/nút cài chỉ hiện khi chưa cài. */
+  updateInstallUI();
 }
 function switchAuthTab(which) {
   $("tabLogin").classList.toggle("active", which === "login");
@@ -1338,6 +1489,17 @@ document.addEventListener("DOMContentLoaded", async () => {
       navigator.serviceWorker.register("/sw.js").catch(() => { /* khong co SW cung dung duoc */ });
     });
   }
+  /* Cài app ra màn hình điện thoại (mới ở v3.7): dải nhắc ở màn hình chọn
+     gia đình + nút "Cài app" + nút ở trang chủ (khi chưa đăng nhập) đều
+     mở hộp cài đặt / hộp hướng dẫn; "Để sau" thì 7 ngày sau mới nhắc lại. */
+  $("installBannerBtn").addEventListener("click", openInstallOrPrompt);
+  $("installBannerLater").addEventListener("click", dismissInstall);
+  $("familyInstallBtn").addEventListener("click", openInstallOrPrompt);
+  $("homeInstallBtn").addEventListener("click", openInstallDialog);
+  $("installDialogClose").addEventListener("click", closeInstallDialog);
+  $("installDialog").addEventListener("click", (e) => { if (e.target === $("installDialog")) closeInstallDialog(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeInstallDialog(); });
+  updateInstallUI();
   /* Nút trên trang chủ giới thiệu: cuộn tới form + chuyển đúng tab. */
   $("ctaRegister").addEventListener("click", () => { switchAuthTab("register"); $("authCard").scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => { const n = $("regName"); if (n) n.focus({ preventScroll: true }); }, 450); });
   /* Chọn gói ở trang chủ (mới ở v3.5): bấm cả ô gói đều có tác dụng.

@@ -1,6 +1,6 @@
-# Quản lý tài chính gia đình — v3.6 (Cloudflare)
+# Quản lý tài chính gia đình — v3.7 (Cloudflare)
 
-**Trạng thái 07/12/2026: v3.6 LIVE** — khóa hẳn khi hết 30 ngày dùng thử (không còn bản Miễn phí dùng mãi; màn hình khóa + nút Nhắn Zalo; nút "Khóa lại" ở Quản trị) + nút mắt hiện/ẩn mật khẩu ở form đăng nhập/đăng ký/đổi mật khẩu + 3 gói giá xếp lại (Trọn đời ở giữa, gắn "Khuyên dùng"; ô đầu chỉ là dùng thử miễn phí 1 tháng). Quản trị viên không bao giờ bị khóa. Kiểm local API 36/36 + UI 390px 22/22 + bố cục gói 9/9 (390 + 1280).
+**Trạng thái 07/12/2026: v3.7** — đưa app ra màn hình điện thoại (dải nhắc Cài đặt app ở màn hình chọn gia đình + nút Cài app + nút ở trang chủ; Android hiện hộp cài gốc của trình duyệt, iPhone hướng dẫn 3 bước bằng hình minh họa SVG; ẩn hẳn khi đã cài; bấm "Để sau" thì 7 ngày sau mới nhắc lại). Giữ nguyên luật khóa hẳn v3.6, giá đề xuất, làm tay hoàn toàn.
 
 **Trạng thái 07/12/2026: v3.3 đã xây xong, đang kiểm thử local (logo ₫ mới
 to đậm + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí
@@ -296,7 +296,23 @@ Dữ liệu v1 localStorage cũ **KHÔNG tự chuyển sang** — phải nhập 
   Tắt mạng thì màn hình đăng nhập vẫn mở được từ cache, nhưng phải có
   mạng mới đăng nhập và thấy sổ (đã kiểm chứng bằng test offline).
 
-**Cài ra màn hình điện thoại:**
+**Cài ra màn hình điện thoại (mới ở v3.7 — có nút/hộp trong app, không
+phải tự mò):**
+- **Sau khi đăng nhập:** dải nhắc "Đưa app ra màn hình điện thoại" ở đầu
+  màn hình chọn gia đình (icon app + nút **Cài đặt app** + nút **Để sau**)
+  và nút **Cài app** ở hàng nút trên cùng màn hình chọn gia đình.
+- **Chưa đăng nhập:** nút "Đưa app ra màn hình điện thoại" ở trang chủ,
+  dưới 2 nút Đăng ký/Đăng nhập.
+- **Android (Chrome):** bấm nút thì hiện **hộp cài đặt gốc** của trình
+  duyệt (`beforeinstallprompt` đã bắt và lưu lại; bấm "Cài đặt" là xong).
+  Bấm "Để sau" hoặc từ chối hộp cài thì ghi nhận, **7 ngày sau** mới nhắc
+  lại. Cài xong thì không nhắc nữa (`appinstalled`).
+- **iPhone (Safari):** iPhone không có hộp cài gốc — bấm nút thì mở hộp
+  hướng dẫn **3 bước bằng hình** (khung điện thoại vẽ bằng SVG, nút Chia
+  sẻ khoanh xanh): Chia sẻ → "Thêm vào Màn hình chính" → "Thêm".
+  Phải mở bằng Safari mới làm được.
+- **Đã cài (standalone) thì ẩn hẳn** dải nhắc + mọi nút cài đặt.
+- Cách làm tay (khi trình duyệt không hiện hộp cài):
 - Android (Chrome): mở web → menu ⋮ → **Thêm vào màn hình chính**
   (hoặc **Cài đặt ứng dụng**).
 - iPhone (Safari): mở web → nút **Chia sẻ** → **Thêm vào Màn hình
