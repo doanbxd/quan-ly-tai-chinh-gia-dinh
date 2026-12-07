@@ -281,7 +281,7 @@ export async function getFamily(env, familyId) {
 export const TRIAL_DAYS = 30;
 export const PRO_UPGRADE_URL = "https://zalo.me/0909889678";
 export const PRO_REQUIRED_MSG =
-  "Tính năng này chỉ có ở gói Pro. Anh nâng cấp Pro để dùng — nhắn Zalo 0909 889 678 để kích hoạt.";
+  "Tính năng này chỉ có ở gói Pro. Muốn dùng thì chuyển khoản rồi nhắn Zalo 0909 889 678 để báo chuyển khoản, anh duyệt là dùng được ngay.";
 
 export function todayUTC() {
   return new Date().toISOString().slice(0, 10);

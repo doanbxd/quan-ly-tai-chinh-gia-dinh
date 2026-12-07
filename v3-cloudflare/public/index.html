@@ -11,7 +11,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Quản lý tài chính gia đình — v3.3.2 (dùng chung)</title>
+<title>Quản lý tài chính gia đình — v3.5 (dùng chung)</title>
 <!--
   Quản lý tài chính gia đình v3.3 — 2026-12-07
   Bản DÙNG CHUNG, đa gia đình, có đăng nhập, dữ liệu qua API /api/
@@ -162,7 +162,7 @@
     <img src="/logo.png" alt="Logo Quản lý tài chính gia đình" class="brand-logo">
     <div class="brand-text">
       <h1 id="familyTitle">Quản lý tài chính gia đình</h1>
-      <p>Bản dùng chung — v3.3.2 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
+      <p>Bản dùng chung — v3.5 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
     </div>
   </div>
   <div id="familyBar" class="hidden" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center">
@@ -228,7 +228,7 @@
   <section class="card">
     <h2>3 gói — chọn gói hợp nhà mình</h2>
     <div class="home-pricing">
-      <div class="home-plan">
+      <div class="home-plan" data-plan="free" tabindex="0" role="button" style="cursor:pointer">
         <b>Miễn phí</b>
         <div class="price">0đ</div>
         <ul>
@@ -237,8 +237,9 @@
           <li>Tổng kết tháng</li>
           <li>Sao lưu JSON/CSV</li>
         </ul>
+        <button type="button" class="secondary" id="planFreeBtn" style="margin-top:10px; width:100%">Đăng ký miễn phí</button>
       </div>
-      <div class="home-plan pro">
+      <div class="home-plan pro" data-plan="pro" tabindex="0" role="button" style="cursor:pointer">
         <span class="tag">Khuyên dùng</span>
         <b>Pro</b>
         <div class="price">99.000đ/năm</div>
@@ -249,8 +250,9 @@
           <li>Mục tiêu tiết kiệm</li>
           <li>Sao lưu không giới hạn</li>
         </ul>
+        <button type="button" id="planProBtn" style="margin-top:10px; width:100%">Chọn gói Pro</button>
       </div>
-      <div class="home-plan">
+      <div class="home-plan" data-plan="lifetime" tabindex="0" role="button" style="cursor:pointer">
         <b>Trọn đời</b>
         <div class="price">299.000đ</div>
         <ul>
@@ -258,6 +260,7 @@
           <li>Đủ mọi tính năng Pro</li>
           <li>Tặng 1 buổi hướng dẫn qua Zalo</li>
         </ul>
+        <button type="button" class="secondary" id="planLifetimeBtn" style="margin-top:10px; width:100%">Chọn gói Trọn đời</button>
       </div>
     </div>
     <p class="muted" style="margin-top:16px; text-align:center"><b>Miễn phí tháng đầu tiên</b> — dùng thử Pro 30 ngày, không cần thẻ. Hết 30 ngày không mua vẫn giữ bản Miễn phí, dữ liệu không mất.</p>
@@ -274,14 +277,22 @@
   <!-- Hộp báo sau khi đăng ký xong (mới ở v3.3): chỉ hiện 1 lần ngay sau
        khi đăng ký thành công, không hiện lại mỗi lần đăng nhập. -->
   <div id="registerNotice" class="card hidden" style="border:2px solid var(--green2); background:#f0fdf4">
-    <h2 style="margin-top:0">Đăng ký thành công</h2>
-    <p>Bạn đã được dùng thử Pro miễn phí 30 ngày. Nhắn Zalo cho Xuân Đoàn AI để xác nhận đăng ký nhé.</p>
+    <h2 style="margin-top:0" id="registerNoticeTitle">Đăng ký thành công</h2>
+    <p id="registerNoticeText">Bạn đã được dùng thử Pro miễn phí 30 ngày. Khi muốn mua gói Pro (99.000đ/năm) hoặc Trọn đời (299.000đ), nhắn Zalo cho Xuân Đoàn AI để báo chuyển khoản — anh duyệt là dùng được ngay.</p>
     <div class="flex"><button type="button" id="registerZaloBtn">Nhắn Zalo ngay</button><button type="button" id="registerNoticeClose" class="secondary">Để sau</button></div>
+  </div>
+  <!-- Hộp hướng dẫn trả tiền (mới ở v3.5): hiện khi người đã đăng nhập bấm
+       chọn gói / Nâng cấp Pro. Thủ công: chuyển khoản rồi nhắn Zalo báo,
+       anh duyệt tay — không hiện số tài khoản/tên ngân hàng trong app. -->
+  <div id="payBox" class="card hidden" style="border:2px solid var(--green2); background:#f0fdf4">
+    <h3 style="margin-top:0" id="payBoxTitle">Mua gói Pro — 99.000đ/năm</h3>
+    <p id="payBoxText">Để mua gói này, bạn chuyển khoản rồi nhắn Zalo cho Xuân Đoàn AI để báo chuyển khoản — anh duyệt tay là dùng được ngay. Không cần nhập gì thêm trong app.</p>
+    <div class="flex"><button type="button" id="payZaloBtn">Nhắn Zalo để báo chuyển khoản</button><button type="button" id="payCloseBtn" class="secondary">Để sau</button></div>
   </div>
   <section class="card">
     <div class="flex" style="justify-content:space-between">
       <h2 id="familyGreeting" style="margin:0">Xin chào</h2>
-      <span class="flex"><button id="refreshFamiliesBtn" type="button" class="secondary">Tải lại</button><button id="logoutBtn2" type="button" class="secondary">Đăng xuất</button></span>
+      <span class="flex"><button id="familyUpgradeBtn" type="button">Nâng cấp Pro</button><button id="refreshFamiliesBtn" type="button" class="secondary">Tải lại</button><button id="logoutBtn2" type="button" class="secondary">Đăng xuất</button></span>
     </div>
     <p class="muted">Chọn một gia đình để mở sổ, hoặc tạo mới / tham gia bằng mã mời. Bấm "Tải lại" để thấy đơn xin vào mới gửi tới.</p>
     <div id="familyList"></div>
@@ -327,7 +338,7 @@
     <p id="adminMsg" class="muted"></p>
     <div style="overflow-x:auto; margin-top:12px">
       <table>
-        <thead><tr><th>Tài khoản</th><th>Gói hiện tại</th><th>Hạn Pro</th><th>Đăng ký ngày</th><th></th></tr></thead>
+        <thead><tr><th>Tài khoản</th><th>Gói hiện tại</th><th>Trạng thái</th><th>Hạn Pro</th><th>Đăng ký ngày</th><th></th></tr></thead>
         <tbody id="adminListBody"></tbody>
       </table>
     </div>
@@ -494,7 +505,7 @@
       <input id="budgetLimit" type="number" min="0" required placeholder="Hạn mức (VND)" style="flex:1; min-width:160px">
       <button type="submit">Lưu ngân sách</button>
     </form>
-    <div id="budgetLock" class="pro-lock hidden"><b>Tính năng Pro — Ngân sách</b><p class="muted" style="margin:6px 0 10px">Đặt hạn mức từng danh mục, dùng tới 80% app báo trước. Anh nâng cấp Pro để dùng tính năng này.</p><a href="https://zalo.me/0909889678" target="_blank" rel="noopener"><button type="button">Nâng cấp Pro</button></a></div>
+    <div id="budgetLock" class="pro-lock hidden"><b>Tính năng Pro — Ngân sách</b><p class="muted" style="margin:6px 0 10px">Đặt hạn mức từng danh mục, dùng tới 80% app báo trước. Muốn dùng thì chuyển khoản rồi nhắn Zalo cho Xuân Đoàn AI để báo chuyển khoản — anh duyệt là dùng được ngay.</p><a href="https://zalo.me/0909889678" target="_blank" rel="noopener"><button type="button">Nhắn Zalo báo chuyển khoản</button></a></div>
     <div id="budgetList" style="margin-top:12px"></div>
   </section>
 
@@ -511,7 +522,7 @@
       <button type="submit">Thêm khoản cố định</button>
     </form>
     <div id="recList" style="margin-top:12px"></div>
-    <div id="recLock" class="pro-lock hidden"><b>Tính năng Pro — Khoản cố định hàng tháng</b><p class="muted" style="margin:6px 0 10px">Lương, tiền nhà, điện nước… ghi 1 lần, mỗi tháng bấm 1 nút là tự ghi đủ vào sổ. Anh nâng cấp Pro để dùng tính năng này.</p><a href="https://zalo.me/0909889678" target="_blank" rel="noopener"><button type="button">Nâng cấp Pro</button></a></div>
+    <div id="recLock" class="pro-lock hidden"><b>Tính năng Pro — Khoản cố định hàng tháng</b><p class="muted" style="margin:6px 0 10px">Lương, tiền nhà, điện nước… ghi 1 lần, mỗi tháng bấm 1 nút là tự ghi đủ vào sổ. Muốn dùng thì chuyển khoản rồi nhắn Zalo cho Xuân Đoàn AI để báo chuyển khoản — anh duyệt là dùng được ngay.</p><a href="https://zalo.me/0909889678" target="_blank" rel="noopener"><button type="button">Nhắn Zalo báo chuyển khoản</button></a></div>
     <div class="flex" style="margin-top:12px">
       <button id="applyRecBtn" type="button">Ghi các khoản cố định của tháng này</button>
       <span id="recMsg" class="muted small"></span>
@@ -523,7 +534,7 @@
     <h2>Cài đặt gia đình</h2>
     <div class="row">
       <div><label for="setFamilyName">Tên gia đình</label><input id="setFamilyName" type="text" placeholder="Ví dụ: Nhà anh Đoàn"></div>
-      <div><label for="setGoal">Mục tiêu tiết kiệm / tháng (VND)</label><input id="setGoal" type="number" min="0" placeholder="Ví dụ: 5000000"><p id="goalLock" class="muted small hidden" style="margin-top:6px">Mục tiêu tiết kiệm chỉ có ở gói Pro — <a href="https://zalo.me/0909889678" target="_blank" rel="noopener">nâng cấp Pro</a> để đặt mục tiêu.</p></div>
+      <div><label for="setGoal">Mục tiêu tiết kiệm / tháng (VND)</label><input id="setGoal" type="number" min="0" placeholder="Ví dụ: 5000000"><p id="goalLock" class="muted small hidden" style="margin-top:6px">Mục tiêu tiết kiệm chỉ có ở gói Pro — <a href="https://zalo.me/0909889678" target="_blank" rel="noopener">nhắn Zalo báo chuyển khoản</a> để mua gói.</p></div>
       <div><label for="setOpening">Số dư đầu kỳ (VND)</label><input id="setOpening" type="number" placeholder="Tiền đang có lúc bắt đầu dùng app"></div>
     </div>
     <div style="margin-top:12px"><button id="saveSettingsBtn" type="button">Lưu cài đặt</button> <span id="settingsMsg" class="muted small"></span></div>
@@ -568,7 +579,7 @@
       <label id="importLabel" class="secondary" style="padding:11px 18px; border-radius:999px; cursor:pointer; font-weight:700">Nhập JSON <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
     </div>
     <p id="importMsg" class="muted">Dữ liệu lưu trên web theo từng gia đình. Anh sao lưu JSON mỗi tuần, giữ file ở chỗ an toàn. Nhập lại file JSON sẽ thêm giao dịch vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
-    <p class="muted small">Phiên bản v3.3.2 · 2026-12-07 · Logo mới đồng xu vàng đế cẩm thạch + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí 30 ngày (Free/Pro/Trọn đời). Trước đó v3.2: PWA (cài ra màn hình điện thoại, dùng offline vỏ app) + sổ dạng thẻ trên điện thoại. Trước đó v3.1: quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
+    <p class="muted small">Phiên bản v3.5 · 2026-12-07 · Hoàn thiện luồng mua gói thủ công (chọn gói hiện hộp trả tiền qua Zalo, mục Quản trị duyệt khách, cột Trạng thái) + Logo mới đồng xu vàng đế cẩm thạch + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí 30 ngày (Free/Pro/Trọn đời). Trước đó v3.2: PWA (cài ra màn hình điện thoại, dùng offline vỏ app) + sổ dạng thẻ trên điện thoại. Trước đó v3.1: quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
   </section>
 </main>
 
@@ -632,6 +643,7 @@ function renderAdminUsers(users) {
     return `<tr>
       <td><b>${esc(u.email)}</b><br><span class="muted">${esc(u.display_name || "")}${u.family_name ? " · " + esc(u.family_name) : ""}</span></td>
       <td>${planLabel(u.plan)}</td>
+      <td>${esc(u.status || "")}</td>
       <td>${until}</td>
       <td>${created}</td>
       <td style="white-space:nowrap">
@@ -659,7 +671,7 @@ function renderAdminUsers(users) {
    Mục vẫn hiện để người ta thấy mà muốn mua, chỉ khóa thao tác. */
 function renderPlanUI() {
   const bar = $("trialBanner"); if (!bar) return;
-  const upBtn = `<a href="https://zalo.me/0909889678" target="_blank" rel="noopener"><button type="button" class="secondary" style="min-height:36px; padding:6px 14px">Nâng cấp Pro</button></a>`;
+  const zaloBtn = (label) => `<a href="https://zalo.me/0909889678" target="_blank" rel="noopener"><button type="button" class="secondary" style="min-height:36px; padding:6px 14px">${label}</button></a>`;
   if (myPlan.plan === "lifetime") {
     bar.className = "trial";
     bar.innerHTML = `<div class="flex"><span>Gói Trọn đời — đang dùng đủ tính năng Pro.</span></div>`;
@@ -669,11 +681,12 @@ function renderPlanUI() {
     const isTrial = myPlan.trial_used === 1 && days !== null && days <= 30;
     bar.className = "trial";
     const leftText = days === 0 ? "Hôm nay là ngày cuối dùng thử Pro" : (isTrial ? "Đang dùng thử Pro — còn " + days + " ngày" : "Gói Pro — còn " + days + " ngày");
-    bar.innerHTML = `<div class="flex"><span>${leftText}${until ? " (đến " + until + ")" : ""}.</span>${upBtn}</div>`;
+    bar.innerHTML = `<div class="flex"><span>${leftText}${until ? " (đến " + until + ")" : ""}. Muốn mua tiếp thì chuyển khoản rồi nhắn Zalo báo chuyển khoản.</span>${zaloBtn("Nhắn Zalo mua gói")}</div>`;
   } else {
     bar.className = "expired";
     const hadTrial = myPlan.trial_used === 1;
-    bar.innerHTML = `<div class="flex"><span>${hadTrial ? "Đã hết dùng thử — đang dùng bản Miễn phí." : "Đang dùng bản Miễn phí."} Ngân sách, khoản cố định và mục tiêu tiết kiệm chỉ có ở gói Pro.</span>${upBtn}</div>`;
+    const oldUntil = myPlan.pro_until ? fmtDate(myPlan.pro_until) : "";
+    bar.innerHTML = `<div class="flex"><span>${hadTrial ? "Đã hết dùng thử" + (oldUntil ? " (hết ngày " + oldUntil + ")" : "") + " — đang dùng bản Miễn phí." : "Đang dùng bản Miễn phí."} Chuyển khoản rồi nhắn Zalo cho Xuân Đoàn AI để báo chuyển khoản, anh duyệt là dùng Pro ngay.</span>${zaloBtn("Nhắn Zalo báo chuyển khoản")}</div>`;
   }
   bar.classList.remove("hidden");
   const locked = !myPlan.is_pro;
@@ -706,6 +719,8 @@ function markBackupDone(familyId, iso) { try { localStorage.setItem(backupKey(fa
 let period = "month", customFrom = "", customTo = "", editingTxId = null, showLimit = 50, lastDeleted = null;
 /* Cờ hộp báo sau đăng ký (mới ở v3.3): chỉ hiện 1 lần ngay sau đăng ký. */
 let justRegistered = false;
+/* Gói khách đã bấm chọn ở trang chủ trước khi đăng ký (mới ở v3.5). */
+let pendingPlan = null;
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => new Intl.NumberFormat("vi-VN").format(Math.round(Number(n) || 0)) + " ₫";
@@ -1148,11 +1163,29 @@ async function enterFamilyScreen() {
     adminCard.classList.toggle("hidden", !isAdmin);
     if (isAdmin) loadAdminUsers();
   }
-  /* Vừa đăng ký xong thì hiện hộp báo nhắn Zalo 1 lần duy nhất. */
+  /* Vừa đăng ký xong thì hiện hộp báo nhắn Zalo 1 lần duy nhất.
+     Nếu lúc bấm gói đã chọn Pro/Trọn đời thì hộp báo ghi rõ đúng gói đó. */
   if (justRegistered) {
     justRegistered = false;
     const n = $("registerNotice");
-    if (n) n.classList.remove("hidden");
+    if (n) {
+      if (pendingPlan === "pro" || pendingPlan === "lifetime") {
+        const isLifetime = pendingPlan === "lifetime";
+        $("registerNoticeTitle").textContent = isLifetime ? "Đăng ký thành công — Gói Trọn đời (299.000đ)" : "Đăng ký thành công — Gói Pro (99.000đ/năm)";
+        $("registerNoticeText").textContent = "Bạn đã được dùng thử Pro miễn phí 30 ngày. Để mua gói " + (isLifetime ? "Trọn đời" : "Pro") + ", chuyển khoản rồi nhắn Zalo cho Xuân Đoàn AI để báo chuyển khoản — anh duyệt là dùng được ngay.";
+      }
+      n.classList.remove("hidden");
+    }
+    pendingPlan = null;
+  }
+  /* Nút Nâng cấp ở màn hình chọn gia đình: chỉ ẩn khi đã Trọn đời.
+     Người đang dùng thử vẫn mua được ngay; người Pro đã trả tiền thì
+     nút đổi thành "Nâng cấp Trọn đời". */
+  const upBtn = $("familyUpgradeBtn");
+  if (upBtn) {
+    const isTrial = myPlan.trial_used === 1 && myPlan.trial_days_left !== null && myPlan.trial_days_left <= 30;
+    upBtn.textContent = (myPlan.plan === "pro" && !isTrial) ? "Nâng cấp Trọn đời" : "Nâng cấp Pro";
+    upBtn.classList.toggle("hidden", myPlan.plan === "lifetime");
   }
 }
 async function loadFamilies() {
@@ -1248,6 +1281,41 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   /* Nút trên trang chủ giới thiệu: cuộn tới form + chuyển đúng tab. */
   $("ctaRegister").addEventListener("click", () => { switchAuthTab("register"); $("authCard").scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => { const n = $("regName"); if (n) n.focus({ preventScroll: true }); }, 450); });
+  /* Chọn gói ở trang chủ (mới ở v3.5): bấm cả ô gói đều có tác dụng.
+     Chưa đăng nhập: ghi nhớ gói đã chọn rồi cuộn tới form đăng ký;
+     đăng ký xong hộp báo sẽ hiện hướng dẫn trả tiền cho đúng gói đó.
+     Đã đăng nhập: hiện hộp nâng cấp (payBox) với nút Nhắn Zalo. */
+  function choosePlan(pkg) {
+    if (pkg === "free") {
+      if (currentUser) { toast("Bạn đã có tài khoản rồi — đang dùng bản " + planLabel(myPlan.plan) + "."); return; }
+      switchAuthTab("register");
+      $("authCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    if (currentUser) { showPayBox(pkg); return; }
+    pendingPlan = pkg;
+    switchAuthTab("register");
+    $("authCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => { const n = $("regName"); if (n) n.focus({ preventScroll: true }); }, 450);
+  }
+  function showPayBox(pkg) {
+    const box = $("payBox"); if (!box) return;
+    const isLifetime = pkg === "lifetime";
+    $("payBoxTitle").textContent = isLifetime ? "Mua gói Trọn đời — 299.000đ" : "Mua gói Pro — 99.000đ/năm";
+    $("payBoxText").textContent = "Để mua gói này, bạn chuyển khoản rồi nhắn Zalo cho Xuân Đoàn AI để báo chuyển khoản — anh duyệt tay là dùng được ngay. Không cần nhập gì thêm trong app.";
+    box.classList.remove("hidden");
+    box.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  document.querySelectorAll(".home-plan").forEach((card) => {
+    card.addEventListener("click", () => choosePlan(card.dataset.plan));
+    card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choosePlan(card.dataset.plan); } });
+  });
+  $("payZaloBtn").addEventListener("click", () => window.open("https://zalo.me/0909889678", "_blank", "noopener"));
+  $("payCloseBtn").addEventListener("click", () => $("payBox").classList.add("hidden"));
+  $("familyUpgradeBtn").addEventListener("click", () => {
+    const isTrial = myPlan.trial_used === 1 && myPlan.trial_days_left !== null && myPlan.trial_days_left <= 30;
+    showPayBox(myPlan.plan === "pro" && !isTrial ? "lifetime" : "pro");
+  });
   $("ctaLogin").addEventListener("click", () => { switchAuthTab("login"); $("authCard").scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => { const e = $("loginEmail"); if (e) e.focus({ preventScroll: true }); }, 450); });
   $("homeZaloBtn").addEventListener("click", () => window.open("https://zalo.me/0909889678", "_blank", "noopener"));
   /* Hộp báo sau đăng ký: nhắn Zalo ngay hoặc đóng (chỉ hiện 1 lần). */

@@ -387,19 +387,35 @@ async function me(env, request) {
 // Không cần chạy SQL, không có cổng thanh toán tự động.
 
 /** Gói hiệu lực để hiển thị: Pro đã quá hạn thì coi như Free
- *  (hạ thật trong DB xảy ra khi chính tài khoản đó gọi getPlanStatus). */
+ *  (hạ thật trong DB xảy ra khi chính tài khoản đó gọi getPlanStatus).
+ *  Thêm cột Trạng thái (mới ở v3.5) để anh nhìn là biết khách nào đang
+ *  dùng thử còn bao nhiêu ngày, khách nào đã hết hạn chờ mua. */
 function adminUserRow(r) {
   const today = todayUTC();
-  const plan =
-    r.plan === "lifetime"
-      ? "lifetime"
-      : r.plan === "pro" && r.pro_until && r.pro_until >= today
-        ? "pro"
-        : "free";
+  let plan = "free";
+  let status = "Miễn phí";
+  let daysLeft = null;
+  if (r.plan === "lifetime") {
+    plan = "lifetime";
+    status = "Trọn đời";
+  } else if (r.plan === "pro" && r.pro_until && r.pro_until >= today) {
+    plan = "pro";
+    daysLeft = Math.max(
+      0,
+      Math.round(
+        (new Date(String(r.pro_until) + "T00:00:00Z").getTime() - new Date(today + "T00:00:00Z").getTime()) / 86400000,
+      ),
+    );
+    status = (r.trial_used ? "Dùng thử còn " : "Pro còn ") + daysLeft + " ngày";
+  } else if (r.trial_used && r.pro_until) {
+    status = "Đã hết dùng thử";
+  }
   return {
     email: r.email,
     display_name: r.display_name,
     plan,
+    status,
+    days_left: daysLeft,
     pro_until: r.pro_until || null,
     trial_used: r.trial_used ? 1 : 0,
     created_at: r.created_at,

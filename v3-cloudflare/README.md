@@ -1,9 +1,6 @@
-# Quản lý tài chính gia đình — v3.3 (Cloudflare)
+# Quản lý tài chính gia đình — v3.5 (Cloudflare)
 
-Bản dùng chung 1 gia đình: dữ liệu lưu trên web (Cloudflare D1), có đăng
-nhập, nhiều người cùng dùng 1 sổ. Giao diện giữ nguyên v1.1 (thẻ Hôm nay &
-tháng này, ngày dạng 06/12/2026, thu xanh/chi đỏ, chấm màu danh mục, biểu
-đồ, ngân sách, khoản cố định, sao lưu JSON/CSV).
+**Trạng thái 07/12/2026: v3.5 LIVE** — v3.4 mục Quản trị duyệt khách (admin duy nhất doan.bxd@gmail.com) + v3.5 hoàn thiện luồng mua gói thủ công: bấm cả ô gói đều có tác dụng (chưa đăng nhập thì ghi nhớ gói + cuộn tới form đăng ký, đăng ký xong hộp báo ghi rõ gói đã chọn; đã đăng nhập thì hiện hộp nâng cấp), hộp trả tiền chỉ dặn chuyển khoản rồi nhắn Zalo báo (không hiện số tài khoản/tên ngân hàng, không thanh toán tự động), hết dùng thử tự về Free kèm ngày hết cũ, bảng Quản trị thêm cột Trạng thái. Kiểm local API 25/25 + UI 390px 16/16 + hết hạn 5/5.
 
 **Trạng thái 07/12/2026: v3.3 đã xây xong, đang kiểm thử local (logo ₫ mới
 to đậm + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí
