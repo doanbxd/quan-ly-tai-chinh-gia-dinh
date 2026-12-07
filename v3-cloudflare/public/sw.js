@@ -1,8 +1,8 @@
-/* QLTC v3.7 — Service Worker.
+/* QLTC v3.8.1 — Service Worker.
    App shell: cache-first (chỉ file tĩnh, có phiên bản trong tên cache).
    /api/*: network-only — KHÔNG cache dữ liệu, KHÔNG cache phản hồi lỗi.
    Trang điều hướng: network-first, rớt mạng thì dùng lại vỏ app đã cache. */
-const CACHE_NAME = "qltc-v3.8";
+const CACHE_NAME = "qltc-v3.8.1";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -12,7 +12,8 @@ const APP_SHELL = [
   "/icon-192.png",
   "/icon-512.png",
   "/icon-512-maskable.png",
-  "/apple-touch-icon.png"
+  "/apple-touch-icon.png",
+  "/og.png"
 ];
 
 self.addEventListener("install", (event) => {
