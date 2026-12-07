@@ -1,6 +1,6 @@
 # Quản lý tài chính gia đình — v3.6 (Cloudflare)
 
-**Trạng thái 07/12/2026: v3.6 ĐANG LÀM** — khóa hẳn khi hết 30 ngày dùng thử (không còn bản Miễn phí dùng mãi; màn hình khóa + nút Nhắn Zalo; nút "Khóa lại" ở Quản trị) + nút mắt hiện/ẩn mật khẩu ở form đăng nhập/đăng ký/đổi mật khẩu + 3 gói giá xếp lại (Trọn đời ở giữa, gắn "Khuyên dùng"; ô đầu chỉ là dùng thử miễn phí 1 tháng). Quản trị viên không bao giờ bị khóa.
+**Trạng thái 07/12/2026: v3.6 LIVE** — khóa hẳn khi hết 30 ngày dùng thử (không còn bản Miễn phí dùng mãi; màn hình khóa + nút Nhắn Zalo; nút "Khóa lại" ở Quản trị) + nút mắt hiện/ẩn mật khẩu ở form đăng nhập/đăng ký/đổi mật khẩu + 3 gói giá xếp lại (Trọn đời ở giữa, gắn "Khuyên dùng"; ô đầu chỉ là dùng thử miễn phí 1 tháng). Quản trị viên không bao giờ bị khóa. Kiểm local API 36/36 + UI 390px 22/22 + bố cục gói 9/9 (390 + 1280).
 
 **Trạng thái 07/12/2026: v3.3 đã xây xong, đang kiểm thử local (logo ₫ mới
 to đậm + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí
