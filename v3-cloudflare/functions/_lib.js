@@ -1,0 +1,342 @@
+// QLTC v3 — thư viện dùng chung cho Pages Functions.
+// File gạch dưới (_) không thành route. Không chứa secret nào.
+
+export const SESSION_COOKIE = "qltc_session";
+export const SESSION_MAX_AGE = 30 * 24 * 60 * 60; // 30 ngày (giây)
+
+export const DEFAULT_CATEGORIES = {
+  thu: ["Lương", "Thưởng", "Kinh doanh", "Đầu tư", "Thu nhập khác"],
+  chi: [
+    "Ăn uống",
+    "Nhà ở / Thuê nhà",
+    "Điện · Nước · Internet",
+    "Đi lại / Xăng xe",
+    "Giáo dục",
+    "Y tế",
+    "Mua sắm",
+    "Giải trí",
+    "Bảo hiểm",
+    "Tiết kiệm",
+    "Chi khác",
+  ],
+};
+
+// ---------- JSON / lỗi ----------
+
+export function json(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", ...extraHeaders },
+  });
+}
+
+export function err(message, status = 400) {
+  return json({ error: message }, status);
+}
+
+// ---------- Cookie / phiên ----------
+
+export function parseCookies(request) {
+  const out = {};
+  const raw = request.headers.get("Cookie") || "";
+  for (const part of raw.split(";")) {
+    const i = part.indexOf("=");
+    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return out;
+}
+
+export function sessionCookieHeader(token, request) {
+  const url = new URL(request.url);
+  const secure = url.protocol === "https:" ? "; Secure" : "";
+  return `${SESSION_COOKIE}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${SESSION_MAX_AGE}${secure}`;
+}
+
+export function clearSessionCookieHeader() {
+  return `${SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`;
+}
+
+function newSessionToken() {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export async function createSession(env, userId) {
+  const token = newSessionToken();
+  const now = new Date();
+  const expires = new Date(now.getTime() + SESSION_MAX_AGE * 1000);
+  await env.DB.prepare(
+    "INSERT INTO sessions (token, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)",
+  )
+    .bind(token, userId, expires.toISOString(), now.toISOString())
+    .run();
+  return token;
+}
+
+export async function getUserFromRequest(env, request) {
+  const token = parseCookies(request)[SESSION_COOKIE];
+  if (!token) return null;
+  const row = await env.DB.prepare(
+    "SELECT user_id, expires_at FROM sessions WHERE token = ?",
+  )
+    .bind(token)
+    .first();
+  if (!row) return null;
+  if (new Date(row.expires_at).getTime() <= Date.now()) {
+    await env.DB.prepare("DELETE FROM sessions WHERE token = ?").bind(token).run();
+    return null;
+  }
+  const user = await env.DB.prepare(
+    "SELECT id, email, display_name FROM users WHERE id = ?",
+  )
+    .bind(row.user_id)
+    .first();
+  return user || null;
+}
+
+export async function deleteSession(env, request) {
+  const token = parseCookies(request)[SESSION_COOKIE];
+  if (token) {
+    await env.DB.prepare("DELETE FROM sessions WHERE token = ?").bind(token).run();
+  }
+}
+
+export function currentSessionToken(request) {
+  return parseCookies(request)[SESSION_COOKIE] || null;
+}
+
+export async function deleteOtherSessions(env, userId, keepToken) {
+  if (keepToken) {
+    await env.DB.prepare("DELETE FROM sessions WHERE user_id = ? AND token != ?")
+      .bind(userId, keepToken)
+      .run();
+  } else {
+    await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(userId).run();
+  }
+}
+
+// ---------- Chống dò mật khẩu đăng nhập ----------
+// Quá 5 lần sai trong 15 phút cho 1 email thì khóa tạm 15 phút.
+
+export const LOGIN_MAX_FAILS = 5;
+export const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+export const LOGIN_LOCK_MS = 15 * 60 * 1000;
+
+/** Trả số phút còn bị khóa (> 0) nếu email đang bị khóa, ngược lại 0. */
+export async function loginLockRemainingMinutes(env, email) {
+  const row = await env.DB.prepare(
+    "SELECT locked_until FROM login_attempts WHERE email = ?",
+  )
+    .bind(email)
+    .first();
+  if (!row || !row.locked_until) return 0;
+  const remain = new Date(row.locked_until).getTime() - Date.now();
+  return remain > 0 ? Math.ceil(remain / 60000) : 0;
+}
+
+/** Ghi 1 lần đăng nhập sai. Trả { fails, justLocked } — justLocked true
+ *  khi lần sai này vừa chạm ngưỡng khóa. Lần sai được đếm cả khi email
+ *  chưa có tài khoản, để không lộ tài khoản nào tồn tại. */
+export async function recordFailedLogin(env, email) {
+  const now = new Date();
+  const row = await env.DB.prepare(
+    "SELECT fail_count, first_fail_at FROM login_attempts WHERE email = ?",
+  )
+    .bind(email)
+    .first();
+  if (!row) {
+    await env.DB.prepare(
+      "INSERT INTO login_attempts (email, fail_count, first_fail_at, locked_until) VALUES (?, 1, ?, NULL)",
+    )
+      .bind(email, now.toISOString())
+      .run();
+    return { fails: 1, justLocked: false };
+  }
+  const firstFail = new Date(row.first_fail_at).getTime();
+  // Hết cửa sổ 15 phút thì đếm lại từ đầu.
+  if (Number.isNaN(firstFail) || now.getTime() - firstFail > LOGIN_WINDOW_MS) {
+    await env.DB.prepare(
+      "UPDATE login_attempts SET fail_count = 1, first_fail_at = ?, locked_until = NULL WHERE email = ?",
+    )
+      .bind(now.toISOString(), email)
+      .run();
+    return { fails: 1, justLocked: false };
+  }
+  const fails = (row.fail_count || 0) + 1;
+  if (fails >= LOGIN_MAX_FAILS) {
+    const lockedUntil = new Date(now.getTime() + LOGIN_LOCK_MS).toISOString();
+    await env.DB.prepare(
+      "UPDATE login_attempts SET fail_count = ?, locked_until = ? WHERE email = ?",
+    )
+      .bind(fails, lockedUntil, email)
+      .run();
+    return { fails, justLocked: true };
+  }
+  await env.DB.prepare(
+    "UPDATE login_attempts SET fail_count = ? WHERE email = ?",
+  )
+    .bind(fails, email)
+    .run();
+  return { fails, justLocked: false };
+}
+
+/** Đăng nhập đúng thì xóa đếm sai của email đó. */
+export async function clearFailedLogin(env, email) {
+  await env.DB.prepare("DELETE FROM login_attempts WHERE email = ?").bind(email).run();
+}
+
+// ---------- Mật khẩu: PBKDF2-SHA256, muối riêng, 100.000 vòng ----------
+
+const PBKDF2_ITERATIONS = 100000;
+
+function b64encode(bytes) {
+  let s = "";
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s);
+}
+
+function b64decode(str) {
+  const bin = atob(str);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+export async function hashPassword(password) {
+  const salt = new Uint8Array(16);
+  crypto.getRandomValues(salt);
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(password),
+    "PBKDF2",
+    false,
+    ["deriveBits"],
+  );
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt, iterations: PBKDF2_ITERATIONS, hash: "SHA-256" },
+    key,
+    32 * 8,
+  );
+  return `pbkdf2$${PBKDF2_ITERATIONS}$${b64encode(salt)}$${b64encode(new Uint8Array(bits))}`;
+}
+
+export async function verifyPassword(password, stored) {
+  try {
+    const parts = stored.split("$");
+    if (parts.length !== 4 || parts[0] !== "pbkdf2") return false;
+    const iterations = parseInt(parts[1], 10);
+    const salt = b64decode(parts[2]);
+    const expected = b64decode(parts[3]);
+    const key = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(password),
+      "PBKDF2",
+      false,
+      ["deriveBits"],
+    );
+    const bits = await crypto.subtle.deriveBits(
+      { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+      key,
+      expected.length * 8,
+    );
+    const actual = new Uint8Array(bits);
+    if (actual.length !== expected.length) return false;
+    let diff = 0;
+    for (let i = 0; i < actual.length; i++) diff |= actual[i] ^ expected[i];
+    return diff === 0;
+  } catch {
+    return false;
+  }
+}
+
+// ---------- Quyền ----------
+
+/** Trả role ('owner'|'member'|'viewer') nếu user là thành viên approved, ngược lại null. */
+export async function requireMember(env, familyId, userId) {
+  const row = await env.DB.prepare(
+    "SELECT role FROM family_members WHERE family_id = ? AND user_id = ? AND status = 'approved'",
+  )
+    .bind(familyId, userId)
+    .first();
+  return row ? row.role : null;
+}
+
+export async function getFamily(env, familyId) {
+  return env.DB.prepare("SELECT * FROM families WHERE id = ?").bind(familyId).first();
+}
+
+// ---------- Validate ----------
+
+export function isValidEmail(email) {
+  return typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+}
+
+export function isValidDate(str) {
+  if (typeof str !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return false;
+  const [y, m, d] = str.split("-").map(Number);
+  if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+export function isPositiveInt(v) {
+  return Number.isInteger(v) && v > 0;
+}
+
+export function isNonNegInt(v) {
+  return Number.isInteger(v) && v >= 0;
+}
+
+export async function parseJsonBody(request) {
+  try {
+    const text = await request.text();
+    if (!text) return {};
+    return JSON.parse(text);
+  } catch {
+    return null; // JSON sai
+  }
+}
+
+// ---------- Danh mục ----------
+
+export async function getCategories(env, familyId) {
+  const out = { thu: [...DEFAULT_CATEGORIES.thu], chi: [...DEFAULT_CATEGORIES.chi] };
+  const rows = await env.DB.prepare(
+    "SELECT type, name FROM custom_categories WHERE family_id = ? ORDER BY name",
+  )
+    .bind(familyId)
+    .all();
+  for (const r of rows.results || []) {
+    if (r.type === "thu" || r.type === "chi") out[r.type].push(r.name);
+  }
+  return out;
+}
+
+// ---------- Mã mời ----------
+
+export function genInviteCode() {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  return [...bytes].map((b) => chars[b % chars.length]).join("");
+}
+
+export function publicUser(user) {
+  return { id: user.id, email: user.email, display_name: user.display_name };
+}
+
+export function publicTransaction(row) {
+  return {
+    id: row.id,
+    family_id: row.family_id,
+    user_id: row.user_id,
+    type: row.type,
+    category: row.category,
+    amount: row.amount,
+    transaction_date: row.transaction_date,
+    member_name: row.member_name,
+    content: row.content,
+    created_at: row.created_at,
+  };
+}

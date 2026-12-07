@@ -13,8 +13,12 @@
   admin hệ thống, không duyệt tài khoản. Xem `v2-supabase/README.md`
   để biết cách tạo project Supabase, chạy `supabase/schema.sql`, điền
   `config.js` và đưa lên Netlify Drop.
-- **v3-cloudflare — đang làm**: bản dùng chung chuyển sang Cloudflare
-  (Workers + D1), không cần Supabase, làm từ repo này.
+- **v3-cloudflare — dùng chung 1 gia đình, dữ liệu trên web** (`v3-cloudflare/`,
+  bản v3.1): Cloudflare Pages + Functions + D1 (`qltc-db`), không cần Supabase.
+  Đăng nhập email + mật khẩu (mã hóa PBKDF2), đổi mật khẩu, Chủ hộ đặt lại mật
+  khẩu cho người nhà, khóa tạm sau 5 lần sai. Chung 1 sổ, mã mời 8 ký tự,
+  Chủ hộ duyệt, vai trò Chủ hộ/Thành viên/Người xem. Xem `v3-cloudflare/README.md`
+  để biết cách tạo D1, chạy migration và deploy. Live: https://qltcgd.pages.dev/
 
 ## Chuyển dữ liệu v1 sang v2
 
