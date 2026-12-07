@@ -11,15 +11,17 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Quản lý tài chính gia đình — v3.2 (dùng chung)</title>
+<title>Quản lý tài chính gia đình — v3.3 (dùng chung)</title>
 <!--
-  Quản lý tài chính gia đình v3.2 — 2026-12-07
+  Quản lý tài chính gia đình v3.3 — 2026-12-07
   Bản DÙNG CHUNG, đa gia đình, có đăng nhập, dữ liệu qua API /api/
   (phiên cookie httpOnly). Giao diện + logic hiển thị giữ nguyên v1.1,
   chỉ tầng dữ liệu đổi từ localStorage sang API.
   localStorage chỉ còn dùng cho nhắc sao lưu theo từng gia đình
   (key "qltc_v3_backup_<familyId>").
   Chạy cùng backend Cloudflare Pages Functions (functions/api/).
+  v3.3: logo mới ký tự ₫ to đậm + trang chủ giới thiệu ngay màn hình đăng nhập
+  + dùng thử Pro miễn phí 30 ngày (gói Free/Pro/Trọn đời, xem README).
   v3.2: PWA (manifest + service worker, cài ra màn hình điện thoại),
   sổ giao dịch dạng thẻ trên điện thoại (≤640px).
 -->
@@ -31,11 +33,12 @@
   header { background:linear-gradient(135deg,#14532d,#166534 60%,#15803d); color:#fff; padding:18px 20px; }
   header h1 { margin:0; font-size:20px; }
   header p { margin:4px 0 0; opacity:.9; font-size:13px; }
-  /* Logo + tên app: bấm vào về màn hình chọn gia đình (không reload). */
-  .brand { display:flex; align-items:center; gap:12px; cursor:pointer; }
-  .brand-logo { width:40px; height:40px; border-radius:10px; flex:none; box-shadow:0 1px 4px rgba(0,0,0,.3); }
+  /* Logo + tên app: bấm vào về màn hình chọn gia đình (không reload).
+     Logo mới v3.3: ký tự ₫ to đậm — 64px máy tính, 56px điện thoại. */
+  .brand { display:flex; align-items:center; gap:14px; cursor:pointer; }
+  .brand-logo { width:64px; height:64px; border-radius:14px; flex:none; box-shadow:0 2px 8px rgba(0,0,0,.35); }
   .brand-text { min-width:0; }
-  @media (max-width:640px) { .brand-logo { width:36px; height:36px; } header h1 { font-size:18px; } }
+  @media (max-width:640px) { .brand-logo { width:56px; height:56px; } header h1 { font-size:18px; } }
   main { max-width:1060px; margin:0 auto; padding:18px 14px 60px; }
   .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; margin-bottom:16px; box-shadow:0 2px 8px rgba(20,83,45,.08); }
   .card h2 { margin:0 0 10px; font-size:18px; }
@@ -122,6 +125,35 @@
   /* Nút "+" nổi góc dưới-phải, chỉ hiện trên điện thoại khi đang ở trong sổ. */
   #fabAdd { position:fixed; right:18px; bottom:20px; width:56px; height:56px; min-height:56px; padding:0; border-radius:50%; font-size:30px; line-height:1; z-index:40; box-shadow:0 4px 14px rgba(20,83,45,.35); }
   @media (min-width:641px) { #fabAdd { display:none !important; } }
+  /* Trang chủ giới thiệu (mới ở v3.3): chỉ hiện khi chưa đăng nhập
+     (nằm trong #authScreen, đăng nhập xong là ẩn cùng màn hình đó). */
+  .home-hero { text-align:center; padding:28px 18px 22px; }
+  .home-hero-logo { width:96px; height:96px; border-radius:22px; box-shadow:0 4px 16px rgba(20,83,45,.3); }
+  .home-hero h1 { font-size:clamp(24px,6vw,32px); margin:14px 0 6px; }
+  .home-tagline { font-size:clamp(16px,4.5vw,19px); margin:0 0 14px; font-weight:600; }
+  .home-badge { display:inline-block; background:#fef9c3; color:#854d0e; border:1px solid #fde047; font-weight:700; padding:6px 14px; border-radius:999px; font-size:14px; margin-bottom:16px; }
+  .home-cta { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .home-cta .ghost { background:#fff; color:var(--green2); border:2px solid var(--green2); }
+  .home-features { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:700px) { .home-features { grid-template-columns:1fr; } }
+  .home-feature { background:#f8faf8; border:1px solid var(--border); border-radius:12px; padding:14px; }
+  .home-feature .fic { font-size:22px; color:var(--green2); font-weight:800; display:block; margin-bottom:6px; }
+  .home-feature b { display:block; margin-bottom:4px; }
+  .home-pricing { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  @media (max-width:700px) { .home-pricing { grid-template-columns:1fr; } }
+  .home-plan { border:1px solid var(--border); border-radius:14px; padding:16px; background:#fff; position:relative; }
+  .home-plan.pro { border:2px solid var(--green2); background:#f0fdf4; }
+  .home-plan .tag { position:absolute; top:-12px; right:12px; background:var(--green2); color:#fff; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; }
+  .home-plan .price { font-size:24px; font-weight:800; color:var(--green2); margin:6px 0; }
+  .home-plan ul { margin:8px 0 0; padding-left:18px; font-size:14px; }
+  .home-plan li { margin:4px 0; }
+  /* Trạng thái gói + hộp khóa tính năng Pro (mới ở v3.3). */
+  #trialBanner { border-radius:12px; padding:10px 14px; margin-bottom:16px; font-weight:600; }
+  #trialBanner.trial { background:#f0fdf4; border:1px solid #bbf7d0; color:#14532d; }
+  #trialBanner.expired { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; }
+  #trialBanner .flex { justify-content:space-between; }
+  .pro-lock { border:2px dashed #f59e0b; background:#fffbeb; border-radius:12px; padding:14px; margin-top:12px; }
+  .pro-lock b { color:#92400e; }
 </style>
 </head>
 <body>
@@ -130,7 +162,7 @@
     <img src="/logo.png" alt="Logo Quản lý tài chính gia đình" class="brand-logo">
     <div class="brand-text">
       <h1 id="familyTitle">Quản lý tài chính gia đình</h1>
-      <p>Bản dùng chung — v3.2 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
+      <p>Bản dùng chung — v3.3 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
     </div>
   </div>
   <div id="familyBar" class="hidden" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center">
@@ -142,8 +174,20 @@
   </div>
 </header>
 
-<div id="authScreen" class="hidden" style="max-width:560px; margin:0 auto; padding:18px 14px 60px">
-  <section class="card">
+<div id="authScreen" class="hidden" style="max-width:1060px; margin:0 auto; padding:18px 14px 60px">
+  <!-- TRANG CHỦ GIỚI THIỆU (mới ở v3.3): chỉ hiện khi chưa đăng nhập. -->
+  <section class="card home-hero">
+    <img src="/logo.png" alt="Logo Quản lý tài chính gia đình" class="home-hero-logo">
+    <h1>Quản lý tài chính gia đình</h1>
+    <p class="home-tagline">Cả nhà chung 1 sổ, ai tiêu gì cũng rõ</p>
+    <div><span class="home-badge">Miễn phí tháng đầu tiên — dùng thử Pro 30 ngày, không cần thẻ</span></div>
+    <div class="home-cta">
+      <button type="button" id="ctaRegister">Đăng ký dùng thử miễn phí</button>
+      <button type="button" id="ctaLogin" class="ghost">Đăng nhập</button>
+    </div>
+    <p class="muted small" style="margin-top:12px">Mở link là dùng được trên mọi máy — điện thoại, máy tính đều được.</p>
+  </section>
+  <section class="card" id="authCard" style="max-width:560px; margin:0 auto 16px">
     <h2>Đăng nhập để dùng sổ gia đình</h2>
     <p class="muted">Dữ liệu lưu trên web, đăng nhập là dùng được trên mọi máy.</p>
     <div class="tabs">
@@ -170,9 +214,70 @@
     </form>
     <p id="authMsg" class="muted"></p>
   </section>
+  <section class="card">
+    <h2>App giúp gì cho nhà mình?</h2>
+    <div class="home-features">
+      <div class="home-feature"><span class="fic">₫</span><b>Cả nhà chung 1 sổ</b><span class="muted">Mỗi người 1 tài khoản riêng, chung 1 sổ gia đình. Ai ghi khoản gì cũng hiện rõ là của ai.</span></div>
+      <div class="home-feature"><span class="fic">✎</span><b>Ghi nhanh 10 giây</b><span class="muted">Chọn Thu hay Chi, nhập số tiền, bấm Thêm là xong. Có nút nhanh 50k / 100k / 200k / 500k / 1 triệu.</span></div>
+      <div class="home-feature"><span class="fic">◷</span><b>Biết ngay tháng này còn bao nhiêu</b><span class="muted">Thẻ Hôm nay &amp; tháng này hiện hôm nay đã chi bao nhiêu, tháng còn lại bao nhiêu, dự báo hết tháng chi khoảng bao nhiêu.</span></div>
+      <div class="home-feature"><span class="fic">80%</span><b>Ngân sách báo trước ở 80%</b><span class="muted">Đặt hạn mức từng danh mục, dùng tới 80% app báo trước, dùng quá thì báo đỏ.</span></div>
+      <div class="home-feature"><span class="fic">↻</span><b>Khoản cố định ghi 1 lần</b><span class="muted">Tiền nhà, tiền điện, lương ghi 1 lần, mỗi tháng bấm 1 nút là tự ghi đủ, không trùng.</span></div>
+      <div class="home-feature"><span class="fic">◎</span><b>Mục tiêu tiết kiệm</b><span class="muted">Đặt mục tiêu tháng, app hiện % đã đạt được, còn thiếu bao nhiêu nhìn là biết.</span></div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>3 gói — chọn gói hợp nhà mình</h2>
+    <div class="home-pricing">
+      <div class="home-plan">
+        <b>Miễn phí</b>
+        <div class="price">0đ</div>
+        <ul>
+          <li>1 gia đình</li>
+          <li>Ghi thu/chi không giới hạn</li>
+          <li>Tổng kết tháng</li>
+          <li>Sao lưu JSON/CSV</li>
+        </ul>
+      </div>
+      <div class="home-plan pro">
+        <span class="tag">Khuyên dùng</span>
+        <b>Pro</b>
+        <div class="price">99.000đ/năm</div>
+        <ul>
+          <li>Đủ mọi thứ bản Miễn phí</li>
+          <li>Ngân sách theo danh mục</li>
+          <li>Khoản cố định hàng tháng</li>
+          <li>Mục tiêu tiết kiệm</li>
+          <li>Sao lưu không giới hạn</li>
+        </ul>
+      </div>
+      <div class="home-plan">
+        <b>Trọn đời</b>
+        <div class="price">299.000đ</div>
+        <ul>
+          <li>Trả 1 lần, dùng mãi</li>
+          <li>Đủ mọi tính năng Pro</li>
+          <li>Tặng 1 buổi hướng dẫn qua Zalo</li>
+        </ul>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:16px; text-align:center"><b>Miễn phí tháng đầu tiên</b> — dùng thử Pro 30 ngày, không cần thẻ. Hết 30 ngày không mua vẫn giữ bản Miễn phí, dữ liệu không mất.</p>
+    <p class="muted small" style="text-align:center">Giá trên là giá đề xuất, chưa phải giá chốt.</p>
+  </section>
+  <section class="card" style="text-align:center">
+    <h2>Liên hệ</h2>
+    <p>Một sản phẩm của Xuân Đoàn AI — Liên hệ: <b>0909 889 678</b></p>
+    <button type="button" id="homeZaloBtn">Nhắn Zalo</button>
+  </section>
 </div>
 
 <div id="familyScreen" class="hidden" style="max-width:1060px; margin:0 auto; padding:18px 14px 60px">
+  <!-- Hộp báo sau khi đăng ký xong (mới ở v3.3): chỉ hiện 1 lần ngay sau
+       khi đăng ký thành công, không hiện lại mỗi lần đăng nhập. -->
+  <div id="registerNotice" class="card hidden" style="border:2px solid var(--green2); background:#f0fdf4">
+    <h2 style="margin-top:0">Đăng ký thành công</h2>
+    <p>Bạn đã được dùng thử Pro miễn phí 30 ngày. Nhắn Zalo cho Xuân Đoàn AI để xác nhận đăng ký nhé.</p>
+    <div class="flex"><button type="button" id="registerZaloBtn">Nhắn Zalo ngay</button><button type="button" id="registerNoticeClose" class="secondary">Để sau</button></div>
+  </div>
   <section class="card">
     <div class="flex" style="justify-content:space-between">
       <h2 id="familyGreeting" style="margin:0">Xin chào</h2>
@@ -210,6 +315,7 @@
 </div>
 
 <main id="appScreen" class="hidden">
+  <div id="trialBanner" class="hidden"></div>
   <div id="viewerBanner" class="warn hidden">Bạn đang xem với quyền Người xem — chỉ đọc, không ghi được.</div>
   <!-- 1. THÊM GIAO DỊCH Ở ĐẦU TRANG -->
   <section class="card" id="addCard">
@@ -367,6 +473,7 @@
       <input id="budgetLimit" type="number" min="0" required placeholder="Hạn mức (VND)" style="flex:1; min-width:160px">
       <button type="submit">Lưu ngân sách</button>
     </form>
+    <div id="budgetLock" class="pro-lock hidden"><b>Tính năng Pro — Ngân sách</b><p class="muted" style="margin:6px 0 10px">Đặt hạn mức từng danh mục, dùng tới 80% app báo trước. Anh nâng cấp Pro để dùng tính năng này.</p><a href="https://zalo.me/0909889678" target="_blank" rel="noopener"><button type="button">Nâng cấp Pro</button></a></div>
     <div id="budgetList" style="margin-top:12px"></div>
   </section>
 
@@ -383,6 +490,7 @@
       <button type="submit">Thêm khoản cố định</button>
     </form>
     <div id="recList" style="margin-top:12px"></div>
+    <div id="recLock" class="pro-lock hidden"><b>Tính năng Pro — Khoản cố định hàng tháng</b><p class="muted" style="margin:6px 0 10px">Lương, tiền nhà, điện nước… ghi 1 lần, mỗi tháng bấm 1 nút là tự ghi đủ vào sổ. Anh nâng cấp Pro để dùng tính năng này.</p><a href="https://zalo.me/0909889678" target="_blank" rel="noopener"><button type="button">Nâng cấp Pro</button></a></div>
     <div class="flex" style="margin-top:12px">
       <button id="applyRecBtn" type="button">Ghi các khoản cố định của tháng này</button>
       <span id="recMsg" class="muted small"></span>
@@ -394,7 +502,7 @@
     <h2>Cài đặt gia đình</h2>
     <div class="row">
       <div><label for="setFamilyName">Tên gia đình</label><input id="setFamilyName" type="text" placeholder="Ví dụ: Nhà anh Đoàn"></div>
-      <div><label for="setGoal">Mục tiêu tiết kiệm / tháng (VND)</label><input id="setGoal" type="number" min="0" placeholder="Ví dụ: 5000000"></div>
+      <div><label for="setGoal">Mục tiêu tiết kiệm / tháng (VND)</label><input id="setGoal" type="number" min="0" placeholder="Ví dụ: 5000000"><p id="goalLock" class="muted small hidden" style="margin-top:6px">Mục tiêu tiết kiệm chỉ có ở gói Pro — <a href="https://zalo.me/0909889678" target="_blank" rel="noopener">nâng cấp Pro</a> để đặt mục tiêu.</p></div>
       <div><label for="setOpening">Số dư đầu kỳ (VND)</label><input id="setOpening" type="number" placeholder="Tiền đang có lúc bắt đầu dùng app"></div>
     </div>
     <div style="margin-top:12px"><button id="saveSettingsBtn" type="button">Lưu cài đặt</button> <span id="settingsMsg" class="muted small"></span></div>
@@ -439,7 +547,7 @@
       <label id="importLabel" class="secondary" style="padding:11px 18px; border-radius:999px; cursor:pointer; font-weight:700">Nhập JSON <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
     </div>
     <p id="importMsg" class="muted">Dữ liệu lưu trên web theo từng gia đình. Anh sao lưu JSON mỗi tuần, giữ file ở chỗ an toàn. Nhập lại file JSON sẽ thêm giao dịch vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
-    <p class="muted small">Phiên bản v3.2 · 2026-12-07 · Thêm PWA (cài ra màn hình điện thoại, dùng offline vỏ app) + sổ dạng thẻ trên điện thoại. Trước đó v3.1: quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
+    <p class="muted small">Phiên bản v3.3 · 2026-12-07 · Logo mới ký tự ₫ to đậm + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí 30 ngày (Free/Pro/Trọn đời). Trước đó v3.2: PWA (cài ra màn hình điện thoại, dùng offline vỏ app) + sổ dạng thẻ trên điện thoại. Trước đó v3.1: quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
   </section>
 </main>
 
@@ -470,6 +578,45 @@ let approvedMembers = [];
 let memberLabels = [];
 const fid = () => (currentFamily ? currentFamily.id : null);
 const isViewer = () => myRole === "viewer";
+/* Gói dùng thử Pro (mới ở v3.3): lấy từ /api/auth/me, mặc định Free. */
+let myPlan = { plan: "free", pro_until: null, trial_used: 0, trial_days_left: 0, is_pro: false };
+async function refreshMyPlan() {
+  try {
+    const me = await apiReq("/auth/me");
+    if (me && me.plan) myPlan = me.plan;
+  } catch (e) { /* chưa đăng nhập thì cứ giữ Free */ }
+}
+/* Dải trạng thái gói trên đầu màn hình sổ + khóa form tính năng Pro
+   (ngân sách, khoản cố định, mục tiêu tiết kiệm) khi tài khoản Free.
+   Mục vẫn hiện để người ta thấy mà muốn mua, chỉ khóa thao tác. */
+function renderPlanUI() {
+  const bar = $("trialBanner"); if (!bar) return;
+  const upBtn = `<a href="https://zalo.me/0909889678" target="_blank" rel="noopener"><button type="button" class="secondary" style="min-height:36px; padding:6px 14px">Nâng cấp Pro</button></a>`;
+  if (myPlan.plan === "lifetime") {
+    bar.className = "trial";
+    bar.innerHTML = `<div class="flex"><span>Gói Trọn đời — đang dùng đủ tính năng Pro.</span></div>`;
+  } else if (myPlan.is_pro) {
+    const days = myPlan.trial_days_left;
+    const until = myPlan.pro_until ? fmtDate(myPlan.pro_until) : "";
+    const isTrial = myPlan.trial_used === 1 && days !== null && days <= 30;
+    bar.className = "trial";
+    const leftText = days === 0 ? "Hôm nay là ngày cuối dùng thử Pro" : (isTrial ? "Đang dùng thử Pro — còn " + days + " ngày" : "Gói Pro — còn " + days + " ngày");
+    bar.innerHTML = `<div class="flex"><span>${leftText}${until ? " (đến " + until + ")" : ""}.</span>${upBtn}</div>`;
+  } else {
+    bar.className = "expired";
+    const hadTrial = myPlan.trial_used === 1;
+    bar.innerHTML = `<div class="flex"><span>${hadTrial ? "Đã hết dùng thử — đang dùng bản Miễn phí." : "Đang dùng bản Miễn phí."} Ngân sách, khoản cố định và mục tiêu tiết kiệm chỉ có ở gói Pro.</span>${upBtn}</div>`;
+  }
+  bar.classList.remove("hidden");
+  const locked = !myPlan.is_pro;
+  ["budgetLock", "recLock"].forEach((id) => { const el = $(id); if (el) el.classList.toggle("hidden", !locked); });
+  const gl = $("goalLock"); if (gl) gl.classList.toggle("hidden", !locked);
+  const vw = isViewer();
+  const bf = $("budgetForm"); if (bf) bf.querySelectorAll("input,select,button").forEach((el) => { el.disabled = locked || vw; });
+  const rf = $("recForm"); if (rf) rf.querySelectorAll("input,select,button").forEach((el) => { el.disabled = locked || vw; });
+  const ap = $("applyRecBtn"); if (ap) ap.disabled = locked || vw;
+  const sg = $("setGoal"); if (sg) sg.disabled = locked || vw;
+}
 
 async function apiReq(path, opts) {
   const res = await fetch("/api" + path, Object.assign({ credentials: "same-origin", headers: { "Content-Type": "application/json" } }, opts || {}));
@@ -489,6 +636,8 @@ function readLastBackup(familyId) { try { return localStorage.getItem(backupKey(
 function markBackupDone(familyId, iso) { try { localStorage.setItem(backupKey(familyId), iso); } catch (e) { /* ignore */ } }
 
 let period = "month", customFrom = "", customTo = "", editingTxId = null, showLimit = 50, lastDeleted = null;
+/* Cờ hộp báo sau đăng ký (mới ở v3.3): chỉ hiện 1 lần ngay sau đăng ký. */
+let justRegistered = false;
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => new Intl.NumberFormat("vi-VN").format(Math.round(Number(n) || 0)) + " ₫";
@@ -795,6 +944,7 @@ function renderAll() {
   const last = state.settings.lastBackup ? new Date(state.settings.lastBackup) : null;
   const days = last ? Math.floor((Date.now() - last.getTime()) / 86400000) : null;
   $("backupNote").textContent = state.transactions.length === 0 ? "" : (days === null ? "Chưa sao lưu lần nào — anh bấm Sao lưu JSON ở cuối trang." : (days >= 7 ? "Đã " + days + " ngày chưa sao lưu — anh bấm Sao lưu JSON ở cuối trang." : "Đã sao lưu " + days + " ngày trước (" + last.toLocaleDateString("vi-VN") + ")."));
+  renderPlanUI();
   drawChart(txs);
 }
 function drawChart(txs) {
@@ -866,8 +1016,11 @@ async function loadState() {
   const [fam, txs, budgets, recs, cats, labels, settings] = await Promise.all([
     apiReq("/families/" + encodeURIComponent(id)),
     apiReq("/families/" + encodeURIComponent(id) + "/transactions"),
-    apiReq("/families/" + encodeURIComponent(id) + "/budgets"),
-    apiReq("/families/" + encodeURIComponent(id) + "/recurring"),
+    /* Ngân sách + khoản cố định là tính năng Pro: tài khoản Free bị API
+       trả 403 thì bắt lại thành rỗng để sổ vẫn tải được, hộp khóa Pro
+       hiện thay cho danh sách (xem renderPlanUI). */
+    apiReq("/families/" + encodeURIComponent(id) + "/budgets").catch(() => ({ budgets: {} })),
+    apiReq("/families/" + encodeURIComponent(id) + "/recurring").catch(() => ({ recurring: [] })),
     apiReq("/families/" + encodeURIComponent(id) + "/categories"),
     apiReq("/families/" + encodeURIComponent(id) + "/member-labels"),
     apiReq("/families/" + encodeURIComponent(id) + "/settings")
@@ -921,6 +1074,12 @@ function switchAuthTab(which) {
 async function enterFamilyScreen() {
   showScreen("family");
   await loadFamilies();
+  /* Vừa đăng ký xong thì hiện hộp báo nhắn Zalo 1 lần duy nhất. */
+  if (justRegistered) {
+    justRegistered = false;
+    const n = $("registerNotice");
+    if (n) n.classList.remove("hidden");
+  }
 }
 async function loadFamilies() {
   $("familyGreeting").textContent = currentUser ? ("Xin chào, " + (currentUser.display_name || currentUser.email)) : "Xin chào";
@@ -984,6 +1143,7 @@ async function enterFamily(f) {
 async function doLogout() {
   try { await apiReq("/auth/logout", { method: "POST", body: "{}" }); } catch (e) { /* đã hết phiên thì cứ về màn đăng nhập */ }
   currentUser = null; currentFamily = null; myRole = null; approvedMembers = []; memberLabels = []; familiesCache = [];
+  justRegistered = false;
   state = DEFAULT_STATE();
   switchAuthTab("login"); /* ve man dang nhap o tab Dang nhap, khong de kẹt o tab Dang ky */
   showScreen("auth");
@@ -1011,6 +1171,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       navigator.serviceWorker.register("/sw.js").catch(() => { /* khong co SW cung dung duoc */ });
     });
   }
+  /* Nút trên trang chủ giới thiệu: cuộn tới form + chuyển đúng tab. */
+  $("ctaRegister").addEventListener("click", () => { switchAuthTab("register"); $("authCard").scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => { const n = $("regName"); if (n) n.focus({ preventScroll: true }); }, 450); });
+  $("ctaLogin").addEventListener("click", () => { switchAuthTab("login"); $("authCard").scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => { const e = $("loginEmail"); if (e) e.focus({ preventScroll: true }); }, 450); });
+  $("homeZaloBtn").addEventListener("click", () => window.open("https://zalo.me/0909889678", "_blank", "noopener"));
+  /* Hộp báo sau đăng ký: nhắn Zalo ngay hoặc đóng (chỉ hiện 1 lần). */
+  $("registerZaloBtn").addEventListener("click", () => window.open("https://zalo.me/0909889678", "_blank", "noopener"));
+  $("registerNoticeClose").addEventListener("click", () => $("registerNotice").classList.add("hidden"));
   $("txDate").value = todayISO();
   fillCategorySelects(); fillMemberSelects(); paintTxType();
   // --- Màn hình đăng nhập / đăng ký ---
@@ -1023,6 +1190,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     try {
       const data = await apiReq("/auth/login", { method: "POST", body: JSON.stringify({ email: $("loginEmail").value.trim(), password: $("loginPassword").value }) });
       currentUser = data.user; $("authMsg").textContent = "";
+      await refreshMyPlan();
       await enterFamilyScreen();
     } catch (err) { $("authMsg").textContent = err.message; }
   });
@@ -1034,6 +1202,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     try {
       const data = await apiReq("/auth/register", { method: "POST", body: JSON.stringify({ email: $("regEmail").value.trim(), password: pw, display_name: $("regName").value.trim() }) });
       currentUser = data.user; $("authMsg").textContent = "";
+      justRegistered = true; /* hiện hộp báo nhắn Zalo 1 lần ở màn hình sau */
+      await refreshMyPlan();
       await enterFamilyScreen();
     } catch (err) { $("authMsg").textContent = err.message; }
   });
@@ -1237,6 +1407,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   try {
     const me = await apiReq("/auth/me");
     currentUser = me.user;
+    if (me.plan) myPlan = me.plan;
     await enterFamilyScreen();
   } catch (err) {
     currentUser = null;

@@ -30,6 +30,12 @@ import {
   publicUser,
   publicTransaction,
   DEFAULT_CATEGORIES,
+  TRIAL_DAYS,
+  PRO_REQUIRED_MSG,
+  todayUTC,
+  addDaysUTC,
+  getPlanStatus,
+  requirePro,
 } from "../_lib.js";
 
 export async function onRequest(context) {
@@ -132,8 +138,10 @@ async function route(env, request, url, method, seg) {
     return err("Không tìm thấy.", 404);
   }
 
-  // /budgets
+  // /budgets — chỉ Pro mới dùng (xem/ghi/xóa đều chặn tài khoản Free).
   if (seg[2] === "budgets") {
+    const pro = await requirePro(env, user.id);
+    if (!pro) return err(PRO_REQUIRED_MSG, 403);
     if (seg.length === 3 && method === "GET") return listBudgets(env, familyId);
     if (seg.length === 3 && method === "POST") {
       if (!isOwner) return err("Chỉ chủ hộ mới sửa được ngân sách.", 403);
@@ -146,8 +154,10 @@ async function route(env, request, url, method, seg) {
     return err("Không tìm thấy.", 404);
   }
 
-  // /recurring
+  // /recurring — chỉ Pro mới dùng (xem/ghi/ghi tháng/ xóa đều chặn tài khoản Free).
   if (seg[2] === "recurring") {
+    const pro = await requirePro(env, user.id);
+    if (!pro) return err(PRO_REQUIRED_MSG, 403);
     if (seg.length === 3 && seg[2] === "recurring" && method === "GET") return listRecurring(env, familyId);
     if (seg.length === 3 && method === "POST") {
       if (!canWrite) return err("Bạn chỉ có quyền xem.", 403);
@@ -169,7 +179,7 @@ async function route(env, request, url, method, seg) {
     if (seg.length === 3 && method === "GET") return getSettings(family);
     if (seg.length === 3 && method === "PUT") {
       if (!isOwner) return err("Chỉ chủ hộ mới sửa được cài đặt.", 403);
-      return updateSettings(env, request, familyId);
+      return updateSettings(env, request, familyId, user.id);
     }
     return err("Không tìm thấy.", 404);
   }
@@ -237,10 +247,12 @@ async function register(env, request) {
 
   const id = crypto.randomUUID();
   const passHash = await hashPassword(password);
+  // Tài khoản mới được dùng thử Pro miễn phí 30 ngày ngay lúc đăng ký.
+  const proUntil = addDaysUTC(todayUTC(), TRIAL_DAYS);
   await env.DB.prepare(
-    "INSERT INTO users (id, email, pass_hash, display_name, created_at) VALUES (?, ?, ?, ?, ?)",
+    "INSERT INTO users (id, email, pass_hash, display_name, created_at, plan, pro_until, trial_used) VALUES (?, ?, ?, ?, ?, 'pro', ?, 1)",
   )
-    .bind(id, email, passHash, displayName, new Date().toISOString())
+    .bind(id, email, passHash, displayName, new Date().toISOString(), proUntil)
     .run();
 
   const user = { id, email, display_name: displayName };
@@ -349,7 +361,8 @@ async function logout(env, request) {
 async function me(env, request) {
   const user = await getUserFromRequest(env, request);
   if (!user) return err("Bạn chưa đăng nhập.", 401);
-  return json({ user: publicUser(user) });
+  const plan = await getPlanStatus(env, user.id);
+  return json({ user: publicUser(user), plan });
 }
 
 // ==================== Families ====================
@@ -839,7 +852,7 @@ function getSettings(family) {
   });
 }
 
-async function updateSettings(env, request, familyId) {
+async function updateSettings(env, request, familyId, userId) {
   const body = await parseJsonBody(request);
   if (body === null) return err("Dữ liệu gửi lên không đúng định dạng.", 400);
   const updates = [];
@@ -852,6 +865,14 @@ async function updateSettings(env, request, familyId) {
   }
   if (body.savings_goal !== undefined) {
     if (!isNonNegInt(body.savings_goal)) return err("Mục tiêu tiết kiệm phải là số nguyên không âm.", 400);
+    // Mục tiêu tiết kiệm là tính năng Pro: chỉ chặn khi ĐỔI giá trị,
+    // gửi lại đúng giá trị cũ thì vẫn cho qua (để tài khoản Free vẫn lưu
+    // được tên gia đình / số dư đầu kỳ trong cùng 1 lần bấm Lưu).
+    const current = await getFamily(env, familyId);
+    if (Number(body.savings_goal) !== Number(current ? current.savings_goal : 0)) {
+      const pro = await requirePro(env, userId);
+      if (!pro) return err(PRO_REQUIRED_MSG, 403);
+    }
     updates.push("savings_goal = ?");
     binds.push(body.savings_goal);
   }
@@ -1001,6 +1022,12 @@ async function importData(env, request, user, familyId) {
           400,
         );
       }
+    }
+    // Ngân sách trong file nhập là tính năng Pro: tài khoản Free chỉ nhập
+    // được giao dịch, file có ngân sách thì chặn cả file và báo rõ.
+    if (Object.keys(budgets).length > 0) {
+      const pro = await requirePro(env, user.id);
+      if (!pro) return err("File nhập có kèm ngân sách — ngân sách chỉ có ở gói Pro. Anh nâng cấp Pro để nhập cả ngân sách, hoặc nhập file chỉ có giao dịch.", 403);
     }
   }
 

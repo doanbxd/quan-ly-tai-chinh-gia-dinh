@@ -266,6 +266,69 @@ export async function getFamily(env, familyId) {
   return env.DB.prepare("SELECT * FROM families WHERE id = ?").bind(familyId).first();
 }
 
+// ---------- Gói dùng thử Pro (mới ở v3.3) ----------
+// plan: 'free' | 'pro' | 'lifetime'. pro_until: ngày hết hạn Pro (YYYY-MM-DD).
+// trial_used: 1 = đã dùng (hoặc đang dùng) lượt dùng thử miễn phí 30 ngày.
+
+export const TRIAL_DAYS = 30;
+export const PRO_UPGRADE_URL = "https://zalo.me/0909889678";
+export const PRO_REQUIRED_MSG =
+  "Tính năng này chỉ có ở gói Pro. Anh nâng cấp Pro để dùng — nhắn Zalo 0909 889 678 để kích hoạt.";
+
+export function todayUTC() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export function addDaysUTC(dateStr, days) {
+  const d = new Date(dateStr + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Trả { plan, pro_until, trial_used, trial_days_left, is_pro }.
+ *  plan 'pro' mà đã qua pro_until thì tự hạ về 'free' trong DB (không cần cron).
+ *  trial_days_left: số ngày Pro còn lại (tính tới hết ngày pro_until);
+ *  lifetime thì null (không hết hạn). */
+export async function getPlanStatus(env, userId) {
+  const row = await env.DB.prepare(
+    "SELECT plan, pro_until, trial_used FROM users WHERE id = ?",
+  )
+    .bind(userId)
+    .first();
+  const plan =
+    row && (row.plan === "pro" || row.plan === "lifetime" || row.plan === "free")
+      ? row.plan
+      : "free";
+  const proUntil = row && row.pro_until ? String(row.pro_until) : null;
+  const trialUsed = row && row.trial_used ? 1 : 0;
+  if (plan === "lifetime") {
+    return { plan: "lifetime", pro_until: null, trial_used: trialUsed, trial_days_left: null, is_pro: true };
+  }
+  if (plan === "pro" && proUntil && proUntil >= todayUTC()) {
+    // Số ngày Pro còn lại, tính theo ngày (không tính giờ): ngày đăng ký
+    // trial thì còn đúng 30 ngày; tới ngày pro_until thì còn 0 ngày
+    // nhưng vẫn dùng Pro tới hết ngày đó.
+    const days = Math.max(
+      0,
+      Math.round(
+        (new Date(proUntil + "T00:00:00Z").getTime() - new Date(todayUTC() + "T00:00:00Z").getTime()) / 86400000,
+      ),
+    );
+    return { plan: "pro", pro_until: proUntil, trial_used: trialUsed, trial_days_left: days, is_pro: true };
+  }
+  if (plan === "pro") {
+    // Hết hạn: tự hạ về free, giữ lại pro_until để biết đã từng dùng thử.
+    await env.DB.prepare("UPDATE users SET plan = 'free' WHERE id = ?").bind(userId).run();
+  }
+  return { plan: "free", pro_until: proUntil, trial_used: trialUsed, trial_days_left: 0, is_pro: false };
+}
+
+/** Trả plan status nếu tài khoản đang Pro, ngược lại null. */
+export async function requirePro(env, userId) {
+  const s = await getPlanStatus(env, userId);
+  return s.is_pro ? s : null;
+}
+
 // ---------- Validate ----------
 
 export function isValidEmail(email) {

@@ -1,15 +1,16 @@
-# Quản lý tài chính gia đình — v3.2 (Cloudflare)
+# Quản lý tài chính gia đình — v3.3 (Cloudflare)
 
 Bản dùng chung 1 gia đình: dữ liệu lưu trên web (Cloudflare D1), có đăng
 nhập, nhiều người cùng dùng 1 sổ. Giao diện giữ nguyên v1.1 (thẻ Hôm nay &
 tháng này, ngày dạng 06/12/2026, thu xanh/chi đỏ, chấm màu danh mục, biểu
 đồ, ngân sách, khoản cố định, sao lưu JSON/CSV).
 
-**Trạng thái 07/12/2026: v3.2 đã xây xong + kiểm thử local đạt 32/32,
-0 lỗi trang (PWA + logo mới + tối ưu giao diện). CHƯA deploy lên live
-(qltcgd.pages.dev vẫn chạy v3.1), CHƯA đẩy GitHub, CHƯA sửa bản trên
-máy anh (vẫn là v3.1).** Deploy chỉ sau khi anh Đoàn duyệt. Thứ tự khi
-duyệt: cập nhật bản trên máy anh trước → đẩy GitHub → deploy web.
+**Trạng thái 07/12/2026: v3.3 đã xây xong, đang kiểm thử local (logo ₫ mới
+to đậm + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí
+30 ngày thật). CHƯA deploy lên live (qltcgd.pages.dev vẫn chạy v3.2),
+CHƯA đẩy GitHub, CHƯA sửa bản trên máy anh (vẫn là v3.2).** Deploy chỉ sau
+khi anh Đoàn duyệt. Thứ tự khi duyệt: cập nhật bản trên máy anh trước →
+đẩy GitHub → deploy web.
 
 ## Cấu trúc
 
@@ -18,17 +19,18 @@ qltc-v3/
 ├── wrangler.toml                  # Pages project "qltcgd", binding D1 tên DB
 ├── migrations/0001_init.sql       # Schema v3 (11 bảng, xem dưới)
 ├── migrations/0002_password_lockout.sql  # Bảng login_attempts (chống dò mật khẩu)
+├── migrations/0003_trial.sql     # v3.3: cột plan/pro_until/trial_used ở users + cấp dùng thử Pro 30 ngày cho tài khoản đã có
 ├── functions/
-│   ├── _lib.js                    # Thư viện dùng chung (không thành route)
+│   ├── _lib.js                    # Thư viện dùng chung (không thành route) — v3.3 thêm luật gói (getPlanStatus/requirePro)
 │   └── api/[[path]].js           # Handler duy nhất, tự routing trong code
 ├── public/
-│   ├── index.html                 # Frontend v3.2 (1 file, giao diện v1.1 + màn hình đăng nhập/gia đình)
-│   ├── logo.svg                   # Logo vector gốc: ví tiền mở hé + đồng xu "₫" (dùng cho header + trang bán sau này)
-│   ├── logo.png                   # Logo PNG nền trong suốt (header dùng bản này)
+│   ├── index.html                 # Frontend v3.3 (trang chủ giới thiệu + màn hình đăng nhập/gia đình/sổ)
+│   ├── logo.svg                   # Logo vector gốc: ký tự "₫" to đậm kiểu "$" (Noto Sans Black 900) trên nền xanh lá gradient
+│   ├── logo.png                   # Logo PNG nền trong suốt (header dùng bản này, 64px máy tính / 56px điện thoại)
 │   ├── icon-192.png / icon-512.png / icon-512-maskable.png  # Icon PWA theo logo mới
 │   ├── apple-touch-icon.png       # Icon 180px cho iPhone/iPad
 │   ├── manifest.webmanifest       # PWA: name "Quản lý tài chính gia đình", theme #14532d
-│   └── sw.js                      # Service worker, cache "qltc-v3.2" (đổi tên cache khi đổi file)
+│   └── sw.js                      # Service worker, cache "qltc-v3.3" (đổi tên cache khi đổi file)
 └── README.md
 ```
 
@@ -38,6 +40,70 @@ users, sessions, families, family_members, join_requests, transactions,
 budgets, recurring_items, custom_categories, member_labels, login_attempts.
 Mọi bảng dữ liệu đều gắn `family_id` — các gia đình tách nhau hoàn toàn. ID dùng
 `crypto.randomUUID()`, thời gian lưu ISO text, số tiền là số nguyên VND.
+
+## Gói dùng thử Pro miễn phí 30 ngày (mới ở v3.3)
+
+- **3 gói:** Miễn phí (0đ) — Pro 99.000đ/năm — Trọn đời 299.000đ.
+  Giá là **giá đề xuất, chưa phải giá chốt** (ghi rõ cả trên trang chủ).
+- **Dùng thử:** tài khoản đăng ký mới được Pro miễn phí 30 ngày ngay lúc
+  đăng ký (`plan='pro'`, `pro_until` = ngày đăng ký + 30 ngày,
+  `trial_used=1`). Tài khoản đã có trước v3.3 được cấp dùng thử 30 ngày
+  tính từ ngày chạy migration 0003 (`UPDATE users SET plan='pro',
+  pro_until = date('now', '+30 days'), trial_used = 1`).
+- **Luật phân hạng** (`getPlanStatus` trong `functions/_lib.js`, mọi
+  endpoint Pro đều gọi `requirePro`):
+  - `lifetime` → luôn Pro. `pro` và `pro_until` chưa qua → Pro.
+  - Hết hạn → tự hạ về `free` ngay khi hệ thống phát hiện (cập nhật lại
+    `plan` trong DB, không cần cron chạy định kỳ).
+  - **Free được dùng:** ghi thu/chi, xem tổng kết tháng, 1 gia đình,
+    nhập/sao lưu JSON cơ bản (chỉ giao dịch).
+  - **Chỉ Pro mới dùng:** ngân sách (budgets), khoản cố định
+    (recurring), mục tiêu tiết kiệm (đổi `savings_goal` trong settings).
+    Tài khoản Free gọi endpoint Pro → **403** kèm thông báo tiếng Việt
+    rõ ràng + gợi ý nhắn Zalo 0909 889 678 để nâng cấp.
+  - Mục tiêu tiết kiệm: chỉ chặn khi **đổi** giá trị — tài khoản Free gửi
+    lại đúng giá trị cũ thì vẫn cho qua, để vẫn lưu được tên gia đình /
+    số dư đầu kỳ trong cùng 1 lần bấm Lưu. Xem tiến độ mục tiêu (chỉ đọc)
+    thì ai cũng xem được.
+  - File nhập JSON có kèm ngân sách mà tài khoản Free nhập → chặn cả file
+    (403) và báo rõ; nhập file chỉ có giao dịch thì được.
+- **Giao diện:** đầu màn hình sổ hiện dải trạng thái gói — đang dùng thử
+  thì "Còn X ngày dùng thử Pro (đến DD/MM/YYYY)"; hết hạn thì "Đã hết
+  dùng thử — đang dùng bản Miễn phí" + nút "Nâng cấp Pro" (mở
+  https://zalo.me/0909889678). Tài khoản Free vẫn thấy mục Ngân sách /
+  Khoản cố định / Mục tiêu tiết kiệm, nhưng form bị khóa và hiện hộp
+  "Tính năng Pro" giải thích + nút nâng cấp (không giấu hẳn mục đi).
+  `/api/auth/me` trả thêm `plan` = `{ plan, pro_until, trial_used,
+  trial_days_left, is_pro }` để giao diện hiển thị.
+- **Kích hoạt Pro sau khi khách trả tiền (TẠM THỜI, làm tay):** chưa có
+  cổng thanh toán. Kích hoạt bằng cách chạy SQL trên D1 Console
+  (Cloudflare Dashboard → D1 → qltc-db → Console):
+
+  ```sql
+  -- Pro 1 năm (hết hạn ngày YYYY-MM-DD):
+  UPDATE users SET plan = 'pro', pro_until = 'YYYY-MM-DD' WHERE email = 'email-khach@vidu.com';
+  -- Trọn đời:
+  UPDATE users SET plan = 'lifetime', pro_until = NULL WHERE email = 'email-khach@vidu.com';
+  ```
+
+  Đây là cách tạm — cổng thanh toán tự động làm sau khi anh Đoàn chốt.
+  Kiểm tra: `SELECT email, plan, pro_until FROM users;`
+
+## Trang chủ giới thiệu (mới ở v3.3)
+
+Trang đăng nhập (`public/index.html`, màn hình khi CHƯA đăng nhập) có
+thêm phần giới thiệu ngay đầu trang: hero (logo mới 96px + tên app + câu
+chốt "Cả nhà chung 1 sổ, ai tiêu gì cũng rõ" + huy hiệu "Miễn phí tháng
+đầu tiên" + 2 nút "Đăng ký dùng thử miễn phí" / "Đăng nhập"), 6 tính năng
+rút gọn viết theo ý nghĩa, 3 gói giá (Pro gắn nhãn "Khuyên dùng"), phần
+liên hệ (Xuân Đoàn AI — 0909 889 678 + nút Nhắn Zalo, không chèn ảnh QR
+để giữ trang gọn). Nút "Đăng ký dùng thử" cuộn tới form và chuyển sang
+tab Đăng ký; nút "Đăng nhập" cuộn tới form và chuyển sang tab Đăng nhập.
+Sau khi đăng nhập thì vào app bình thường, không thấy phần giới thiệu này
+nữa. **Chỉ làm phần hiển thị + chữ quảng cáo — KHÔNG làm tính năng khóa
+tài khoản sau 30 ngày, KHÔNG làm thanh toán, KHÔNG làm gói Pro thật
+trong code** (luật phân hạng Free/Pro ở trên chỉ khóa 3 tính năng Pro;
+mọi tính năng khác vẫn mở đủ cho mọi tài khoản).
 
 ## Đăng nhập & phân quyền
 
@@ -169,9 +235,10 @@ Dữ liệu v1 localStorage cũ **KHÔNG tự chuyển sang** — phải nhập 
   short_name "QLTC Gia đình", start_url "/", scope "/", display
   "standalone", theme/background `#14532d` (đúng mã xanh lá header),
   icons 192 + 512 + maskable 512 + apple-touch-icon 180.
-- `sw.js` (cache `qltc-v3.2`): cache-first cho vỏ app (`/`, index,
-  manifest, icon, logo); network-only cho `/api/*` — **không cache
-  API, không cache phản hồi lỗi**; skipWaiting + clients.claim.
+- `sw.js` (cache `qltc-v3.3`): cache-first cho vỏ app (`/`, index,
+  manifest, icon, logo — kể cả `/logo.svg` và `/logo.png`); network-only
+  cho `/api/*` — **không cache API, không cache phản hồi lỗi**;
+  skipWaiting + clients.claim.
   Đổi tên cache (số phiên bản) mỗi khi đổi file vỏ app.
 - `index.html` có `<link rel="manifest">`, meta theme-color,
   apple-mobile-web-app-capable, apple-touch-icon, favicon `/logo.svg`;
@@ -186,17 +253,21 @@ Dữ liệu v1 localStorage cũ **KHÔNG tự chuyển sang** — phải nhập 
 - iPhone (Safari): mở web → nút **Chia sẻ** → **Thêm vào Màn hình
   chính**. (iPhone không dùng Chrome để cài — phải dùng Safari.)
 
-## Logo (mới ở v3.2)
+## Logo (mới ở v3.3 — làm lại theo yêu cầu anh Đoàn: logo cũ ví tiền nhỏ quá, nhìn không ra)
 
-Ví tiền mở hé + đồng xu trắng "₫" nhô ra bên trên; xanh lá đúng tông
-app: đậm `#14532d`, vừa `#166534`/`#15803d`, sáng `#22c55e`.
+Ký tự **"₫" (đồng Việt Nam) thật to và đậm, kiểu như logo "$"** — Noto
+Sans Black 900, trắng nổi trên nền xanh lá gradient (`#22c55e` →
+`#16a34a` → `#15803d`); bản thân ký tự ₫ đã có 2 nét gạch ngang (trên
+thân chữ + gạch dưới chân) nên không thêm nét phụ nữa (bản thử có nét
+swoosh vàng đã bỏ vì thừa và làm rối ở cỡ nhỏ). Đã kiểm bằng mắt ở cỡ
+48px vẫn nhận ra ngay là ký tự tiền, trên nền trắng và trên nền header
+xanh đậm đều nổi.
 - `logo.svg` — vector gốc (header + trang bán sau này).
-- `logo.png` — PNG nền trong suốt, header dùng bản này (40px, 36px
-  trên điện thoại), bấm logo/tên app thì về màn hình chọn gia đình
-  (gọi đúng luồng nút "Đổi gia đình", không reload trang).
-- Icon PWA vẽ lại theo đúng logo mới (không còn bản chữ "₫" cũ);
-  maskable có vùng an toàn (họa tiết trong 62% giữa). Đã kiểm ở cỡ
-  48px vẫn nhận ra ví + đồng xu.
+- `logo.png` — PNG nền trong suốt, header dùng bản này (**64px máy tính
+  / 56px điện thoại**, bấm logo/tên app thì về màn hình chọn gia đình,
+  không reload trang).
+- Icon PWA vẽ lại theo đúng logo mới (không còn bản ví tiền cũ);
+  maskable có vùng an toàn (họa tiết trong 80% giữa, nền đặc `#14532d`).
 
 ## Tối ưu giao diện (mới ở v3.2, chỉ CSS + bố cục HTML)
 
@@ -292,6 +363,67 @@ Lỗi bắt được khi kiểm v3.2 (đã sửa):
   tắt mạng — không phải lỗi app; kịch bản kiểm đã loại dòng này.
 - Sau khi đăng xuất, tab mặc định kẹt ở Đăng ký — đã sửa `doLogout`
   gọi `switchAuthTab("login")`.
+
+Kịch bản `~/workspace/tools/pw-test/qltc-v33-test.mjs` (đã xóa sau khi xong):
+**53/53 PASS, 0 lỗi trang** — logo mới + trang chủ giới thiệu + dùng thử
+Pro 30 ngày + hộp báo nhắn Zalo sau đăng ký.
+
+Phase 1 (đang dùng thử Pro, 34 kiểm):
+- Trang chủ (chưa đăng nhập): hero logo 96px, huy hiệu "Miễn phí tháng
+  đầu tiên — dùng thử Pro 30 ngày, không cần thẻ", 6 tính năng, 3 gói
+  giá, Pro gắn nhãn "Khuyên dùng", liên hệ 0909 889 678 + nút Nhắn
+  Zalo; không tràn ngang ở 390 và 1280.
+- Bấm "Đăng ký dùng thử miễn phí" → chuyển đúng tab Đăng ký + cuộn
+  tới form + focus ô tên.
+- Đăng ký mới → `/api/auth/me` trả `plan=pro`, `pro_until` = ngày đăng
+  ký + 30 ngày, `trial_used=1`, `trial_days_left=30`.
+- Hộp báo sau đăng ký hiện 1 lần: "Đăng ký thành công — Bạn đã được
+  dùng thử Pro miễn phí 30 ngày. Nhắn Zalo cho Xuân Đoàn AI để xác
+  nhận đăng ký nhé." + nút "Nhắn Zalo ngay" mở đúng
+  `https://zalo.me/0909889678`; đóng hộp, đăng xuất, đăng nhập lại →
+  hộp KHÔNG hiện lại.
+- Dải dùng thử trên sổ: "Đang dùng thử Pro — còn 30 ngày (đến
+  06/01/2027)." + nút Nâng cấp Pro.
+- Thu 25.000.000đ + chi 350.000đ → còn lại đúng **24.650.000đ**; ngân
+  sách Ăn uống 400.000đ báo đúng **88%**; khoản cố định Tiền nhà
+  8.000.000đ apply lần 1 ghi 1, lần 2 ghi 0 (không trùng); đặt mục
+  tiêu tiết kiệm 5.000.000đ được; xóa + hoàn tác 3 → 2 → 3.
+- SW đăng ký + active, cache `qltc-v3.3`, manifest theme `#14532d`.
+
+Phase 2 (giả lập hết hạn bằng SQL `pro_until` về ngày quá khứ, 19 kiểm):
+- Vào lại → `/api/auth/me` tự hạ về `plan=free`, `trial_days_left=0`
+  (không cần cron, DB đã tự cập nhật).
+- GET/POST ngân sách, GET khoản cố định, đổi mục tiêu tiết kiệm qua
+  settings, import có kèm budgets → **403** với thông báo tiếng Việt
+  + gợi ý nâng cấp; đổi tên gia đình (giữ nguyên mục tiêu) vẫn 200;
+  ghi giao dịch thường vẫn 201; import chỉ giao dịch vẫn 200.
+- Dải trên sổ: "Đã hết dùng thử — đang dùng bản Miễn phí." + nút Nâng
+  cấp Pro; hộp khóa hiện ở Ngân sách / Khoản cố định / Mục tiêu, form
+  bị vô hiệu; không tràn ngang ở 390.
+- Ảnh đã xem bằng mắt: trang chủ 390/1280 (hero, tính năng, giá, liên
+  hệ, form), sổ có dải dùng thử 390, sổ Free có hộp khóa 390, hộp báo
+  đăng ký 390, sổ hết hạn 360 — logo ₫ to rõ ở 56px (điện thoại) và
+  64px (máy tính), không tràn ngang, không chồng lấp.
+
+Tài khoản cũ sau migration 0003 (kiểm riêng bằng wrangler d1 local):
+chèn user trước khi áp 0003 → sau khi áp, `plan='pro'`,
+`pro_until='2027-01-06'` (ngày chạy migration 2026-12-07 + 30 ngày),
+`trial_used=1` — đúng thiết kế. Lưu ý: chèn user bằng câu lệnh gộp
+`INSERT...; SELECT...` sẽ rollback cả batch vì SELECT tham chiếu cột
+`plan` chưa tồn tại — phải chèn INSERT riêng trước, áp migration sau.
+
+Lỗi bắt được khi kiểm v3.3 (đã sửa):
+- Listener nút trang chủ (ctaRegister/ctaLogin/homeZaloBtn) + nút hộp
+  báo đăng ký (registerZaloBtn/registerNoticeClose) bị đặt nhầm vào
+  trong hàm `enterFamily()` (do sửa nhầm lần xuất hiện đầu tiên của
+  `$("txDate").value = todayISO();`) nên ở màn hình đăng nhập bấm
+  không có tác dụng — đã dời vào trong `DOMContentLoaded`.
+- Ở 390px sổ dạng thẻ: kịch bản kiểm cũ bấm nút Xóa trong
+  `#ledgerBody` (bảng, đang ẩn ở điện thoại) nên timeout — sửa kịch
+  bản bấm nút trong `#ledgerCards` và đếm `.tx-card`.
+- Nút "Nhắn Zalo ngay" mở popup tới zalo.me nhưng VM chặn mạng ngoài
+  nên popup thành trang lỗi `chrome-error://` — kiểm bằng cách chặn
+  `window.open` lại để đọc đúng URL đích thay vì đọc URL popup.
 
 Lưu ý khi kiểm lại: `GET /api/auth/me` lúc chưa đăng nhập trả 401 nên
 trình duyệt ghi 1 dòng console "Failed to load resource ... 401" — đó là
