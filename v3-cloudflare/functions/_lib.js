@@ -279,6 +279,10 @@ export async function getFamily(env, familyId) {
 // trial_used: 1 = đã dùng (hoặc đang dùng) lượt dùng thử miễn phí 30 ngày.
 
 export const TRIAL_DAYS = 30;
+/** Tối đa 4 người một gia đình (mới ở v3.8, anh chốt 07/12): tính cả Chủ hộ. */
+export const MAX_FAMILY_MEMBERS = 4;
+export const FAMILY_FULL_MSG =
+  "Gia đình đã đủ 4 người (tối đa 4 người, tính cả Chủ hộ).";
 export const PRO_UPGRADE_URL = "https://zalo.me/0909889678";
 export const PRO_REQUIRED_MSG =
   "Tính năng này chỉ có ở gói Pro. Muốn dùng thì chuyển khoản rồi nhắn Zalo 0909 889 678 để báo chuyển khoản, anh duyệt là dùng được ngay.";
@@ -350,6 +354,65 @@ export async function requirePro(env, userId) {
 export async function requireActive(env, userId) {
   const s = await getPlanStatus(env, userId);
   return s.locked ? null : s;
+}
+
+// ---------- Gói theo gia đình (mới ở v3.8) ----------
+// 1 người mua thì cả gia đình cùng dùng Pro (tối đa 4 người, tính cả
+// Chủ hộ). Gói hiệu lực của 1 gia đình = gói của Chủ hộ (role='owner').
+// Chủ hộ hết hạn thì mỗi người tự theo gói riêng của mình.
+
+/** Số thành viên đã duyệt của gia đình. */
+export async function countApprovedMembers(env, familyId) {
+  const row = await env.DB.prepare(
+    "SELECT COUNT(*) AS n FROM family_members WHERE family_id = ? AND status = 'approved'",
+  )
+    .bind(familyId)
+    .first();
+  return row ? Number(row.n) || 0 : 0;
+}
+
+/** Id Chủ hộ của gia đình (role='owner', đã duyệt), không có thì null. */
+export async function getFamilyOwnerId(env, familyId) {
+  const row = await env.DB.prepare(
+    "SELECT user_id FROM family_members WHERE family_id = ? AND role = 'owner' AND status = 'approved' LIMIT 1",
+  )
+    .bind(familyId)
+    .first();
+  return row ? row.user_id : null;
+}
+
+/** Gói hiệu lực của gia đình = gói của Chủ hộ; null nếu không có Chủ hộ. */
+export async function getFamilyPlanStatus(env, familyId) {
+  const ownerId = await getFamilyOwnerId(env, familyId);
+  if (!ownerId) return null;
+  return getPlanStatus(env, ownerId);
+}
+
+/** Gói hiệu lực của user trong 1 gia đình: Chủ hộ Pro thì cả nhà Pro
+ *  (trả kèm family_pro: true), ngược lại dùng gói riêng của user. */
+export async function getEffectivePlanStatus(env, userId, familyId) {
+  const fam = await getFamilyPlanStatus(env, familyId);
+  if (fam && fam.is_pro) return { ...fam, family_pro: true };
+  return getPlanStatus(env, userId);
+}
+
+/** Gói hiệu lực chung của user (cho /api/auth/me + màn hình khóa): gói
+ *  riêng của mình, hoặc gói của bất kỳ gia đình nào mình là thành viên
+ *  mà Chủ hộ đang Pro — lúc đó locked = false để không hiện màn khóa sai
+ *  cho người nhà. Chưa vào gia đình nào thì giữ luật cũ theo gói riêng. */
+export async function getUserEffectiveStatus(env, userId) {
+  const own = await getPlanStatus(env, userId);
+  if (!own.locked) return own;
+  const fams = await env.DB.prepare(
+    "SELECT family_id FROM family_members WHERE user_id = ? AND status = 'approved'",
+  )
+    .bind(userId)
+    .all();
+  for (const f of fams.results || []) {
+    const fs = await getFamilyPlanStatus(env, f.family_id);
+    if (fs && fs.is_pro) return { ...fs, family_pro: true, locked: false };
+  }
+  return own;
 }
 
 // ---------- Validate ----------

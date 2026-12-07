@@ -1,6 +1,6 @@
-# Quản lý tài chính gia đình — v3.7 (Cloudflare)
+# Quản lý tài chính gia đình — v3.8 (Cloudflare)
 
-**Trạng thái 07/12/2026: v3.7** — đưa app ra màn hình điện thoại (dải nhắc Cài đặt app ở màn hình chọn gia đình + nút Cài app + nút ở trang chủ; Android hiện hộp cài gốc của trình duyệt, iPhone hướng dẫn 3 bước bằng hình minh họa SVG; ẩn hẳn khi đã cài; bấm "Để sau" thì 7 ngày sau mới nhắc lại). Giữ nguyên luật khóa hẳn v3.6, giá đề xuất, làm tay hoàn toàn.
+**Trạng thái 07/12/2026: v3.8** — gói theo gia đình: 1 người mua, cả nhà (tối đa 4 người, tính cả Chủ hộ) cùng dùng Pro — Chủ hộ Pro thì cả nhà qua, Chủ hộ hết hạn thì mỗi người tự theo gói riêng của mình; giới hạn 4 người/gia đình (chặn ở cả duyệt đơn xin vào và tham gia bằng mã mời), hiện số thành viên x/4. Giữ nguyên luật khóa hẳn v3.6, giá đề xuất, làm tay hoàn toàn.
 
 **Trạng thái 07/12/2026: v3.3 đã xây xong, đang kiểm thử local (logo ₫ mới
 to đậm + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí
@@ -40,7 +40,7 @@ Mọi bảng dữ liệu đều gắn `family_id` — các gia đình tách nhau
 
 ## Gói dùng thử Pro miễn phí 30 ngày (mới ở v3.3, khóa hẳn ở v3.6)
 
-- **3 gói (thứ tự trái → phải):** Dùng thử miễn phí 1 tháng (0đ) — Trọn đời 299.000đ (**Khuyên dùng**, ở giữa) — Pro 99.000đ/năm.
+- **3 gói (thứ tự trái → phải):** Dùng thử miễn phí 1 tháng (0đ) — Trọn đời 499.000đ (**Khuyên dùng**, ở giữa) — Pro 99.000đ/năm.
   Giá là **giá đề xuất, chưa phải giá chốt** (ghi rõ cả trên trang chủ).
   **Không còn gói Miễn phí dùng mãi.** Ô đầu tiên chỉ là đăng ký miễn phí
   dùng thử 1 tháng (30 ngày), hết hạn mà không mua thì khóa hẳn.
@@ -49,8 +49,9 @@ Mọi bảng dữ liệu đều gắn `family_id` — các gia đình tách nhau
   `trial_used=1`). Tài khoản đã có trước v3.3 được cấp dùng thử 30 ngày
   tính từ ngày chạy migration 0003 (`UPDATE users SET plan='pro',
   pro_until = date('now', '+30 days'), trial_used = 1`).
-- **Luật phân hạng** (`getPlanStatus` trong `functions/_lib.js`, mọi
-  endpoint Pro đều gọi `requirePro`):
+- **Luật phân hạng** (`getPlanStatus` trong `functions/_lib.js`; các
+  endpoint theo gia đình dùng gói hiệu lực của gia đình đó
+  `getEffectivePlanStatus`, xem mục gói theo gia đình bên dưới):
   - `lifetime` → luôn Pro. `pro` và `pro_until` chưa qua → Pro.
   - Hết hạn → tự hạ về `free` ngay khi hệ thống phát hiện (cập nhật lại
     `plan` trong DB, không cần cron chạy định kỳ) **và khóa hẳn**
@@ -58,6 +59,25 @@ Mọi bảng dữ liệu đều gắn `family_id` — các gia đình tách nhau
     liệu; chỉ thấy màn hình khóa với nút "Nhắn Zalo báo chuyển khoản".
     Dữ liệu cũ giữ nguyên trong D1, duyệt Pro/Trọn đời xong là dùng lại
     được ngay, không mất gì.
+- **Gói theo gia đình (mới ở v3.8, anh chốt 07/12): 1 người mua, cả nhà
+  cùng dùng Pro — tối đa 4 người/gia đình (tính cả Chủ hộ).** Gói hiệu
+  lực của 1 gia đình = gói của Chủ hộ (`getFamilyPlanStatus` /
+  `getEffectivePlanStatus` trong `functions/_lib.js`): Chủ hộ Pro còn
+  hạn hoặc Trọn đời thì mọi thành viên trong gia đình đó đều dùng Pro
+  (kể cả người có gói riêng đã hết hạn); Chủ hộ hết hạn thì mỗi người
+  tự theo gói riêng của mình. `/api/auth/me` trả `locked=false` nếu user
+  thuộc bất kỳ gia đình nào mà Chủ hộ đang Pro (`getUserEffectiveStatus`).
+  Tài khoản chưa vào gia đình nào giữ luật cũ theo gói riêng. Tài khoản
+  admin không bao giờ bị khóa. Anh vẫn duyệt theo từng email như cũ
+  (duyệt email Chủ hộ là cả nhà được dùng).
+- **Giới hạn 4 người (mới ở v3.8):** `MAX_FAMILY_MEMBERS = 4` trong
+  `functions/_lib.js`. Gia đình đã đủ 4 thành viên đã duyệt thì chặn
+  thêm người mới ở cả 2 đường: gửi đơn xin vào bằng mã mời
+  (`joinFamily`) và Chủ hộ duyệt đơn (`reviewRequest`) — đều trả lỗi
+  "Gia đình đã đủ 4 người (tối đa 4 người, tính cả Chủ hộ)." Thành viên
+  cũ đã ở trong (nếu gia đình nào vượt 4 vì dữ liệu cũ) thì giữ nguyên,
+  chỉ chặn thêm mới. Giao diện hiện số thành viên "x/4" ở danh sách gia
+  đình và mục quản lý thành viên trong Cài đặt.
   - **Cổng khóa:** mọi API `/api/families/*` đều kiểm `locked` sau khi
     đăng nhập — tài khoản khóa gọi API dữ liệu nào cũng nhận **403** kèm
     thông báo tiếng Việt (đã hết 30 ngày dùng thử, nhắn Zalo 0909 889 678

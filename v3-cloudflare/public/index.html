@@ -11,7 +11,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Quản lý tài chính gia đình — v3.7 (dùng chung)</title>
+<title>Quản lý tài chính gia đình — v3.8 (dùng chung)</title>
 <!--
   Quản lý tài chính gia đình v3.3 — 2026-12-07
   Bản DÙNG CHUNG, đa gia đình, có đăng nhập, dữ liệu qua API /api/
@@ -22,7 +22,9 @@
   Chạy cùng backend Cloudflare Pages Functions (functions/api/).
   v3.3: logo mới ký tự ₫ to đậm + trang chủ giới thiệu ngay màn hình đăng nhập
   + dùng thử Pro miễn phí 30 ngày (gói dùng thử/Pro/Trọn đời, xem README).
-  v3.7: đưa app ra màn hình điện thoại — dải nhắc Cài đặt app ở màn hình
+/* v3.8: gói theo gia đình — 1 người mua, cả nhà (tối đa 4 người) cùng
+   dùng Pro; Chủ hộ Pro thì cả nhà qua, hết thì mỗi người theo gói riêng.
+   Trước đó v3.7: đưa app ra màn hình điện thoại — dải nhắc Cài đặt app ở màn hình
   chọn gia đình + nút Cài app + nút ở trang chủ; Android hiện hộp cài gốc,
   iPhone hướng dẫn 3 bước bằng hình; ẩn hẳn khi đã cài.
   v3.2: PWA (manifest + service worker, cài ra màn hình điện thoại),
@@ -188,7 +190,7 @@
     <img src="/logo.png" alt="Logo Quản lý tài chính gia đình" class="brand-logo">
     <div class="brand-text">
       <h1 id="familyTitle">Quản lý tài chính gia đình</h1>
-      <p>Bản dùng chung — v3.7 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
+      <p>Bản dùng chung — v3.8 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
     </div>
   </div>
   <div id="familyBar" class="hidden" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center">
@@ -205,14 +207,14 @@
   <section class="card home-hero">
     <img src="/logo.png" alt="Logo Quản lý tài chính gia đình" class="home-hero-logo">
     <h1>Quản lý tài chính gia đình</h1>
-    <p class="home-tagline">Cả nhà chung 1 sổ, ai tiêu gì cũng rõ</p>
+    <p class="home-tagline">Cả nhà chung 1 sổ — 1 người mua, tối đa 4 người cùng dùng Pro</p>
     <div><span class="home-badge">Miễn phí tháng đầu tiên — dùng thử Pro 30 ngày, không cần thẻ</span></div>
     <div class="home-cta">
       <button type="button" id="ctaRegister">Đăng ký dùng thử miễn phí</button>
       <button type="button" id="ctaLogin" class="ghost">Đăng nhập</button>
     </div>
     <div style="margin-top:12px"><button type="button" id="homeInstallBtn" class="ghost">Đưa app ra màn hình điện thoại</button></div>
-    <p class="muted small" style="margin-top:12px">Mở link là dùng được trên mọi máy — điện thoại, máy tính đều được.</p>
+    <p class="muted small" style="margin-top:12px">Đăng ký xong nhắn Zalo báo chuyển khoản, anh duyệt tay là dùng ngay.</p>
   </section>
   <section class="card" id="authCard" style="max-width:560px; margin:0 auto 16px">
     <h2>Đăng nhập để dùng sổ gia đình</h2>
@@ -244,22 +246,22 @@
   <section class="card">
     <h2>App giúp gì cho nhà mình?</h2>
     <div class="home-features">
-      <div class="home-feature"><span class="fic">₫</span><b>Cả nhà chung 1 sổ</b><span class="muted">Mỗi người 1 tài khoản riêng, chung 1 sổ gia đình. Ai ghi khoản gì cũng hiện rõ là của ai.</span></div>
-      <div class="home-feature"><span class="fic">✎</span><b>Ghi nhanh 10 giây</b><span class="muted">Chọn Thu hay Chi, nhập số tiền, bấm Thêm là xong. Có nút nhanh 50k / 100k / 200k / 500k / 1 triệu.</span></div>
-      <div class="home-feature"><span class="fic">◷</span><b>Biết ngay tháng này còn bao nhiêu</b><span class="muted">Thẻ Hôm nay &amp; tháng này hiện hôm nay đã chi bao nhiêu, tháng còn lại bao nhiêu, dự báo hết tháng chi khoảng bao nhiêu.</span></div>
-      <div class="home-feature"><span class="fic">80%</span><b>Ngân sách báo trước ở 80%</b><span class="muted">Đặt hạn mức từng danh mục, dùng tới 80% app báo trước, dùng quá thì báo đỏ.</span></div>
-      <div class="home-feature"><span class="fic">↻</span><b>Khoản cố định ghi 1 lần</b><span class="muted">Tiền nhà, tiền điện, lương ghi 1 lần, mỗi tháng bấm 1 nút là tự ghi đủ, không trùng.</span></div>
-      <div class="home-feature"><span class="fic">◎</span><b>Mục tiêu tiết kiệm</b><span class="muted">Đặt mục tiêu tháng, app hiện % đã đạt được, còn thiếu bao nhiêu nhìn là biết.</span></div>
+      <div class="home-feature"><span class="fic">₫</span><b>Cả nhà chung 1 sổ</b><span class="muted">Mỗi người 1 tài khoản, chung 1 sổ — ai ghi gì cũng rõ là của ai.</span></div>
+      <div class="home-feature"><span class="fic">✎</span><b>Ghi nhanh 10 giây</b><span class="muted">Chọn Thu hay Chi, nhập số tiền, bấm Thêm là xong.</span></div>
+      <div class="home-feature"><span class="fic">◷</span><b>Biết ngay còn bao nhiêu</b><span class="muted">Hôm nay chi bao nhiêu, tháng này còn bao nhiêu — nhìn là biết.</span></div>
+      <div class="home-feature"><span class="fic">80%</span><b>Ngân sách báo trước</b><span class="muted">Đặt hạn mức từng danh mục, dùng tới 80% app báo trước.</span></div>
+      <div class="home-feature"><span class="fic">↻</span><b>Khoản cố định ghi 1 lần</b><span class="muted">Tiền nhà, tiền điện ghi 1 lần, mỗi tháng bấm 1 nút là xong.</span></div>
+      <div class="home-feature"><span class="fic">◎</span><b>Mục tiêu tiết kiệm</b><span class="muted">Đặt mục tiêu tháng, app hiện % đã đạt, còn thiếu bao nhiêu.</span></div>
     </div>
   </section>
   <section class="card">
-    <h2>3 gói — chọn gói hợp nhà mình</h2>
+    <h2>3 gói — 1 người mua, cả nhà cùng dùng</h2>
     <div class="home-pricing">
       <div class="home-plan" data-plan="free" tabindex="0" role="button" style="cursor:pointer">
         <b>Dùng thử miễn phí 1 tháng</b>
         <div class="price">0đ</div>
         <ul>
-          <li>1 gia đình</li>
+          <li>1 gia đình, tối đa 4 người</li>
           <li>Ghi thu/chi không giới hạn</li>
           <li>Tổng kết tháng</li>
           <li>Sao lưu JSON/CSV</li>
@@ -270,10 +272,11 @@
       <div class="home-plan pro" data-plan="lifetime" tabindex="0" role="button" style="cursor:pointer">
         <span class="tag">Khuyên dùng</span>
         <b>Trọn đời</b>
-        <div class="price">299.000đ</div>
+        <div class="price">499.000đ</div>
         <ul>
           <li>Trả 1 lần, dùng mãi</li>
           <li>Đủ mọi tính năng Pro</li>
+          <li>1 người mua, cả gia đình (tối đa 4 người) cùng dùng Pro</li>
           <li>Tặng 1 buổi hướng dẫn qua Zalo</li>
         </ul>
         <button type="button" id="planLifetimeBtn" style="margin-top:10px; width:100%">Chọn gói Trọn đời</button>
@@ -287,11 +290,12 @@
           <li>Khoản cố định hàng tháng</li>
           <li>Mục tiêu tiết kiệm</li>
           <li>Sao lưu không giới hạn</li>
+          <li>1 người mua, cả gia đình (tối đa 4 người) cùng dùng Pro</li>
         </ul>
         <button type="button" class="secondary" id="planProBtn" style="margin-top:10px; width:100%">Chọn gói Pro</button>
       </div>
     </div>
-    <p class="muted" style="margin-top:16px; text-align:center"><b>Miễn phí tháng đầu tiên</b> — dùng thử Pro 30 ngày, không cần thẻ. Hết 30 ngày không mua thì tài khoản bị khóa, muốn dùng tiếp thì mua Pro hoặc Trọn đời, dữ liệu vẫn còn nguyên.</p>
+    <p class="muted" style="margin-top:16px; text-align:center"><b>Miễn phí tháng đầu tiên</b> — dùng thử Pro 30 ngày, không cần thẻ. Hết 30 ngày không mua thì tài khoản bị khóa, muốn dùng tiếp thì mua Pro hoặc Trọn đời, dữ liệu vẫn còn nguyên. <b>1 người mua, cả gia đình (tối đa 4 người) cùng dùng Pro</b> — người nhà vào bằng mã mời, không cần mua riêng.</p>
     <p class="muted small" style="text-align:center">Giá trên là giá đề xuất, chưa phải giá chốt.</p>
   </section>
   <section class="card" style="text-align:center">
@@ -317,7 +321,7 @@
        khi đăng ký thành công, không hiện lại mỗi lần đăng nhập. -->
   <div id="registerNotice" class="card hidden" style="border:2px solid var(--green2); background:#f0fdf4">
     <h2 style="margin-top:0" id="registerNoticeTitle">Đăng ký thành công</h2>
-    <p id="registerNoticeText">Bạn đã được dùng thử Pro miễn phí 30 ngày. Khi muốn mua gói Pro (99.000đ/năm) hoặc Trọn đời (299.000đ), nhắn Zalo cho Xuân Đoàn AI để báo chuyển khoản — anh duyệt là dùng được ngay.</p>
+    <p id="registerNoticeText">Bạn đã được dùng thử Pro miễn phí 30 ngày. Khi muốn mua gói Pro (99.000đ/năm) hoặc Trọn đời (499.000đ), nhắn Zalo cho Xuân Đoàn AI để báo chuyển khoản — anh duyệt là dùng được ngay. 1 người mua, cả gia đình (tối đa 4 người) cùng dùng Pro.</p>
     <div class="flex"><button type="button" id="registerZaloBtn">Nhắn Zalo ngay</button><button type="button" id="registerNoticeClose" class="secondary">Để sau</button></div>
   </div>
   <!-- Hộp hướng dẫn trả tiền (mới ở v3.5): hiện khi người đã đăng nhập bấm
@@ -325,7 +329,7 @@
        anh duyệt tay — không hiện số tài khoản/tên ngân hàng trong app. -->
   <div id="payBox" class="card hidden" style="border:2px solid var(--green2); background:#f0fdf4">
     <h3 style="margin-top:0" id="payBoxTitle">Mua gói Pro — 99.000đ/năm</h3>
-    <p id="payBoxText">Để mua gói này, bạn chuyển khoản rồi nhắn Zalo cho Xuân Đoàn AI để báo chuyển khoản — anh duyệt tay là dùng được ngay. Không cần nhập gì thêm trong app.</p>
+    <p id="payBoxText">Để mua gói này, bạn chuyển khoản rồi nhắn Zalo cho Xuân Đoàn AI để báo chuyển khoản — anh duyệt tay là dùng được ngay. Không cần nhập gì thêm trong app. 1 người mua, cả gia đình (tối đa 4 người) cùng dùng Pro.</p>
     <div class="flex"><button type="button" id="payZaloBtn">Nhắn Zalo để báo chuyển khoản</button><button type="button" id="payCloseBtn" class="secondary">Để sau</button></div>
   </div>
   <section class="card">
@@ -394,7 +398,7 @@
     <h2 style="margin:10px 0 6px">Tài khoản đã hết hạn dùng thử</h2>
     <p>Bạn đã dùng hết 30 ngày dùng thử Pro miễn phí<span id="lockExpiredDate"></span>. Tài khoản đang bị khóa — không vào được sổ, không ghi hay xem được dữ liệu.</p>
     <p><b>Dữ liệu cũ của bạn vẫn còn nguyên, không mất gì.</b></p>
-    <p>Để dùng lại: chuyển khoản rồi nhắn Zalo cho Xuân Đoàn AI để báo chuyển khoản — anh duyệt là dùng được ngay.</p>
+    <p>Để dùng lại: chuyển khoản rồi nhắn Zalo cho Xuân Đoàn AI để báo chuyển khoản — anh duyệt là dùng được ngay. Hoặc nhờ Chủ hộ của gia đình mua Pro thì cả nhà (tối đa 4 người) cùng dùng được ngay.</p>
     <div class="flex" style="justify-content:center"><button type="button" id="lockZaloBtn">Nhắn Zalo báo chuyển khoản</button><button type="button" id="lockRefreshBtn" class="secondary">Tôi đã chuyển khoản — kiểm tra lại</button></div>
     <p style="margin-top:12px"><button type="button" id="lockLogoutBtn" class="secondary">Đăng xuất</button></p>
     <p id="lockMsg" class="muted"></p>
@@ -634,7 +638,7 @@
       <label id="importLabel" class="secondary" style="padding:11px 18px; border-radius:999px; cursor:pointer; font-weight:700">Nhập JSON <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
     </div>
     <p id="importMsg" class="muted">Dữ liệu lưu trên web theo từng gia đình. Anh sao lưu JSON mỗi tuần, giữ file ở chỗ an toàn. Nhập lại file JSON sẽ thêm giao dịch vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
-    <p class="muted small">Phiên bản v3.7 · 2026-12-07 · Đưa app ra màn hình điện thoại (dải nhắc Cài đặt app ở màn hình chọn gia đình + nút Cài app + nút ở trang chủ; Android hiện hộp cài gốc của trình duyệt, iPhone hướng dẫn 3 bước bằng hình, ẩn hẳn khi đã cài; bấm "Để sau" thì 7 ngày sau mới nhắc lại). Trước đó v3.6: Khóa hẳn khi hết 30 ngày dùng thử (không còn bản Miễn phí dùng mãi; màn hình khóa + nút Nhắn Zalo; nút "Khóa lại" ở Quản trị) + nút mắt hiện/ẩn mật khẩu ở form đăng nhập/đăng ký/đổi mật khẩu + 3 gói giá xếp lại (Trọn đời ở giữa, gắn "Khuyên dùng"). Trước đó v3.5: hoàn thiện luồng mua gói thủ công (chọn gói hiện hộp trả tiền qua Zalo, mục Quản trị duyệt khách, cột Trạng thái) + Logo mới đồng xu vàng đế cẩm thạch + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí 30 ngày (dùng thử/Pro/Trọn đời). Trước đó v3.2: PWA (cài ra màn hình điện thoại, dùng offline vỏ app) + sổ dạng thẻ trên điện thoại. Trước đó v3.1: quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
+    <p class="muted small">Phiên bản v3.8 · 2026-12-07 · Gói theo gia đình: 1 người mua, cả nhà (tối đa 4 người) cùng dùng Pro — Chủ hộ Pro thì cả nhà qua, hết thì mỗi người theo gói riêng; giới hạn 4 người/gia đình (duyệt đơn + tham gia bằng mã mời đều chặn khi đủ 4), hiện số thành viên x/4. Trước đó v3.7: Đưa app ra màn hình điện thoại (dải nhắc Cài đặt app ở màn hình chọn gia đình + nút Cài app + nút ở trang chủ; Android hiện hộp cài gốc của trình duyệt, iPhone hướng dẫn 3 bước bằng hình, ẩn hẳn khi đã cài; bấm "Để sau" thì 7 ngày sau mới nhắc lại). Trước đó v3.6: Khóa hẳn khi hết 30 ngày dùng thử (không còn bản Miễn phí dùng mãi; màn hình khóa + nút Nhắn Zalo; nút "Khóa lại" ở Quản trị) + nút mắt hiện/ẩn mật khẩu ở form đăng nhập/đăng ký/đổi mật khẩu + 3 gói giá xếp lại (Trọn đời ở giữa, gắn "Khuyên dùng"). Trước đó v3.5: hoàn thiện luồng mua gói thủ công (chọn gói hiện hộp trả tiền qua Zalo, mục Quản trị duyệt khách, cột Trạng thái) + Logo mới đồng xu vàng đế cẩm thạch + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí 30 ngày (dùng thử/Pro/Trọn đời). Trước đó v3.2: PWA (cài ra màn hình điện thoại, dùng offline vỏ app) + sổ dạng thẻ trên điện thoại. Trước đó v3.1: quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
   </section>
 </main>
 
@@ -680,7 +684,7 @@ const isViewer = () => myRole === "viewer";
 /* Gói dùng thử Pro (mới ở v3.3, khóa hẳn ở v3.6): lấy từ /api/auth/me.
    locked = true nghĩa là hết dùng thử mà không mua → khóa hẳn, chỉ thấy
    màn hình khóa. Mặc định chưa đăng nhập thì không khóa. */
-let myPlan = { plan: "free", pro_until: null, trial_used: 0, trial_days_left: 0, is_pro: false, locked: false };
+let myPlan = { plan: "free", pro_until: null, trial_used: 0, trial_days_left: 0, is_pro: false, locked: false, family_pro: false };
 /* Quản trị (mới ở v3.4): cờ is_admin cũng lấy từ /api/auth/me — chỉ để
    hiện/ẩn mục Quản trị, mọi API admin vẫn kiểm tra lại phía server. */
 let isAdmin = false;
@@ -852,14 +856,14 @@ function renderPlanUI() {
   const zaloBtn = (label) => `<a href="https://zalo.me/0909889678" target="_blank" rel="noopener"><button type="button" class="secondary" style="min-height:36px; padding:6px 14px">${label}</button></a>`;
   if (myPlan.plan === "lifetime") {
     bar.className = "trial";
-    bar.innerHTML = `<div class="flex"><span>Gói Trọn đời — đang dùng đủ tính năng Pro.</span></div>`;
+    bar.innerHTML = `<div class="flex"><span>${myPlan.family_pro ? "Gói Trọn đời — cả gia đình cùng dùng (Chủ hộ đã mua)." : "Gói Trọn đời — đang dùng đủ tính năng Pro."}</span></div>`;
   } else if (myPlan.is_pro) {
     const days = myPlan.trial_days_left;
     const until = myPlan.pro_until ? fmtDate(myPlan.pro_until) : "";
     const isTrial = myPlan.trial_used === 1 && days !== null && days <= 30;
     bar.className = "trial";
-    const leftText = days === 0 ? "Hôm nay là ngày cuối dùng thử Pro" : (isTrial ? "Đang dùng thử Pro — còn " + days + " ngày" : "Gói Pro — còn " + days + " ngày");
-    bar.innerHTML = `<div class="flex"><span>${leftText}${until ? " (đến " + until + ")" : ""}. Muốn mua tiếp thì chuyển khoản rồi nhắn Zalo báo chuyển khoản.</span>${zaloBtn("Nhắn Zalo mua gói")}</div>`;
+    const leftText = myPlan.family_pro ? "Gói Pro — cả gia đình cùng dùng (Chủ hộ đã mua)" : days === 0 ? "Hôm nay là ngày cuối dùng thử Pro" : (isTrial ? "Đang dùng thử Pro — còn " + days + " ngày" : "Gói Pro — còn " + days + " ngày");
+    bar.innerHTML = `<div class="flex"><span>${leftText}${myPlan.family_pro ? "" : (until ? " (đến " + until + ")" : "")}. Muốn mua tiếp thì chuyển khoản rồi nhắn Zalo báo chuyển khoản.</span>${zaloBtn("Nhắn Zalo mua gói")}</div>`;
   } else {
     bar.className = "expired";
     const hadTrial = myPlan.trial_used === 1;
@@ -956,7 +960,8 @@ function renderMemberManage() {
   const box = $("memberManageList"); if (!box) return;
   const owner = myRole === "owner";
   if (!approvedMembers.length) { box.innerHTML = "<p class='muted'>Chưa có thành viên nào.</p>"; return; }
-  box.innerHTML = approvedMembers.map((m) => {
+  /* Số thành viên (mới ở v3.8): tối đa 4 người/gia đình, tính cả Chủ hộ. */
+  box.innerHTML = `<p class="muted" style="margin:0 0 4px"><b>${approvedMembers.length}/4 thành viên</b> (tối đa 4 người, tính cả Chủ hộ).</p>` + approvedMembers.map((m) => {
     const isMe = currentUser && m.user_id === currentUser.id;
     const canReset = owner && !isMe && m.role !== "owner";
     return `<div style="padding:8px 0; border-bottom:1px solid #e5e7eb">
@@ -1356,8 +1361,8 @@ async function enterFamilyScreen() {
     if (n) {
       if (pendingPlan === "pro" || pendingPlan === "lifetime") {
         const isLifetime = pendingPlan === "lifetime";
-        $("registerNoticeTitle").textContent = isLifetime ? "Đăng ký thành công — Gói Trọn đời (299.000đ)" : "Đăng ký thành công — Gói Pro (99.000đ/năm)";
-        $("registerNoticeText").textContent = "Bạn đã được dùng thử Pro miễn phí 30 ngày. Để mua gói " + (isLifetime ? "Trọn đời" : "Pro") + ", chuyển khoản rồi nhắn Zalo cho Xuân Đoàn AI để báo chuyển khoản — anh duyệt là dùng được ngay.";
+        $("registerNoticeTitle").textContent = isLifetime ? "Đăng ký thành công — Gói Trọn đời (499.000đ)" : "Đăng ký thành công — Gói Pro (99.000đ/năm)";
+        $("registerNoticeText").textContent = "Bạn đã được dùng thử Pro miễn phí 30 ngày. Để mua gói " + (isLifetime ? "Trọn đời" : "Pro") + ", chuyển khoản rồi nhắn Zalo cho Xuân Đoàn AI để báo chuyển khoản — anh duyệt là dùng được ngay. 1 người mua, cả gia đình (tối đa 4 người) cùng dùng Pro.";
       }
       n.classList.remove("hidden");
     }
@@ -1405,7 +1410,7 @@ async function renderFamilyList() {
   list.innerHTML = familiesCache.map((f) => `
     <div style="border:1px solid #dbe4db; border-radius:12px; padding:12px; margin:10px 0">
       <div class="flex" style="justify-content:space-between">
-        <span><b>${esc(f.name)}</b> <span class="muted">· ${esc(ROLE_LABEL[f.role] || f.role || "")}</span></span>
+        <span><b>${esc(f.name)}</b> <span class="muted">· ${esc(ROLE_LABEL[f.role] || f.role || "")} · ${typeof f.member_count === "number" ? f.member_count : "?"}${"/" + (f.max_members || 4)} thành viên</span></span>
         <button type="button" data-enter-family="${esc(String(f.id))}">Vào sổ</button>
       </div>
       ${f.role === "owner" ? `<div style="margin-top:10px"><b class="small">Đơn xin vào đang chờ:</b><div data-req-box="${esc(String(f.id))}"><p class="muted small">Đang tải…</p></div></div>` : ""}
@@ -1522,8 +1527,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   function showPayBox(pkg) {
     const box = $("payBox"); if (!box) return;
     const isLifetime = pkg === "lifetime";
-    $("payBoxTitle").textContent = isLifetime ? "Mua gói Trọn đời — 299.000đ" : "Mua gói Pro — 99.000đ/năm";
-    $("payBoxText").textContent = "Để mua gói này, bạn chuyển khoản rồi nhắn Zalo cho Xuân Đoàn AI để báo chuyển khoản — anh duyệt tay là dùng được ngay. Không cần nhập gì thêm trong app.";
+    $("payBoxTitle").textContent = isLifetime ? "Mua gói Trọn đời — 499.000đ" : "Mua gói Pro — 99.000đ/năm";
+    $("payBoxText").textContent = "Để mua gói này, bạn chuyển khoản rồi nhắn Zalo cho Xuân Đoàn AI để báo chuyển khoản — anh duyệt tay là dùng được ngay. Không cần nhập gì thêm trong app. 1 người mua, cả gia đình (tối đa 4 người) cùng dùng Pro.";
     box.classList.remove("hidden");
     box.scrollIntoView({ behavior: "smooth", block: "center" });
   }

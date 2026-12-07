@@ -37,7 +37,11 @@ import {
   todayUTC,
   addDaysUTC,
   getPlanStatus,
-  requirePro,
+  getEffectivePlanStatus,
+  getUserEffectiveStatus,
+  countApprovedMembers,
+  MAX_FAMILY_MEMBERS,
+  FAMILY_FULL_MSG,
 } from "../_lib.js";
 
 export async function onRequest(context) {
@@ -88,22 +92,26 @@ async function route(env, request, url, method, seg) {
   const user = await getUserFromRequest(env, request);
   if (!user) return err("Bạn chưa đăng nhập.", 401);
 
-  // Luật khóa hẳn (mới ở v3.6): hết 30 ngày dùng thử mà không mua thì khóa
-  // hẳn — mọi API dữ liệu (gia đình, giao dịch, ngân sách...) đều 403.
-  // Đăng nhập vẫn thành công (để hiện màn hình khóa + nút Zalo); chỉ các
-  // API /auth/* và /admin/* là không bị chặn ở đây.
-  const planStatus = await getPlanStatus(env, user.id);
-  if (planStatus.locked) return err(LOCKED_MSG, 403);
-
   if (seg[0] !== "families") return err("Không tìm thấy.", 404);
 
   // GET /api/families/by-code?code=XXXX — ai đăng nhập cũng được
   if (seg[1] === "by-code" && method === "GET") return familyByCode(env, url);
 
-  // GET /api/families — danh sách gia đình của mình
-  if (seg.length === 1 && method === "GET") return listFamilies(env, user);
-  // POST /api/families — tạo gia đình
-  if (seg.length === 1 && method === "POST") return createFamily(env, request, user);
+  // GET /api/families — danh sách gia đình của mình. Người bị khóa hẳn
+  // (không thuộc gia đình Pro nào) thì 403 như luật v3.6; người nhà của
+  // gia đình Pro thì qua được để thấy danh sách.
+  if (seg.length === 1 && method === "GET") {
+    const eff = await getUserEffectiveStatus(env, user.id);
+    if (eff.locked) return err(LOCKED_MSG, 403);
+    return listFamilies(env, user);
+  }
+  // POST /api/families — tạo gia đình: cần gói riêng còn hiệu lực
+  // (người bị khóa hẳn thì không tạo gia đình mới được).
+  if (seg.length === 1 && method === "POST") {
+    const own = await getPlanStatus(env, user.id);
+    if (own.locked) return err(LOCKED_MSG, 403);
+    return createFamily(env, request, user);
+  }
 
   // Từ đây seg[1] là familyId
   const familyId = seg[1];
@@ -111,7 +119,9 @@ async function route(env, request, url, method, seg) {
   const family = await getFamily(env, familyId);
   if (!family) return err("Không tìm thấy gia đình.", 404);
 
-  // POST /api/families/:id/join — xin vào (chỉ cần biết mã, chưa cần là thành viên)
+  // POST /api/families/:id/join — xin vào (chỉ cần biết mã, chưa cần là thành viên).
+  // Không chặn theo gói riêng ở đây: người hết hạn vẫn được xin vào gia đình
+  // của Chủ hộ đang Pro để dùng chung. Giới hạn 4 người chặn trong joinFamily.
   if (seg[2] === "join" && seg.length === 3 && method === "POST") {
     return joinFamily(env, request, user, family);
   }
@@ -121,6 +131,13 @@ async function route(env, request, url, method, seg) {
   if (!role) return err("Bạn không phải thành viên của gia đình này.", 403);
   const isOwner = role === "owner";
   const canWrite = role === "owner" || role === "member";
+
+  // Luật gói theo gia đình (mới ở v3.8): chặn khóa dựa trên gói hiệu lực
+  // CỦA GIA ĐÌNH NÀY — Chủ hộ Pro thì cả nhà qua; Chủ hộ hết hạn thì mỗi
+  // người tự theo gói riêng của mình. Luật khóa hẳn v3.6 vẫn áp cho tài
+  // khoản không thuộc gia đình Pro nào.
+  const effPlan = await getEffectivePlanStatus(env, user.id, familyId);
+  if (effPlan.locked) return err(LOCKED_MSG, 403);
 
   // GET /api/families/:id
   if (seg.length === 2 && method === "GET") return getFamilyDetail(env, family, role);
@@ -162,10 +179,10 @@ async function route(env, request, url, method, seg) {
     return err("Không tìm thấy.", 404);
   }
 
-  // /budgets — chỉ Pro mới dùng (xem/ghi/xóa đều chặn tài khoản Free).
+  // /budgets — chỉ Pro mới dùng (xem/ghi/xóa đều chặn tài khoản không Pro).
+  // Gói hiệu lực tính theo gia đình (mới ở v3.8): Chủ hộ Pro thì cả nhà dùng.
   if (seg[2] === "budgets") {
-    const pro = await requirePro(env, user.id);
-    if (!pro) return err(PRO_REQUIRED_MSG, 403);
+    if (!effPlan.is_pro) return err(PRO_REQUIRED_MSG, 403);
     if (seg.length === 3 && method === "GET") return listBudgets(env, familyId);
     if (seg.length === 3 && method === "POST") {
       if (!isOwner) return err("Chỉ chủ hộ mới sửa được ngân sách.", 403);
@@ -178,10 +195,10 @@ async function route(env, request, url, method, seg) {
     return err("Không tìm thấy.", 404);
   }
 
-  // /recurring — chỉ Pro mới dùng (xem/ghi/ghi tháng/ xóa đều chặn tài khoản Free).
+  // /recurring — chỉ Pro mới dùng (xem/ghi/ghi tháng/ xóa đều chặn tài khoản không Pro).
+  // Gói hiệu lực tính theo gia đình (mới ở v3.8): Chủ hộ Pro thì cả nhà dùng.
   if (seg[2] === "recurring") {
-    const pro = await requirePro(env, user.id);
-    if (!pro) return err(PRO_REQUIRED_MSG, 403);
+    if (!effPlan.is_pro) return err(PRO_REQUIRED_MSG, 403);
     if (seg.length === 3 && seg[2] === "recurring" && method === "GET") return listRecurring(env, familyId);
     if (seg.length === 3 && method === "POST") {
       if (!canWrite) return err("Bạn chỉ có quyền xem.", 403);
@@ -203,7 +220,7 @@ async function route(env, request, url, method, seg) {
     if (seg.length === 3 && method === "GET") return getSettings(family);
     if (seg.length === 3 && method === "PUT") {
       if (!isOwner) return err("Chỉ chủ hộ mới sửa được cài đặt.", 403);
-      return updateSettings(env, request, familyId, user.id);
+      return updateSettings(env, request, familyId, user.id, effPlan);
     }
     return err("Không tìm thấy.", 404);
   }
@@ -239,7 +256,7 @@ async function route(env, request, url, method, seg) {
   // /import
   if (seg[2] === "import" && seg.length === 3 && method === "POST") {
     if (!canWrite) return err("Bạn chỉ có quyền xem.", 403);
-    return importData(env, request, user, familyId);
+    return importData(env, request, user, familyId, effPlan);
   }
 
   // /export
@@ -385,7 +402,9 @@ async function logout(env, request) {
 async function me(env, request) {
   const user = await getUserFromRequest(env, request);
   if (!user) return err("Bạn chưa đăng nhập.", 401);
-  const plan = await getPlanStatus(env, user.id);
+  // Gói hiệu lực chung (mới ở v3.8): gói riêng, hoặc gói của gia đình mà
+  // Chủ hộ đang Pro — lúc đó locked = false để người nhà không bị khóa sai.
+  const plan = await getUserEffectiveStatus(env, user.id);
   // is_admin chỉ là cờ hiển thị — mọi API admin vẫn kiểm tra lại phía server.
   return json({ user: publicUser(user), plan, is_admin: isAdminEmail(env, user.email) });
 }
@@ -511,7 +530,8 @@ async function adminRevoke(env, request) {
 
 async function listFamilies(env, user) {
   const rows = await env.DB.prepare(
-    `SELECT f.id, f.name, f.invite_code, f.savings_goal, f.opening_balance, fm.role
+    `SELECT f.id, f.name, f.invite_code, f.savings_goal, f.opening_balance, fm.role,
+            (SELECT COUNT(*) FROM family_members fm2 WHERE fm2.family_id = f.id AND fm2.status = 'approved') AS member_count
      FROM families f JOIN family_members fm ON fm.family_id = f.id
      WHERE fm.user_id = ? AND fm.status = 'approved' ORDER BY f.created_at`,
   )
@@ -525,6 +545,8 @@ async function listFamilies(env, user) {
       role: r.role,
       savings_goal: r.savings_goal,
       opening_balance: r.opening_balance,
+      member_count: Number(r.member_count) || 0,
+      max_members: MAX_FAMILY_MEMBERS,
     })),
   });
 }
@@ -596,6 +618,13 @@ async function getFamilyDetail(env, family, role) {
   )
     .bind(family.id)
     .all();
+  const members = (rows.results || []).map((r) => ({
+    user_id: r.user_id,
+    display_name: r.display_name,
+    email: r.email,
+    role: r.role,
+    status: r.status,
+  }));
   return json({
     family: {
       id: family.id,
@@ -603,15 +632,11 @@ async function getFamilyDetail(env, family, role) {
       invite_code: family.invite_code,
       savings_goal: family.savings_goal,
       opening_balance: family.opening_balance,
+      member_count: members.filter((m) => m.status === "approved").length,
+      max_members: MAX_FAMILY_MEMBERS,
     },
     my_role: role,
-    members: (rows.results || []).map((r) => ({
-      user_id: r.user_id,
-      display_name: r.display_name,
-      email: r.email,
-      role: r.role,
-      status: r.status,
-    })),
+    members,
   });
 }
 
@@ -638,6 +663,11 @@ async function joinFamily(env, request, user, family) {
   if (existing && existing.status === "pending") {
     return json({ request: publicJoinRequest(existing) });
   }
+  // Giới hạn 4 người (mới ở v3.8): đủ 4 thành viên đã duyệt thì không nhận
+  // thêm đơn xin vào nữa (cả đơn mới lẫn đơn cũ bị từ chối xin gửi lại).
+  // Thành viên cũ đã ở trong (nếu gia đình nào vượt 4 vì dữ liệu cũ) giữ nguyên.
+  const memberCount = await countApprovedMembers(env, family.id);
+  if (memberCount >= MAX_FAMILY_MEMBERS) return err(FAMILY_FULL_MSG, 400);
   const now = new Date().toISOString();
   if (existing) {
     // Đơn cũ đã bị từ chối (hoặc đã duyệt nhưng chưa vào): mở lại thành pending.
@@ -712,6 +742,18 @@ async function reviewRequest(env, request, user, familyId, reqId) {
 
   const now = new Date().toISOString();
   if (action === "approve") {
+    // Giới hạn 4 người (mới ở v3.8): duyệt khi gia đình đã đủ 4 thành viên
+    // thì từ chối. Người đã là thành viên rồi thì duyệt lại cho qua
+    // (không tăng thêm người).
+    const already = await env.DB.prepare(
+      "SELECT status FROM family_members WHERE family_id = ? AND user_id = ?",
+    )
+      .bind(familyId, req.user_id)
+      .first();
+    if (!already || already.status !== "approved") {
+      const memberCount = await countApprovedMembers(env, familyId);
+      if (memberCount >= MAX_FAMILY_MEMBERS) return err(FAMILY_FULL_MSG, 400);
+    }
     await env.DB.prepare(
       "UPDATE join_requests SET status = 'approved', reviewed_by = ?, reviewed_at = ? WHERE id = ?",
     )
@@ -994,7 +1036,7 @@ function getSettings(family) {
   });
 }
 
-async function updateSettings(env, request, familyId, userId) {
+async function updateSettings(env, request, familyId, userId, effPlan) {
   const body = await parseJsonBody(request);
   if (body === null) return err("Dữ liệu gửi lên không đúng định dạng.", 400);
   const updates = [];
@@ -1010,11 +1052,10 @@ async function updateSettings(env, request, familyId, userId) {
     // Mục tiêu tiết kiệm là tính năng Pro: chỉ chặn khi ĐỔI giá trị,
     // gửi lại đúng giá trị cũ thì vẫn cho qua (để người đang dùng Pro vẫn lưu
     // được tên gia đình / số dư đầu kỳ trong cùng 1 lần bấm Lưu).
-    // Tài khoản không Pro nay đã bị cổng khóa v3.6 chặn trước khi tới đây.
+    // Gói hiệu lực tính theo gia đình (mới ở v3.8): Chủ hộ Pro thì cả nhà dùng.
     const current = await getFamily(env, familyId);
     if (Number(body.savings_goal) !== Number(current ? current.savings_goal : 0)) {
-      const pro = await requirePro(env, userId);
-      if (!pro) return err(PRO_REQUIRED_MSG, 403);
+      if (!effPlan || !effPlan.is_pro) return err(PRO_REQUIRED_MSG, 403);
     }
     updates.push("savings_goal = ?");
     binds.push(body.savings_goal);
@@ -1121,7 +1162,7 @@ async function deleteMemberLabel(env, familyId, labelId) {
 
 // ==================== Import / Export ====================
 
-async function importData(env, request, user, familyId) {
+async function importData(env, request, user, familyId, effPlan) {
   const body = await parseJsonBody(request);
   if (body === null) return err("Dữ liệu gửi lên không đúng định dạng.", 400);
   const list = body.transactions;
@@ -1167,10 +1208,10 @@ async function importData(env, request, user, familyId) {
       }
     }
     // Ngân sách trong file nhập là tính năng Pro: tài khoản không Pro mà
-    // lọt qua cổng khóa v3.6 thì chặn cả file và báo rõ.
+    // lọt qua cổng khóa v3.6 thì chặn cả file và báo rõ. Gói hiệu lực tính
+    // theo gia đình (mới ở v3.8): Chủ hộ Pro thì cả nhà dùng.
     if (Object.keys(budgets).length > 0) {
-      const pro = await requirePro(env, user.id);
-      if (!pro) return err("File nhập có kèm ngân sách — ngân sách chỉ có ở gói Pro. Anh nâng cấp Pro để nhập cả ngân sách, hoặc nhập file chỉ có giao dịch.", 403);
+      if (!effPlan || !effPlan.is_pro) return err("File nhập có kèm ngân sách — ngân sách chỉ có ở gói Pro. Anh nâng cấp Pro để nhập cả ngân sách, hoặc nhập file chỉ có giao dịch.", 403);
     }
   }
 
