@@ -3,26 +3,42 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quản lý tài chính gia đình — v3.1 (dùng chung)</title>
+<meta name="theme-color" content="#14532d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="QLTC Gia đình">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Quản lý tài chính gia đình — v3.2 (dùng chung)</title>
 <!--
-  Quản lý tài chính gia đình v3.1 — 2026-12-07
+  Quản lý tài chính gia đình v3.2 — 2026-12-07
   Bản DÙNG CHUNG, đa gia đình, có đăng nhập, dữ liệu qua API /api/
   (phiên cookie httpOnly). Giao diện + logic hiển thị giữ nguyên v1.1,
   chỉ tầng dữ liệu đổi từ localStorage sang API.
   localStorage chỉ còn dùng cho nhắc sao lưu theo từng gia đình
   (key "qltc_v3_backup_<familyId>").
   Chạy cùng backend Cloudflare Pages Functions (functions/api/).
+  v3.2: PWA (manifest + service worker, cài ra màn hình điện thoại),
+  sổ giao dịch dạng thẻ trên điện thoại (≤640px).
 -->
 <style>
-  :root { --green:#14532d; --green2:#166534; --green-bright:#15803d; --bg:#f1f5f1; --card:#fff; --muted:#64748b; --red:#b91c1c; --red-bright:#dc2626; --amber:#92400e; --amber-bright:#d97706; --border:#dbe4db; --ink:#1e293b; }
+  :root { --green:#14532d; --green2:#166534; --green-bright:#166534; --bg:#f1f5f1; --card:#fff; --muted:#64748b; --red:#b91c1c; --red-bright:#dc2626; --amber:#92400e; --amber-bright:#d97706; --border:#dbe4db; --ink:#1e293b; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:var(--bg); color:var(--ink); }
+  a { color:var(--green2); }
   header { background:linear-gradient(135deg,#14532d,#166534 60%,#15803d); color:#fff; padding:18px 20px; }
   header h1 { margin:0; font-size:20px; }
   header p { margin:4px 0 0; opacity:.9; font-size:13px; }
+  /* Logo + tên app: bấm vào về màn hình chọn gia đình (không reload). */
+  .brand { display:flex; align-items:center; gap:12px; cursor:pointer; }
+  .brand-logo { width:40px; height:40px; border-radius:10px; flex:none; box-shadow:0 1px 4px rgba(0,0,0,.3); }
+  .brand-text { min-width:0; }
+  @media (max-width:640px) { .brand-logo { width:36px; height:36px; } header h1 { font-size:18px; } }
   main { max-width:1060px; margin:0 auto; padding:18px 14px 60px; }
-  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:16px; box-shadow:0 1px 3px rgba(20,83,45,.06); }
-  .card h2 { margin:0 0 6px; font-size:18px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; margin-bottom:16px; box-shadow:0 2px 8px rgba(20,83,45,.08); }
+  .card h2 { margin:0 0 10px; font-size:18px; }
   .muted { color:var(--muted); font-size:13px; }
   label { display:block; font-size:13px; font-weight:600; margin:10px 0 4px; }
   input, select, textarea { width:100%; padding:11px; border:1px solid #cbd5c9; border-radius:9px; font-size:16px; background:#fff; }
@@ -32,12 +48,14 @@
   button.danger { background:var(--red); }
   button:disabled { opacity:.55; cursor:not-allowed; }
   #txSubmit.chi { background:var(--red); }
+  #txAmount { font-size:20px; font-weight:700; }
+  #txSubmit { padding:13px 24px; font-size:16px; }
   .row { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
   @media (max-width:700px) { .row { grid-template-columns:1fr; } }
   .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
   @media (max-width:700px) { .kpis { grid-template-columns:1fr 1fr; } }
-  .kpi { background:#f8faf8; border:1px solid var(--border); border-radius:12px; padding:12px; }
-  .kpi b { font-size:clamp(17px,4.5vw,21px); display:block; overflow-wrap:anywhere; }
+  .kpi { background:#f8faf8; border:1px solid var(--border); border-radius:12px; padding:14px; }
+  .kpi b { font-size:clamp(20px,5.5vw,26px); display:block; overflow-wrap:anywhere; }
   .kpi b.neg { color:var(--red); }
   .kpi.in b { color:var(--green-bright); }
   .kpi.out b { color:var(--red-bright); }
@@ -48,6 +66,8 @@
   @media (max-width:700px) { .tabs { flex-wrap:wrap; } }
   .chip { padding:7px 12px; font-size:14px; min-height:36px; }
   table { width:100%; border-collapse:collapse; font-size:14px; }
+  table th:nth-child(5), table td:nth-child(5) { text-align:right; }
+  table th:nth-child(6), table td:nth-child(6) { text-align:right; }
   th, td { text-align:left; padding:8px 6px; border-bottom:1px solid #e5e7eb; vertical-align:top; }
   td button { padding:6px 10px; font-size:13px; min-height:32px; margin:1px 2px 1px 0; }
   .amt { white-space:nowrap; font-weight:700; }
@@ -70,8 +90,8 @@
   .small { font-size:12px; }
   .overview { border:2px solid #bbf7d0; background:linear-gradient(180deg,#f0fdf4,#fff); }
   .ov-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:8px; }
-  .ov { background:#fff; border:1px solid var(--border); border-radius:12px; padding:12px; }
-  .ov b { font-size:clamp(17px,4.5vw,21px); display:block; overflow-wrap:anywhere; }
+  .ov { background:#fff; border:1px solid var(--border); border-radius:12px; padding:14px; }
+  .ov b { font-size:clamp(20px,5.5vw,26px); display:block; overflow-wrap:anywhere; }
   @media (max-width:700px) {
     .ov-grid { grid-template-columns:1fr; }
     th:nth-child(4), td:nth-child(4) { display:none; }
@@ -80,12 +100,39 @@
     main { padding:12px 10px 48px; }
     .card { padding:14px; }
   }
+  /* Sổ dạng thẻ trên điện thoại (≤640px): bảng bị bóp cột nên ẩn đi,
+     mỗi giao dịch 1 thẻ đọc xuôi, nút Sửa/Nhân bản/Xóa gọn 1 hàng. */
+  #ledgerCards { display:none; }
+  @media (max-width:640px) {
+    .ledger-table-wrap { display:none; }
+    #ledgerCards { display:block; }
+    .tx-card { border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px; background:#fff; }
+    .tx-card-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+    .tx-card-top b { font-size:15px; }
+    .tx-card-amt { font-size:17px; white-space:nowrap; }
+    .tx-card-sub { margin-top:2px; }
+    .tx-card-meta { margin-top:4px; }
+    .tx-card-actions { margin-top:8px; display:flex; gap:6px; }
+    .tx-card-actions button { flex:1; padding:8px 4px; font-size:13px; min-height:38px; margin:0; }
+    .chip { flex:1 1 0; padding:7px 4px; text-align:center; }
+    #toast { bottom:88px; }
+    #txSubmit { width:100%; }
+    .card { padding:16px; }
+  }
+  /* Nút "+" nổi góc dưới-phải, chỉ hiện trên điện thoại khi đang ở trong sổ. */
+  #fabAdd { position:fixed; right:18px; bottom:20px; width:56px; height:56px; min-height:56px; padding:0; border-radius:50%; font-size:30px; line-height:1; z-index:40; box-shadow:0 4px 14px rgba(20,83,45,.35); }
+  @media (min-width:641px) { #fabAdd { display:none !important; } }
 </style>
 </head>
 <body>
 <header>
-  <h1 id="familyTitle">Quản lý tài chính gia đình</h1>
-  <p>Bản dùng chung — v3.1 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
+  <div class="brand" id="brandHome" role="button" tabindex="0" title="Về trang chủ — chọn gia đình">
+    <img src="/logo.png" alt="Logo Quản lý tài chính gia đình" class="brand-logo">
+    <div class="brand-text">
+      <h1 id="familyTitle">Quản lý tài chính gia đình</h1>
+      <p>Bản dùng chung — v3.2 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
+    </div>
+  </div>
   <div id="familyBar" class="hidden" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center">
     <span id="familyBarName" style="font-weight:700"></span>
     <span id="familyBarCode" class="small" style="opacity:.9"></span>
@@ -255,12 +302,13 @@
       <div><label for="filterMember">Thành viên</label><select id="filterMember"><option value="all">Mọi thành viên</option></select></div>
       <div><label for="sortSelect">Sắp xếp</label><select id="sortSelect"><option value="new">Mới nhất trước</option><option value="old">Cũ nhất trước</option><option value="big">Số tiền lớn trước</option></select></div>
     </div>
-    <div style="overflow-x:auto; margin-top:12px">
+    <div class="ledger-table-wrap" style="overflow-x:auto; margin-top:12px">
       <table>
         <thead><tr><th>Ngày</th><th>Danh mục / Nội dung thu chi</th><th>Thành viên</th><th>Loại</th><th>Số tiền</th><th></th></tr></thead>
         <tbody id="ledgerBody"></tbody>
       </table>
     </div>
+    <div id="ledgerCards" style="margin-top:12px"></div>
     <p id="ledgerEmpty" class="muted empty">Chưa có giao dịch nào trong kỳ này. Ghi khoản đầu tiên ở form phía trên nhé — chỉ mất khoảng 10 giây.</p>
     <div class="flex" style="margin-top:10px"><button id="showMoreBtn" type="button" class="secondary hidden">Xem thêm</button></div>
   </section>
@@ -391,10 +439,11 @@
       <label id="importLabel" class="secondary" style="padding:11px 18px; border-radius:999px; cursor:pointer; font-weight:700">Nhập JSON <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
     </div>
     <p id="importMsg" class="muted">Dữ liệu lưu trên web theo từng gia đình. Anh sao lưu JSON mỗi tuần, giữ file ở chỗ an toàn. Nhập lại file JSON sẽ thêm giao dịch vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
-    <p class="muted small">Phiên bản v3.1 · 2026-12-07 · Thêm quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
+    <p class="muted small">Phiên bản v3.2 · 2026-12-07 · Thêm PWA (cài ra màn hình điện thoại, dùng offline vỏ app) + sổ dạng thẻ trên điện thoại. Trước đó v3.1: quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
   </section>
 </main>
 
+<button id="fabAdd" type="button" class="hidden" aria-label="Thêm giao dịch nhanh">+</button>
 <div id="toast"></div>
 <script>
 "use strict";
@@ -594,6 +643,37 @@ function sampleTransactions() {
     { type: "chi", category: "Mua sắm", amount: 1500000, transaction_date: iso(4), member_name: "Chung cả nhà", content: "Mua đồ gia dụng" }
   ];
 }
+/* Nut Sua/Nhan ban/Xoa dung chung cho ca bang (may tinh) va the (dien thoai). */
+function txButtons(t, vw) {
+  return `<button type="button" class="secondary" data-edit="${t.id}"${vw}>Sửa</button> <button type="button" class="secondary" data-dup="${t.id}"${vw}>Nhân bản</button> <button type="button" class="danger" data-del="${t.id}"${vw}>Xóa</button>`;
+}
+function txCard(t, vw) {
+  return `<div class="tx-card"><div class="tx-card-top"><span><span class="dot" style="background:${catColor(t.category)}"></span><b>${esc(t.category)}</b></span><span class="amt tx-card-amt ${t.type === "thu" ? "amt-in" : "amt-out"}">${t.type === "thu" ? "+" : "−"}${fmt(t.amount)}</span></div>${t.content ? `<div class="tx-card-sub muted">${esc(t.content)}</div>` : ""}<div class="tx-card-meta muted">${fmtDate(t.transaction_date)} · ${esc(t.member_name)} · ${t.type === "thu" ? "Thu" : "Chi"}</div><div class="tx-card-actions">${txButtons(t, vw)}</div></div>`;
+}
+function bindTxActions(root) {
+  root.querySelectorAll("button[data-del]").forEach((b) => b.addEventListener("click", async () => {
+    const t = state.transactions.find((x) => x.id === b.dataset.del); if (!t) return;
+    if (!confirm("Xóa giao dịch " + t.category + " " + fmt(t.amount) + " ngày " + fmtDate(t.transaction_date) + "?")) return;
+    lastDeleted = { tx: t, at: Date.now() };
+    try { await apiReq("/families/" + encodeURIComponent(fid()) + "/transactions/" + encodeURIComponent(t.id), { method: "DELETE" }); await loadState(); toast("Đã xóa giao dịch.", true); }
+    catch (err) { lastDeleted = null; toast(err.message); }
+  }));
+  root.querySelectorAll("button[data-dup]").forEach((b) => b.addEventListener("click", async () => {
+    const t = state.transactions.find((x) => x.id === b.dataset.dup); if (!t) return;
+    try {
+      await apiReq("/families/" + encodeURIComponent(fid()) + "/transactions", { method: "POST", body: JSON.stringify({ type: t.type, category: t.category, amount: t.amount, transaction_date: todayISO(), member_name: t.member_name, content: t.content || "" }) });
+      await loadState(); toast("Đã nhân bản — giao dịch mới ghi ngày hôm nay, anh sửa lại số tiền nếu cần.");
+    } catch (err) { toast(err.message); }
+  }));
+  root.querySelectorAll("button[data-edit]").forEach((b) => b.addEventListener("click", () => {
+    const t = state.transactions.find((x) => x.id === b.dataset.edit); if (!t) return;
+    editingTxId = t.id; $("txType").value = t.type; fillCategorySelects(); $("txCategory").value = t.category;
+    $("txAmount").value = t.amount; $("amountPreview").textContent = fmt(t.amount);
+    $("txDate").value = t.transaction_date; $("txMember").value = t.member_name; $("txContent").value = t.content || "";
+    $("txSubmit").textContent = "Cập nhật giao dịch"; $("txCancelEdit").classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }));
+}
 function renderAll() {
   $("familyTitle").textContent = "Quản lý tài chính gia đình" + (state.settings.familyName && state.settings.familyName !== "Gia đình mình" ? " — " + state.settings.familyName : "");
   const range = periodRange();
@@ -648,32 +728,13 @@ function renderAll() {
   if ($("sortSelect").value === "old") filtered = filtered.slice().reverse();
   if ($("sortSelect").value === "big") filtered = filtered.slice().sort((a, b) => Number(b.amount) - Number(a.amount));
   const shown = filtered.slice(0, showLimit);
-  $("ledgerBody").innerHTML = shown.map((t) => `<tr><td>${fmtDate(t.transaction_date)}</td><td><span class="dot" style="background:${catColor(t.category)}"></span><b>${esc(t.category)}</b><br><span class="muted">${esc(t.content || "")}</span></td><td>${esc(t.member_name)}</td><td>${t.type === "thu" ? "Thu" : "Chi"}</td><td class="amt ${t.type === "thu" ? "amt-in" : "amt-out"}">${t.type === "thu" ? "+" : "−"}${fmt(t.amount)}</td><td><button type="button" class="secondary" data-edit="${t.id}"${vw}>Sửa</button> <button type="button" class="secondary" data-dup="${t.id}"${vw}>Nhân bản</button> <button type="button" class="danger" data-del="${t.id}"${vw}>Xóa</button></td></tr>`).join("");
+  $("ledgerBody").innerHTML = shown.map((t) => `<tr><td>${fmtDate(t.transaction_date)}</td><td><span class="dot" style="background:${catColor(t.category)}"></span><b>${esc(t.category)}</b><br><span class="muted">${esc(t.content || "")}</span></td><td>${esc(t.member_name)}</td><td>${t.type === "thu" ? "Thu" : "Chi"}</td><td class="amt ${t.type === "thu" ? "amt-in" : "amt-out"}">${t.type === "thu" ? "+" : "−"}${fmt(t.amount)}</td><td>${txButtons(t, vw)}</td></tr>`).join("");
+  $("ledgerCards").innerHTML = shown.map((t) => txCard(t, vw)).join("");
   $("ledgerEmpty").style.display = filtered.length ? "none" : "";
   $("showMoreBtn").classList.toggle("hidden", filtered.length <= showLimit);
   $("showMoreBtn").textContent = "Xem thêm (" + (filtered.length - showLimit) + " giao dịch nữa)";
-  $("ledgerBody").querySelectorAll("button[data-del]").forEach((b) => b.addEventListener("click", async () => {
-    const t = state.transactions.find((x) => x.id === b.dataset.del); if (!t) return;
-    if (!confirm("Xóa giao dịch " + t.category + " " + fmt(t.amount) + " ngày " + fmtDate(t.transaction_date) + "?")) return;
-    lastDeleted = { tx: t, at: Date.now() };
-    try { await apiReq("/families/" + encodeURIComponent(fid()) + "/transactions/" + encodeURIComponent(t.id), { method: "DELETE" }); await loadState(); toast("Đã xóa giao dịch.", true); }
-    catch (err) { lastDeleted = null; toast(err.message); }
-  }));
-  $("ledgerBody").querySelectorAll("button[data-dup]").forEach((b) => b.addEventListener("click", async () => {
-    const t = state.transactions.find((x) => x.id === b.dataset.dup); if (!t) return;
-    try {
-      await apiReq("/families/" + encodeURIComponent(fid()) + "/transactions", { method: "POST", body: JSON.stringify({ type: t.type, category: t.category, amount: t.amount, transaction_date: todayISO(), member_name: t.member_name, content: t.content || "" }) });
-      await loadState(); toast("Đã nhân bản — giao dịch mới ghi ngày hôm nay, anh sửa lại số tiền nếu cần.");
-    } catch (err) { toast(err.message); }
-  }));
-  $("ledgerBody").querySelectorAll("button[data-edit]").forEach((b) => b.addEventListener("click", () => {
-    const t = state.transactions.find((x) => x.id === b.dataset.edit); if (!t) return;
-    editingTxId = t.id; $("txType").value = t.type; fillCategorySelects(); $("txCategory").value = t.category;
-    $("txAmount").value = t.amount; $("amountPreview").textContent = fmt(t.amount);
-    $("txDate").value = t.transaction_date; $("txMember").value = t.member_name; $("txContent").value = t.content || "";
-    $("txSubmit").textContent = "Cập nhật giao dịch"; $("txCancelEdit").classList.remove("hidden");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }));
+  bindTxActions($("ledgerBody"));
+  bindTxActions($("ledgerCards"));
   $("createSampleBtn").style.display = state.transactions.length === 0 ? "" : "none";
   // Cơ cấu chi tháng này
   const now = new Date(); const mStart = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-01"; const mEnd = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-31";
@@ -711,7 +772,7 @@ function renderAll() {
     `<p>Thu: ${fmt(tin)} (kỳ trước ${fmt(prevIn)}, thay đổi ${diff(tin, prevIn)})<br>Chi: ${fmt(tout)} (kỳ trước ${fmt(prevOut)}, thay đổi ${diff(tout, prevOut)})</p>` +
     (biggest && biggest.diff > 0 ? `<p>Danh mục tăng mạnh nhất: <b>${esc(biggest.cat)}</b>, tăng thêm ${fmt(biggest.diff)} so với kỳ trước.</p>` : "<p>Không có danh mục chi nào tăng mạnh so với kỳ trước.</p>");
   // Ngân sách
-  $("budgetList").innerHTML = Object.keys(state.budgets).length === 0 ? "<p class='muted'>Chưa đặt ngân sách nào. Chọn danh mục và nhập hạn mức ở form trên.</p>" :
+  $("budgetList").innerHTML = Object.keys(state.budgets).length === 0 ? "<p class='muted empty'>Chưa đặt ngân sách nào. Chọn danh mục và nhập hạn mức ở form trên.</p>" :
     Object.entries(state.budgets).map(([cat, limit]) => {
       const used = byCat[cat] || 0; const pct = Number(limit) > 0 ? Math.min(100, used / Number(limit) * 100) : 0;
       const ratio = Number(limit) > 0 ? used / Number(limit) : 0;
@@ -724,7 +785,7 @@ function renderAll() {
     catch (err) { toast(err.message); }
   }));
   // Khoản cố định
-  $("recList").innerHTML = state.recurring.length === 0 ? "<p class='muted'>Chưa có khoản cố định nào.</p>" :
+  $("recList").innerHTML = state.recurring.length === 0 ? "<p class='muted empty'>Chưa có khoản cố định nào. Ghi lương, tiền nhà… ở form trên, mỗi tháng bấm 1 nút là tự ghi đủ vào sổ.</p>" :
     state.recurring.map((r) => `<div class="flex" style="justify-content:space-between; padding:6px 0; border-bottom:1px solid #e5e7eb"><span><b class="${r.type === "thu" ? "amt-in" : "amt-out"}">${r.type === "thu" ? "Thu" : "Chi"}</b> — <b>${esc(r.name)}</b> · ${esc(r.category)} · ${fmt(r.amount)} · ngày ${r.day} hàng tháng</span><button type="button" class="danger" data-del-rec="${r.id}"${vw}>Xóa</button></div>`).join("");
   $("recList").querySelectorAll("button[data-del-rec]").forEach((b) => b.addEventListener("click", async () => {
     try { await apiReq("/families/" + encodeURIComponent(fid()) + "/recurring/" + encodeURIComponent(b.dataset.delRec), { method: "DELETE" }); await loadState(); }
@@ -847,6 +908,8 @@ function showScreen(name) {
   $("familyScreen").classList.toggle("hidden", name !== "family");
   $("appScreen").classList.toggle("hidden", name !== "app");
   $("familyBar").classList.toggle("hidden", name !== "app");
+  /* Nut "+" noi chi hien khi dang o trong so (an tren may tinh nho CSS). */
+  $("fabAdd").classList.toggle("hidden", name !== "app");
 }
 function switchAuthTab(which) {
   $("tabLogin").classList.toggle("active", which === "login");
@@ -922,10 +985,32 @@ async function doLogout() {
   try { await apiReq("/auth/logout", { method: "POST", body: "{}" }); } catch (e) { /* đã hết phiên thì cứ về màn đăng nhập */ }
   currentUser = null; currentFamily = null; myRole = null; approvedMembers = []; memberLabels = []; familiesCache = [];
   state = DEFAULT_STATE();
+  switchAuthTab("login"); /* ve man dang nhap o tab Dang nhap, khong de kẹt o tab Dang ky */
   showScreen("auth");
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
+  /* Logo/tên app ở header: bấm về màn hình chọn gia đình
+     (giống nút "Đổi gia đình", không reload trang). */
+  const goHome = async () => {
+    if (!currentUser) return;
+    currentFamily = null; myRole = null;
+    showScreen("family");
+    await loadFamilies();
+  };
+  $("brandHome").addEventListener("click", goHome);
+  $("brandHome").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goHome(); } });
+  /* Nut "+" noi tren dien thoai: cuon len form them giao dich, focus o so tien. */
+  $("fabAdd").addEventListener("click", () => {
+    document.getElementById("addCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => { const a = $("txAmount"); if (a) a.focus({ preventScroll: true }); }, 450);
+  });
+  /* PWA: dang ky service worker (chi trinh duyet ho tro). */
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch(() => { /* khong co SW cung dung duoc */ });
+    });
+  }
   $("txDate").value = todayISO();
   fillCategorySelects(); fillMemberSelects(); paintTxType();
   // --- Màn hình đăng nhập / đăng ký ---

@@ -1,14 +1,15 @@
-# Quản lý tài chính gia đình — v3.1 (Cloudflare)
+# Quản lý tài chính gia đình — v3.2 (Cloudflare)
 
 Bản dùng chung 1 gia đình: dữ liệu lưu trên web (Cloudflare D1), có đăng
 nhập, nhiều người cùng dùng 1 sổ. Giao diện giữ nguyên v1.1 (thẻ Hôm nay &
 tháng này, ngày dạng 06/12/2026, thu xanh/chi đỏ, chấm màu danh mục, biểu
 đồ, ngân sách, khoản cố định, sao lưu JSON/CSV).
 
-**Trạng thái 07/12/2026: đã xây xong + kiểm thử local đạt 56/56. CHƯA deploy
-lên live (qltcgd.pages.dev vẫn chạy v1.1), CHƯA đẩy GitHub.** Deploy chỉ sau
-khi anh Đoàn duyệt. Thứ tự khi duyệt: cập nhật bản trên máy anh trước →
-đẩy GitHub → deploy web.
+**Trạng thái 07/12/2026: v3.2 đã xây xong + kiểm thử local đạt 32/32,
+0 lỗi trang (PWA + logo mới + tối ưu giao diện). CHƯA deploy lên live
+(qltcgd.pages.dev vẫn chạy v3.1), CHƯA đẩy GitHub, CHƯA sửa bản trên
+máy anh (vẫn là v3.1).** Deploy chỉ sau khi anh Đoàn duyệt. Thứ tự khi
+duyệt: cập nhật bản trên máy anh trước → đẩy GitHub → deploy web.
 
 ## Cấu trúc
 
@@ -21,7 +22,13 @@ qltc-v3/
 │   ├── _lib.js                    # Thư viện dùng chung (không thành route)
 │   └── api/[[path]].js           # Handler duy nhất, tự routing trong code
 ├── public/
-│   └── index.html                 # Frontend v3.1 (1 file, giao diện v1.1 + màn hình đăng nhập/gia đình)
+│   ├── index.html                 # Frontend v3.2 (1 file, giao diện v1.1 + màn hình đăng nhập/gia đình)
+│   ├── logo.svg                   # Logo vector gốc: ví tiền mở hé + đồng xu "₫" (dùng cho header + trang bán sau này)
+│   ├── logo.png                   # Logo PNG nền trong suốt (header dùng bản này)
+│   ├── icon-192.png / icon-512.png / icon-512-maskable.png  # Icon PWA theo logo mới
+│   ├── apple-touch-icon.png       # Icon 180px cho iPhone/iPad
+│   ├── manifest.webmanifest       # PWA: name "Quản lý tài chính gia đình", theme #14532d
+│   └── sw.js                      # Service worker, cache "qltc-v3.2" (đổi tên cache khi đổi file)
 └── README.md
 ```
 
@@ -156,7 +163,64 @@ Dữ liệu v1 localStorage cũ **KHÔNG tự chuyển sang** — phải nhập 
    dòng đủ loại thu/chi, danh mục, số tiền > 0, ngày hợp lệ, tối đa
    5000 dòng). File lỗi thì không nhập gì cả, app báo rõ từng lỗi.
 
+## PWA — cài ra màn hình điện thoại (mới ở v3.2)
+
+- `manifest.webmanifest`: name "Quản lý tài chính gia đình",
+  short_name "QLTC Gia đình", start_url "/", scope "/", display
+  "standalone", theme/background `#14532d` (đúng mã xanh lá header),
+  icons 192 + 512 + maskable 512 + apple-touch-icon 180.
+- `sw.js` (cache `qltc-v3.2`): cache-first cho vỏ app (`/`, index,
+  manifest, icon, logo); network-only cho `/api/*` — **không cache
+  API, không cache phản hồi lỗi**; skipWaiting + clients.claim.
+  Đổi tên cache (số phiên bản) mỗi khi đổi file vỏ app.
+- `index.html` có `<link rel="manifest">`, meta theme-color,
+  apple-mobile-web-app-capable, apple-touch-icon, favicon `/logo.svg`;
+  đăng ký SW chỉ khi trình duyệt hỗ trợ.
+- **PWA chỉ lưu vỏ app offline — dữ liệu vẫn trên web qua API.**
+  Tắt mạng thì màn hình đăng nhập vẫn mở được từ cache, nhưng phải có
+  mạng mới đăng nhập và thấy sổ (đã kiểm chứng bằng test offline).
+
+**Cài ra màn hình điện thoại:**
+- Android (Chrome): mở web → menu ⋮ → **Thêm vào màn hình chính**
+  (hoặc **Cài đặt ứng dụng**).
+- iPhone (Safari): mở web → nút **Chia sẻ** → **Thêm vào Màn hình
+  chính**. (iPhone không dùng Chrome để cài — phải dùng Safari.)
+
+## Logo (mới ở v3.2)
+
+Ví tiền mở hé + đồng xu trắng "₫" nhô ra bên trên; xanh lá đúng tông
+app: đậm `#14532d`, vừa `#166534`/`#15803d`, sáng `#22c55e`.
+- `logo.svg` — vector gốc (header + trang bán sau này).
+- `logo.png` — PNG nền trong suốt, header dùng bản này (40px, 36px
+  trên điện thoại), bấm logo/tên app thì về màn hình chọn gia đình
+  (gọi đúng luồng nút "Đổi gia đình", không reload trang).
+- Icon PWA vẽ lại theo đúng logo mới (không còn bản chữ "₫" cũ);
+  maskable có vùng an toàn (họa tiết trong 62% giữa). Đã kiểm ở cỡ
+  48px vẫn nhận ra ví + đồng xu.
+
+## Tối ưu giao diện (mới ở v3.2, chỉ CSS + bố cục HTML)
+
+- Khoảng cách nhất quán: thẻ cách nhau 16px, lề trong thẻ 18px
+  (16px trên điện thoại), tiêu đề mục cùng 18px.
+- Phân cấp rõ: số tiền tổng (Còn lại, Tổng thu, Tổng chi) to nhất
+  (20–26px, đậm); nhãn phụ 13px màu xám; nút chính nổi bật nhất,
+  nút phụ nhẹ nhàng.
+- Thẻ bo góc 16px + bóng nhẹ, nền trang `#f1f5f1` nhạt hơn thẻ trắng.
+  Xanh lá dùng đúng 1 mã `#166534` cho nút chính/link/trạng thái tốt;
+  đỏ chỉ cho chi/quá ngân sách; vàng cho cảnh báo 80%.
+- Form: ô số tiền 20px đậm, nút nhanh 50k–1tr vừa 1 hàng, nút Thêm
+  giao dịch full chiều rộng trên điện thoại.
+- Sổ giao dịch: ≤640px dạng thẻ (danh mục + nội dung, số tiền to màu
+  thu/chi, ngày + thành viên, nút Sửa/Nhân bản/Xóa 1 hàng); máy tính
+  dạng bảng, số tiền + nút hành động thẳng hàng phải.
+- Nút "+" nổi góc dưới-phải chỉ hiện trên điện thoại: bấm cuộn lên
+  form thêm giao dịch và focus ô số tiền (đã kiểm: form lên đúng đầu
+  trang, focus đúng ô).
+- Trạng thái trống có câu hướng dẫn nhẹ nhàng (chưa có giao dịch,
+  chưa có ngân sách, chưa có khoản cố định, chưa có chi tiêu tháng).
+
 ## Kiểm thử local (07/12/2026, wrangler dev + D1 local, Chromium thật)
+
 
 Kịch bản `~/workspace/tools/pw-test/qltc-v31-test.mjs` (đã xóa sau khi xong):
 **56/56 PASS, 0 lỗi trang** (23 kiểm cũ + kiểm mật khẩu mới + tràn ngang).
@@ -195,6 +259,39 @@ Kịch bản `~/workspace/tools/pw-test/qltc-v31-test.mjs` (đã xóa sau khi xo
   400, login sai mật khẩu 401, join sai mã 400, member tạo ngân sách 403,
   viewer đọc được nhưng ghi 403, import có dòng lỗi thì không nhập gì,
   logout rồi `/api/auth/me` 401 — đều đúng.
+
+Kịch bản `~/workspace/tools/pw-test/qltc-v32-test.mjs` (đã xóa sau khi xong):
+**32/32 PASS, 0 lỗi trang** (PWA + bố cục mobile + logo + tối ưu giao diện).
+
+- Manifest trả 200, đúng JSON, theme `#14532d`, đủ 3 icon (có maskable);
+  SW đăng ký thành công, trạng thái activated, controlled, cache
+  `qltc-v3.2` có vỏ app.
+- Offline (tắt mạng giả lập): vỏ app + màn hình đăng nhập tải được từ
+  cache, gọi `/api/auth/me` lỗi mạng (API không bị cache); mở mạng lại
+  thì đăng nhập được bình thường.
+- Logo hiện ở 390/360 (36px, `/logo.png`) + 1280 (40px), không tràn
+  ngang (0px); bấm logo về màn hình chọn gia đình, không reload trang.
+- Đăng nhập → tạo gia đình (mã mời 8 ký tự) → thu 25.000.000đ +
+  chi 350.000đ → còn lại đúng **24.650.000đ**; ngân sách Ăn uống
+  400.000đ báo đúng **88%**; xóa + hoàn tác 2 → 1 → 2.
+- Sổ dạng thẻ 2 thẻ ở 390/360 (bảng ẩn); máy tính dạng bảng 2 dòng,
+  nút "+" ẩn; nút "+" nổi 56px ở 390, bấm thì form lên đúng đầu trang
+  (`formTop=0`) và focus đúng ô số tiền.
+- Dữ liệu mẫu: xóa hết rồi tạo mẫu được 7 dòng, sổ mẫu không tràn
+  ngang ở 390.
+- Ảnh đã xem bằng mắt: đăng nhập, chọn gia đình, sổ (2 giao dịch +
+  dữ liệu mẫu), form thêm, tổng kết — ở 390/360/1280: không tràn
+  ngang, không chồng lấp, chữ đọc được, các thẻ thẳng hàng.
+
+Lỗi bắt được khi kiểm v3.2 (đã sửa):
+- Lượt kiểm đầu: 29/30 — 1 FAIL ở nút "+": `scrollY=212`, ngưỡng
+  kiểm `<200` quá chặt; thực tế form đã lên đúng đầu trang
+  (`formTop=0`) và focus đúng ô số tiền — sửa kịch bản kiểm đo theo
+  vị trí form thay vì scrollY tuyệt đối, chạy lại **32/32 PASS**.
+- 2 dòng console `ERR_INTERNET_DISCONNECTED` là do bước kiểm offline
+  tắt mạng — không phải lỗi app; kịch bản kiểm đã loại dòng này.
+- Sau khi đăng xuất, tab mặc định kẹt ở Đăng ký — đã sửa `doLogout`
+  gọi `switchAuthTab("login")`.
 
 Lưu ý khi kiểm lại: `GET /api/auth/me` lúc chưa đăng nhập trả 401 nên
 trình duyệt ghi 1 dòng console "Failed to load resource ... 401" — đó là
