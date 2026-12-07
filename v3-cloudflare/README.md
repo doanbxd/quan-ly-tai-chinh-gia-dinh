@@ -75,8 +75,43 @@ Mọi bảng dữ liệu đều gắn `family_id` — các gia đình tách nhau
   "Tính năng Pro" giải thích + nút nâng cấp (không giấu hẳn mục đi).
   `/api/auth/me` trả thêm `plan` = `{ plan, pro_until, trial_used,
   trial_days_left, is_pro }` để giao diện hiển thị.
-- **Kích hoạt Pro sau khi khách trả tiền (TẠM THỜI, làm tay):** chưa có
-  cổng thanh toán. Kích hoạt bằng cách chạy SQL trên D1 Console
+- **Kích hoạt Pro sau khi khách trả tiền (mới ở v3.4 — mục Quản trị,
+  không cần chạy SQL nữa):** xem mục "Quản trị — Duyệt khách (mới ở
+  v3.4)" bên dưới. Cách cũ bằng SQL vẫn dùng được nếu cần (ghi ở đó).
+
+## Quản trị — Duyệt khách (mới ở v3.4)
+
+Để anh Đoàn tự duyệt khách đã trả tiền chỉ bằng 1 chạm trong app, không
+cần Lập, không cần chạy SQL. Không có cổng thanh toán tự động (anh đã
+chốt không làm): khách chuyển khoản rồi nhắn Zalo, anh mở app duyệt.
+
+- **Bật quyền admin:** tài khoản admin duy nhất là
+  `doan.bxd@gmail.com` — đã ghi sẵn trong `wrangler.toml`:
+  `[vars] ADMIN_EMAIL = "doan.bxd@gmail.com"`. Chỉ cần deploy lại 1 lần
+  là tài khoản này thấy mục Quản trị; so sánh không phân biệt hoa
+  thường. Không dùng email nào khác làm admin.
+- **Luồng duyệt:** đăng nhập bằng tài khoản admin → màn hình chọn gia
+  đình hiện thêm mục **Quản trị — Duyệt khách** → tìm theo email/tên →
+  bấm **Duyệt Pro 1 năm** (Pro tới đúng ngày này năm sau,
+  `pro_until` = hôm nay + 365 ngày) hoặc **Duyệt Trọn đời**
+  (`plan='lifetime'`, không hết hạn). Bấm nhầm thì bấm **Hạ về Free**.
+  Mỗi lần bấm đều hỏi xác nhận trước, xong hiện thông báo gói mới.
+- **API (tiền tố `/api/admin/`, chỉ admin — tài khoản thường gọi nhận
+  403 tiếng Việt, chưa đăng nhập nhận 401):**
+  - `GET /api/admin/users?q=...` — danh sách tài khoản: email, tên,
+    plan hiệu lực, pro_until, trial_used, ngày tạo, tên gia đình
+    (gia đình mà người đó làm Chủ hộ). Tìm theo email/tên/gia đình.
+  - `POST /api/admin/activate` — body `{email, package}` với
+    `package = "pro_1y"` hoặc `"lifetime"`. Trả trạng thái mới.
+  - `POST /api/admin/revoke` — body `{email}`: hạ về Free
+    (`plan='free'`, `pro_until=NULL`).
+  - `GET /api/auth/me` trả thêm `is_admin` (chỉ là cờ hiển thị —
+    mọi API admin vẫn kiểm tra lại phía server, không lộ ADMIN_EMAIL
+    cho client).
+- **An toàn:** không đổi schema D1 (không cần migration mới), không đổi
+  luật Free/Pro/trial v3.3. Gói Pro đã quá hạn thì trong danh sách hiện
+  là Free (hạ thật trong DB xảy ra khi chính tài khoản đó dùng app).
+- **Cách cũ bằng SQL (chỉ dùng khi cần):** chạy trên D1 Console
   (Cloudflare Dashboard → D1 → qltc-db → Console):
 
   ```sql
@@ -86,7 +121,6 @@ Mọi bảng dữ liệu đều gắn `family_id` — các gia đình tách nhau
   UPDATE users SET plan = 'lifetime', pro_until = NULL WHERE email = 'email-khach@vidu.com';
   ```
 
-  Đây là cách tạm — cổng thanh toán tự động làm sau khi anh Đoàn chốt.
   Kiểm tra: `SELECT email, plan, pro_until FROM users;`
 
 ## Trang chủ giới thiệu (mới ở v3.3)
@@ -418,6 +452,18 @@ Lỗi bắt được khi kiểm v3.3 (đã sửa):
   trong hàm `enterFamily()` (do sửa nhầm lần xuất hiện đầu tiên của
   `$("txDate").value = todayISO();`) nên ở màn hình đăng nhập bấm
   không có tác dụng — đã dời vào trong `DOMContentLoaded`.
+
+### Kiểm thử v3.4 — Quản trị / Duyệt khách (07/12/2026, wrangler pages dev cổng 8791 + D1 local, bản sao thử ở /tmp, ADMIN_EMAIL thử = admin@test.local)
+
+28/28 kiểm API PASS + kiểm giao diện bằng Chromium thật PASS:
+- (a) Tài khoản thường GET/POST `/api/admin/*` → 403 tiếng Việt; chưa đăng nhập → 401.
+- (b) Admin GET `/api/admin/users` → 200, thấy đủ tài khoản (email, tên, plan, pro_until, trial_used, ngày tạo, tên gia đình); tìm `?q=khach-a` chỉ trả 1 dòng.
+- (c) Duyệt Pro 1 năm: `plan='pro'`, `pro_until` = hôm nay + 365 ngày (07/12/2026 → 07/12/2027), `/api/auth/me` báo `trial_days_left=365`; package sai → 400, email không có → 404.
+- (d) Duyệt Trọn đời: `plan='lifetime'`, `pro_until=null`, `is_pro=true`, `trial_days_left=null`.
+- (e) Hạ về Free: `plan='free'`, `pro_until=null`, `is_pro=false`.
+- (f) Tính năng cũ còn nguyên: đăng ký mới trial 30 ngày (`pro_until` = ngày đăng ký + 30), đăng nhập lại được, tạo gia đình + ghi thu 25.000.000 / chi 350.000 = còn 24.650.000, tài khoản Free GET budgets → 403, tài khoản trial Pro GET budgets → 200.
+- Giao diện (390px, Chromium thật): admin thấy mục "Quản trị — Duyệt khách" với 3 dòng + đủ 3 nút/dòng, không lỗi JS, không tràn ngang; tài khoản thường không thấy mục này. Ảnh: `qltc-v34-admin-390.png`, `qltc-v34-admin-table-390.png` (trong goal workspace).
+- `/api/auth/me` trả thêm `is_admin` (true/false) và không lộ ADMIN_EMAIL cho client.
 - Ở 390px sổ dạng thẻ: kịch bản kiểm cũ bấm nút Xóa trong
   `#ledgerBody` (bảng, đang ẩn ở điện thoại) nên timeout — sửa kịch
   bản bấm nút trong `#ledgerCards` và đếm `.tx-card`.

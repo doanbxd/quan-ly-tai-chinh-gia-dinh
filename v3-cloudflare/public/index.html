@@ -312,6 +312,27 @@
     </div>
     <p id="joinMsg" class="muted"></p>
   </section>
+
+  <!-- QUẢN TRỊ — DUYỆT KHÁCH (mới ở v3.4): chỉ hiện khi tài khoản đăng nhập
+       là admin (email trùng ADMIN_EMAIL). Khách trả tiền xong thì tìm email
+       rồi bấm duyệt — không cần chạy SQL, không có thanh toán tự động. -->
+  <section class="card hidden" id="adminCard">
+    <h2>Quản trị — Duyệt khách</h2>
+    <p class="muted">Khách chuyển khoản rồi nhắn Zalo thì anh tìm email của họ ở đây rồi bấm duyệt. Duyệt Pro 1 năm: dùng Pro tới đúng ngày này năm sau. Duyệt Trọn đời: dùng mãi, không hết hạn. Bấm nhầm thì bấm "Hạ về Free".</p>
+    <div class="flex">
+      <input id="adminSearch" type="text" placeholder="Tìm theo email, tên hoặc tên gia đình…" style="flex:1; min-width:200px">
+      <button id="adminSearchBtn" type="button">Tìm</button>
+      <button id="adminReloadBtn" type="button" class="secondary">Tải lại</button>
+    </div>
+    <p id="adminMsg" class="muted"></p>
+    <div style="overflow-x:auto; margin-top:12px">
+      <table>
+        <thead><tr><th>Tài khoản</th><th>Gói hiện tại</th><th>Hạn Pro</th><th>Đăng ký ngày</th><th></th></tr></thead>
+        <tbody id="adminListBody"></tbody>
+      </table>
+    </div>
+    <p id="adminEmpty" class="muted empty hidden">Chưa có tài khoản nào khớp tìm kiếm.</p>
+  </section>
 </div>
 
 <main id="appScreen" class="hidden">
@@ -580,11 +601,58 @@ const fid = () => (currentFamily ? currentFamily.id : null);
 const isViewer = () => myRole === "viewer";
 /* Gói dùng thử Pro (mới ở v3.3): lấy từ /api/auth/me, mặc định Free. */
 let myPlan = { plan: "free", pro_until: null, trial_used: 0, trial_days_left: 0, is_pro: false };
+/* Quản trị (mới ở v3.4): cờ is_admin cũng lấy từ /api/auth/me — chỉ để
+   hiện/ẩn mục Quản trị, mọi API admin vẫn kiểm tra lại phía server. */
+let isAdmin = false;
 async function refreshMyPlan() {
   try {
     const me = await apiReq("/auth/me");
     if (me && me.plan) myPlan = me.plan;
+    if (me && typeof me.is_admin === "boolean") isAdmin = me.is_admin;
   } catch (e) { /* chưa đăng nhập thì cứ giữ Free */ }
+}
+/* Quản trị — Duyệt khách (mới ở v3.4). */
+function planLabel(p) { return p === "lifetime" ? "Trọn đời" : p === "pro" ? "Pro" : "Miễn phí"; }
+async function loadAdminUsers() {
+  const box = $("adminCard"); if (!box || !isAdmin) return;
+  const q = ($("adminSearch").value || "").trim();
+  $("adminMsg").textContent = "Đang tải danh sách…";
+  try {
+    const data = await apiReq("/admin/users" + (q ? "?q=" + encodeURIComponent(q) : ""));
+    renderAdminUsers(data.users || []);
+    $("adminMsg").textContent = "Có " + (data.users || []).length + " tài khoản.";
+  } catch (err) { $("adminMsg").textContent = err.message; }
+}
+function renderAdminUsers(users) {
+  const body = $("adminListBody"); if (!body) return;
+  $("adminEmpty").classList.toggle("hidden", users.length > 0);
+  body.innerHTML = users.map((u) => {
+    const until = u.pro_until ? fmtDate(u.pro_until) : "—";
+    const created = u.created_at ? fmtDate(String(u.created_at).slice(0, 10)) : "—";
+    return `<tr>
+      <td><b>${esc(u.email)}</b><br><span class="muted">${esc(u.display_name || "")}${u.family_name ? " · " + esc(u.family_name) : ""}</span></td>
+      <td>${planLabel(u.plan)}</td>
+      <td>${until}</td>
+      <td>${created}</td>
+      <td style="white-space:nowrap">
+        <button type="button" data-admin-act="pro_1y" data-admin-email="${esc(u.email)}">Duyệt Pro 1 năm</button>
+        <button type="button" class="secondary" data-admin-act="lifetime" data-admin-email="${esc(u.email)}">Duyệt Trọn đời</button>
+        <button type="button" class="danger" data-admin-act="revoke" data-admin-email="${esc(u.email)}">Hạ về Free</button>
+      </td></tr>`;
+  }).join("");
+  body.querySelectorAll("button[data-admin-act]").forEach((b) => b.addEventListener("click", async () => {
+    const act = b.dataset.adminAct, email = b.dataset.adminEmail;
+    const label = act === "pro_1y" ? "Duyệt Pro 1 năm" : act === "lifetime" ? "Duyệt Trọn đời" : "Hạ về Free";
+    if (!confirm(label + " cho " + email + "?")) return;
+    try {
+      const path = act === "revoke" ? "/admin/revoke" : "/admin/activate";
+      const payload = act === "revoke" ? { email } : { email, package: act };
+      const res = await apiReq(path, { method: "POST", body: JSON.stringify(payload) });
+      const u = res.user || {};
+      toast("Đã " + label.toLowerCase() + " cho " + email + " — gói hiện tại: " + planLabel(u.plan) + (u.pro_until ? " (đến " + fmtDate(u.pro_until) + ")" : "") + ".");
+      await loadAdminUsers();
+    } catch (err) { toast(err.message); }
+  }));
 }
 /* Dải trạng thái gói trên đầu màn hình sổ + khóa form tính năng Pro
    (ngân sách, khoản cố định, mục tiêu tiết kiệm) khi tài khoản Free.
@@ -1074,6 +1142,12 @@ function switchAuthTab(which) {
 async function enterFamilyScreen() {
   showScreen("family");
   await loadFamilies();
+  /* Mục Quản trị (mới ở v3.4): chỉ hiện khi tài khoản đăng nhập là admin. */
+  const adminCard = $("adminCard");
+  if (adminCard) {
+    adminCard.classList.toggle("hidden", !isAdmin);
+    if (isAdmin) loadAdminUsers();
+  }
   /* Vừa đăng ký xong thì hiện hộp báo nhắn Zalo 1 lần duy nhất. */
   if (justRegistered) {
     justRegistered = false;
@@ -1143,6 +1217,7 @@ async function enterFamily(f) {
 async function doLogout() {
   try { await apiReq("/auth/logout", { method: "POST", body: "{}" }); } catch (e) { /* đã hết phiên thì cứ về màn đăng nhập */ }
   currentUser = null; currentFamily = null; myRole = null; approvedMembers = []; memberLabels = []; familiesCache = [];
+  isAdmin = false;
   justRegistered = false;
   state = DEFAULT_STATE();
   switchAuthTab("login"); /* ve man dang nhap o tab Dang nhap, khong de kẹt o tab Dang ky */
@@ -1210,6 +1285,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   // --- Màn hình gia đình ---
   $("logoutBtn").addEventListener("click", doLogout);
   $("logoutBtn2").addEventListener("click", doLogout);
+  /* Quản trị — Duyệt khách (mới ở v3.4). */
+  $("adminSearchBtn").addEventListener("click", loadAdminUsers);
+  $("adminReloadBtn").addEventListener("click", loadAdminUsers);
+  $("adminSearch").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); loadAdminUsers(); } });
   $("refreshFamiliesBtn").addEventListener("click", async () => { await loadFamilies(); toast("Đã tải lại danh sách."); });
   $("switchFamilyBtn").addEventListener("click", async () => { currentFamily = null; myRole = null; showScreen("family"); await loadFamilies(); });
   $("createFamilyForm").addEventListener("submit", async (e) => {
@@ -1408,6 +1487,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const me = await apiReq("/auth/me");
     currentUser = me.user;
     if (me.plan) myPlan = me.plan;
+    if (typeof me.is_admin === "boolean") isAdmin = me.is_admin;
     await enterFamilyScreen();
   } catch (err) {
     currentUser = null;

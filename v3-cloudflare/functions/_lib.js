@@ -252,6 +252,14 @@ export async function verifyPassword(password, stored) {
 
 // ---------- Quyền ----------
 
+/** Quản trị viên: email trùng ADMIN_EMAIL trong wrangler.toml [vars]
+ *  (không phân biệt hoa thường). ADMIN_EMAIL trống/chưa đặt thì
+ *  không có ai là admin — mục Quản trị ẩn với mọi tài khoản. */
+export function isAdminEmail(env, email) {
+  const admin = typeof env.ADMIN_EMAIL === "string" ? env.ADMIN_EMAIL.trim().toLowerCase() : "";
+  return !!admin && typeof email === "string" && email.trim().toLowerCase() === admin;
+}
+
 /** Trả role ('owner'|'member'|'viewer') nếu user là thành viên approved, ngược lại null. */
 export async function requireMember(env, familyId, userId) {
   const row = await env.DB.prepare(

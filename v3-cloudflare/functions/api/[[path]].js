@@ -20,6 +20,7 @@ import {
   verifyPassword,
   requireMember,
   getFamily,
+  isAdminEmail,
   isValidEmail,
   isValidDate,
   isPositiveInt,
@@ -64,6 +65,21 @@ async function route(env, request, url, method, seg) {
       if (!user) return err("Bạn chưa đăng nhập.", 401);
       return changePassword(env, request, user);
     }
+    return err("Không tìm thấy.", 404);
+  }
+
+  // ---------- Quản trị (mới ở v3.4) ----------
+  // Chỉ tài khoản có email trùng ADMIN_EMAIL (wrangler.toml [vars]).
+  // Kiểm tra phía server — không chỉ giấu giao diện.
+  if (seg[0] === "admin") {
+    const adminUser = await getUserFromRequest(env, request);
+    if (!adminUser) return err("Bạn chưa đăng nhập.", 401);
+    if (!isAdminEmail(env, adminUser.email)) {
+      return err("Chỉ quản trị viên mới xem được mục này.", 403);
+    }
+    if (seg[1] === "users" && method === "GET") return adminListUsers(env, url);
+    if (seg[1] === "activate" && method === "POST") return adminActivate(env, request);
+    if (seg[1] === "revoke" && method === "POST") return adminRevoke(env, request);
     return err("Không tìm thấy.", 404);
   }
 
@@ -362,7 +378,95 @@ async function me(env, request) {
   const user = await getUserFromRequest(env, request);
   if (!user) return err("Bạn chưa đăng nhập.", 401);
   const plan = await getPlanStatus(env, user.id);
-  return json({ user: publicUser(user), plan });
+  // is_admin chỉ là cờ hiển thị — mọi API admin vẫn kiểm tra lại phía server.
+  return json({ user: publicUser(user), plan, is_admin: isAdminEmail(env, user.email) });
+}
+
+// ==================== Quản trị (mới ở v3.4) ====================
+// Duyệt khách đã trả tiền: anh mở app → mục Quản trị → bấm duyệt.
+// Không cần chạy SQL, không có cổng thanh toán tự động.
+
+/** Gói hiệu lực để hiển thị: Pro đã quá hạn thì coi như Free
+ *  (hạ thật trong DB xảy ra khi chính tài khoản đó gọi getPlanStatus). */
+function adminUserRow(r) {
+  const today = todayUTC();
+  const plan =
+    r.plan === "lifetime"
+      ? "lifetime"
+      : r.plan === "pro" && r.pro_until && r.pro_until >= today
+        ? "pro"
+        : "free";
+  return {
+    email: r.email,
+    display_name: r.display_name,
+    plan,
+    pro_until: r.pro_until || null,
+    trial_used: r.trial_used ? 1 : 0,
+    created_at: r.created_at,
+    family_name: r.family_name || null,
+  };
+}
+
+async function adminListUsers(env, url) {
+  const q = (url.searchParams.get("q") || "").trim().toLowerCase();
+  const rows = await env.DB.prepare(
+    `SELECT u.email, u.display_name, u.plan, u.pro_until, u.trial_used, u.created_at,
+            (SELECT f.name FROM families f JOIN family_members fm ON fm.family_id = f.id
+             WHERE fm.user_id = u.id AND fm.role = 'owner' ORDER BY f.created_at LIMIT 1) AS family_name
+     FROM users u ORDER BY u.created_at DESC LIMIT 200`,
+  ).all();
+  let users = (rows.results || []).map(adminUserRow);
+  if (q) {
+    users = users.filter((u) =>
+      (u.email + " " + (u.display_name || "") + " " + (u.family_name || "")).toLowerCase().includes(q),
+    );
+  }
+  return json({ users });
+}
+
+async function adminActivate(env, request) {
+  const body = await parseJsonBody(request);
+  if (body === null) return err("Dữ liệu gửi lên không đúng định dạng.", 400);
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const pkg = body.package;
+  if (!isValidEmail(email)) return err("Email không đúng định dạng.", 400);
+  if (pkg !== "pro_1y" && pkg !== "lifetime") return err("Gói không hợp lệ.", 400);
+  const row = await env.DB.prepare("SELECT * FROM users WHERE email = ?").bind(email).first();
+  if (!row) return err("Không tìm thấy tài khoản với email này.", 404);
+  if (pkg === "pro_1y") {
+    const until = addDaysUTC(todayUTC(), 365);
+    await env.DB.prepare("UPDATE users SET plan = 'pro', pro_until = ? WHERE id = ?")
+      .bind(until, row.id)
+      .run();
+    return json({
+      user: { email: row.email, display_name: row.display_name, plan: "pro", pro_until: until, trial_used: row.trial_used ? 1 : 0 },
+    });
+  }
+  await env.DB.prepare("UPDATE users SET plan = 'lifetime', pro_until = NULL WHERE id = ?")
+    .bind(row.id)
+    .run();
+  return json({
+    user: { email: row.email, display_name: row.display_name, plan: "lifetime", pro_until: null, trial_used: row.trial_used ? 1 : 0 },
+  });
+}
+
+async function adminRevoke(env, request) {
+  const body = await parseJsonBody(request);
+  if (body === null) return err("Dữ liệu gửi lên không đúng định dạng.", 400);
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  if (!isValidEmail(email)) return err("Email không đúng định dạng.", 400);
+  const row = await env.DB.prepare(
+    "SELECT id, email, display_name, trial_used FROM users WHERE email = ?",
+  )
+    .bind(email)
+    .first();
+  if (!row) return err("Không tìm thấy tài khoản với email này.", 404);
+  await env.DB.prepare("UPDATE users SET plan = 'free', pro_until = NULL WHERE id = ?")
+    .bind(row.id)
+    .run();
+  return json({
+    user: { email: row.email, display_name: row.display_name, plan: "free", pro_until: null, trial_used: row.trial_used ? 1 : 0 },
+  });
 }
 
 // ==================== Families ====================
