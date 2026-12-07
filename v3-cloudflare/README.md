@@ -1,6 +1,6 @@
 # Quản lý tài chính gia đình — v3.6 (Cloudflare)
 
-**Trạng thái 07/12/2026: v3.6 ĐANG LÀM** — khóa hẳn khi hết 30 ngày dùng thử (không còn bản Miễn phí dùng mãi; màn hình khóa + nút Nhắn Zalo; nút "Khóa lại" ở Quản trị) + nút mắt hiện/ẩn mật khẩu ở form đăng nhập/đăng ký/đổi mật khẩu. Quản trị viên không bao giờ bị khóa.
+**Trạng thái 07/12/2026: v3.6 ĐANG LÀM** — khóa hẳn khi hết 30 ngày dùng thử (không còn bản Miễn phí dùng mãi; màn hình khóa + nút Nhắn Zalo; nút "Khóa lại" ở Quản trị) + nút mắt hiện/ẩn mật khẩu ở form đăng nhập/đăng ký/đổi mật khẩu + 3 gói giá xếp lại (Trọn đời ở giữa, gắn "Khuyên dùng"; ô đầu chỉ là dùng thử miễn phí 1 tháng). Quản trị viên không bao giờ bị khóa.
 
 **Trạng thái 07/12/2026: v3.3 đã xây xong, đang kiểm thử local (logo ₫ mới
 to đậm + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí
@@ -40,9 +40,10 @@ Mọi bảng dữ liệu đều gắn `family_id` — các gia đình tách nhau
 
 ## Gói dùng thử Pro miễn phí 30 ngày (mới ở v3.3, khóa hẳn ở v3.6)
 
-- **3 gói:** Dùng thử miễn phí 30 ngày (0đ) — Pro 99.000đ/năm — Trọn đời 299.000đ.
+- **3 gói (thứ tự trái → phải):** Dùng thử miễn phí 1 tháng (0đ) — Trọn đời 299.000đ (**Khuyên dùng**, ở giữa) — Pro 99.000đ/năm.
   Giá là **giá đề xuất, chưa phải giá chốt** (ghi rõ cả trên trang chủ).
-  **Không còn gói Miễn phí dùng mãi.**
+  **Không còn gói Miễn phí dùng mãi.** Ô đầu tiên chỉ là đăng ký miễn phí
+  dùng thử 1 tháng (30 ngày), hết hạn mà không mua thì khóa hẳn.
 - **Dùng thử:** tài khoản đăng ký mới được Pro miễn phí 30 ngày ngay lúc
   đăng ký (`plan='pro'`, `pro_until` = ngày đăng ký + 30 ngày,
   `trial_used=1`). Tài khoản đã có trước v3.3 được cấp dùng thử 30 ngày
@@ -138,7 +139,7 @@ Trang đăng nhập (`public/index.html`, màn hình khi CHƯA đăng nhập) c�
 thêm phần giới thiệu ngay đầu trang: hero (logo mới 96px + tên app + câu
 chốt "Cả nhà chung 1 sổ, ai tiêu gì cũng rõ" + huy hiệu "Miễn phí tháng
 đầu tiên" + 2 nút "Đăng ký dùng thử miễn phí" / "Đăng nhập"), 6 tính năng
-rút gọn viết theo ý nghĩa, 3 gói giá (Pro gắn nhãn "Khuyên dùng"), phần
+rút gọn viết theo ý nghĩa, 3 gói giá (Trọn đời ở giữa, gắn nhãn "Khuyên dùng"), phần
 liên hệ (Xuân Đoàn AI — 0909 889 678 + nút Nhắn Zalo, không chèn ảnh QR
 để giữ trang gọn). Nút "Đăng ký dùng thử" cuộn tới form và chuyển sang
 tab Đăng ký; nút "Đăng nhập" cuộn tới form và chuyển sang tab Đăng nhập.
@@ -419,7 +420,7 @@ Pro 30 ngày + hộp báo nhắn Zalo sau đăng ký.
 Phase 1 (đang dùng thử Pro, 34 kiểm):
 - Trang chủ (chưa đăng nhập): hero logo 96px, huy hiệu "Miễn phí tháng
   đầu tiên — dùng thử Pro 30 ngày, không cần thẻ", 6 tính năng, 3 gói
-  giá, Pro gắn nhãn "Khuyên dùng", liên hệ 0909 889 678 + nút Nhắn
+  giá, Trọn đời ở giữa gắn nhãn "Khuyên dùng", liên hệ 0909 889 678 + nút Nhắn
   Zalo; không tràn ngang ở 390 và 1280.
 - Bấm "Đăng ký dùng thử miễn phí" → chuyển đúng tab Đăng ký + cuộn
   tới form + focus ô tên.
@@ -445,7 +446,7 @@ Phase 2 (giả lập hết hạn bằng SQL `pro_until` về ngày quá khứ, 1
   settings, import có kèm budgets → **403** với thông báo tiếng Việt
   + gợi ý nâng cấp; đổi tên gia đình (giữ nguyên mục tiêu) vẫn 200;
   ghi giao dịch thường vẫn 201; import chỉ giao dịch vẫn 200.
-- Dải trên sổ: "Đã hết dùng thử — đang dùng bản Miễn phí." + nút Nâng
+- Dải trên sổ (luật cũ v3.3, v3.6 đã đổi thành khóa hẳn + màn hình khóa): "Đã hết dùng thử — đang dùng bản Miễn phí." + nút Nâng
   cấp Pro; hộp khóa hiện ở Ngân sách / Khoản cố định / Mục tiêu, form
   bị vô hiệu; không tràn ngang ở 390.
 - Ảnh đã xem bằng mắt: trang chủ 390/1280 (hero, tính năng, giá, liên

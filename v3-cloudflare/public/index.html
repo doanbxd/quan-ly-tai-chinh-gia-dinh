@@ -238,7 +238,7 @@
     <h2>3 gói — chọn gói hợp nhà mình</h2>
     <div class="home-pricing">
       <div class="home-plan" data-plan="free" tabindex="0" role="button" style="cursor:pointer">
-        <b>Dùng thử miễn phí 30 ngày</b>
+        <b>Dùng thử miễn phí 1 tháng</b>
         <div class="price">0đ</div>
         <ul>
           <li>1 gia đình</li>
@@ -249,8 +249,18 @@
         </ul>
         <button type="button" class="secondary" id="planFreeBtn" style="margin-top:10px; width:100%">Đăng ký dùng thử</button>
       </div>
-      <div class="home-plan pro" data-plan="pro" tabindex="0" role="button" style="cursor:pointer">
+      <div class="home-plan pro" data-plan="lifetime" tabindex="0" role="button" style="cursor:pointer">
         <span class="tag">Khuyên dùng</span>
+        <b>Trọn đời</b>
+        <div class="price">299.000đ</div>
+        <ul>
+          <li>Trả 1 lần, dùng mãi</li>
+          <li>Đủ mọi tính năng Pro</li>
+          <li>Tặng 1 buổi hướng dẫn qua Zalo</li>
+        </ul>
+        <button type="button" id="planLifetimeBtn" style="margin-top:10px; width:100%">Chọn gói Trọn đời</button>
+      </div>
+      <div class="home-plan" data-plan="pro" tabindex="0" role="button" style="cursor:pointer">
         <b>Pro</b>
         <div class="price">99.000đ/năm</div>
         <ul>
@@ -260,20 +270,10 @@
           <li>Mục tiêu tiết kiệm</li>
           <li>Sao lưu không giới hạn</li>
         </ul>
-        <button type="button" id="planProBtn" style="margin-top:10px; width:100%">Chọn gói Pro</button>
-      </div>
-      <div class="home-plan" data-plan="lifetime" tabindex="0" role="button" style="cursor:pointer">
-        <b>Trọn đời</b>
-        <div class="price">299.000đ</div>
-        <ul>
-          <li>Trả 1 lần, dùng mãi</li>
-          <li>Đủ mọi tính năng Pro</li>
-          <li>Tặng 1 buổi hướng dẫn qua Zalo</li>
-        </ul>
-        <button type="button" class="secondary" id="planLifetimeBtn" style="margin-top:10px; width:100%">Chọn gói Trọn đời</button>
+        <button type="button" class="secondary" id="planProBtn" style="margin-top:10px; width:100%">Chọn gói Pro</button>
       </div>
     </div>
-    <p class="muted" style="margin-top:16px; text-align:center"><b>Miễn phí tháng đầu tiên</b> — dùng thử Pro 30 ngày, không cần thẻ. Hết 30 ngày không mua thì tài khoản bị khóa — dữ liệu vẫn còn nguyên, mua Pro/Trọn đời là dùng lại được ngay.</p>
+    <p class="muted" style="margin-top:16px; text-align:center"><b>Miễn phí tháng đầu tiên</b> — dùng thử Pro 30 ngày, không cần thẻ. Hết 30 ngày không mua thì tài khoản bị khóa, muốn dùng tiếp thì mua Pro hoặc Trọn đời, dữ liệu vẫn còn nguyên.</p>
     <p class="muted small" style="text-align:center">Giá trên là giá đề xuất, chưa phải giá chốt.</p>
   </section>
   <section class="card" style="text-align:center">
@@ -605,7 +605,7 @@
       <label id="importLabel" class="secondary" style="padding:11px 18px; border-radius:999px; cursor:pointer; font-weight:700">Nhập JSON <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
     </div>
     <p id="importMsg" class="muted">Dữ liệu lưu trên web theo từng gia đình. Anh sao lưu JSON mỗi tuần, giữ file ở chỗ an toàn. Nhập lại file JSON sẽ thêm giao dịch vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
-    <p class="muted small">Phiên bản v3.6 · 2026-12-07 · Khóa hẳn khi hết 30 ngày dùng thử (không còn bản Miễn phí dùng mãi; màn hình khóa + nút Nhắn Zalo; nút "Khóa lại" ở Quản trị) + nút mắt hiện/ẩn mật khẩu ở form đăng nhập/đăng ký/đổi mật khẩu. Trước đó v3.5: hoàn thiện luồng mua gói thủ công (chọn gói hiện hộp trả tiền qua Zalo, mục Quản trị duyệt khách, cột Trạng thái) + Logo mới đồng xu vàng đế cẩm thạch + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí 30 ngày (dùng thử/Pro/Trọn đời). Trước đó v3.2: PWA (cài ra màn hình điện thoại, dùng offline vỏ app) + sổ dạng thẻ trên điện thoại. Trước đó v3.1: quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
+    <p class="muted small">Phiên bản v3.6 · 2026-12-07 · Khóa hẳn khi hết 30 ngày dùng thử (không còn bản Miễn phí dùng mãi; màn hình khóa + nút Nhắn Zalo; nút "Khóa lại" ở Quản trị) + nút mắt hiện/ẩn mật khẩu ở form đăng nhập/đăng ký/đổi mật khẩu + 3 gói giá xếp lại (Trọn đời ở giữa, gắn "Khuyên dùng"). Trước đó v3.5: hoàn thiện luồng mua gói thủ công (chọn gói hiện hộp trả tiền qua Zalo, mục Quản trị duyệt khách, cột Trạng thái) + Logo mới đồng xu vàng đế cẩm thạch + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí 30 ngày (dùng thử/Pro/Trọn đời). Trước đó v3.2: PWA (cài ra màn hình điện thoại, dùng offline vỏ app) + sổ dạng thẻ trên điện thoại. Trước đó v3.1: quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
   </section>
 </main>
 
