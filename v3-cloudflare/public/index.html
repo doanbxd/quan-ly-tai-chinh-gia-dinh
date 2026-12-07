@@ -11,7 +11,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Quản lý tài chính gia đình — v3.5 (dùng chung)</title>
+<title>Quản lý tài chính gia đình — v3.6 (dùng chung)</title>
 <!--
   Quản lý tài chính gia đình v3.3 — 2026-12-07
   Bản DÙNG CHUNG, đa gia đình, có đăng nhập, dữ liệu qua API /api/
@@ -21,7 +21,7 @@
   (key "qltc_v3_backup_<familyId>").
   Chạy cùng backend Cloudflare Pages Functions (functions/api/).
   v3.3: logo mới ký tự ₫ to đậm + trang chủ giới thiệu ngay màn hình đăng nhập
-  + dùng thử Pro miễn phí 30 ngày (gói Free/Pro/Trọn đời, xem README).
+  + dùng thử Pro miễn phí 30 ngày (gói dùng thử/Pro/Trọn đời, xem README).
   v3.2: PWA (manifest + service worker, cài ra màn hình điện thoại),
   sổ giao dịch dạng thẻ trên điện thoại (≤640px).
 -->
@@ -154,6 +154,15 @@
   #trialBanner .flex { justify-content:space-between; }
   .pro-lock { border:2px dashed #f59e0b; background:#fffbeb; border-radius:12px; padding:14px; margin-top:12px; }
   .pro-lock b { color:#92400e; }
+  /* Nút mắt hiện/ẩn mật khẩu (mới ở v3.6): nằm trong ô nhập, không che chữ. */
+  .pw-wrap { position:relative; }
+  .pw-wrap input { padding-right:46px; }
+  .pw-toggle { position:absolute; right:6px; top:50%; transform:translateY(-50%); width:auto; min-height:0; background:none; border:none; padding:6px; cursor:pointer; color:#64748b; line-height:0; }
+  .pw-toggle svg { width:20px; height:20px; display:block; }
+  .pw-toggle .eye-off { display:none; }
+  .pw-toggle.showing .eye-off { display:block; }
+  .pw-toggle.showing .eye-on { display:none; }
+  .pw-toggle:focus-visible { outline:2px solid #86efac; border-radius:8px; }
 </style>
 </head>
 <body>
@@ -162,7 +171,7 @@
     <img src="/logo.png" alt="Logo Quản lý tài chính gia đình" class="brand-logo">
     <div class="brand-text">
       <h1 id="familyTitle">Quản lý tài chính gia đình</h1>
-      <p>Bản dùng chung — v3.5 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
+      <p>Bản dùng chung — v3.6 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
     </div>
   </div>
   <div id="familyBar" class="hidden" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center">
@@ -198,7 +207,7 @@
       <label for="loginEmail">Email</label>
       <input id="loginEmail" type="email" required placeholder="vidu@email.com" autocomplete="email">
       <label for="loginPassword">Mật khẩu</label>
-      <input id="loginPassword" type="password" required autocomplete="current-password">
+      <div class="pw-wrap"><input id="loginPassword" type="password" required autocomplete="current-password"><button type="button" class="pw-toggle" data-pw-for="loginPassword" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
       <div style="margin-top:14px"><button type="submit">Đăng nhập</button></div>
       <p><a href="#" id="forgotLink">Quên mật khẩu?</a></p>
       <p id="forgotNote" class="muted hidden">Quên mật khẩu thì nhờ Chủ hộ của gia đình đặt lại giúp: Chủ hộ đăng nhập → vào sổ gia đình → mục Cài đặt gia đình → Thành viên gia đình → bấm "Đặt lại mật khẩu" ở tên người đó, nhập mật khẩu mới rồi báo lại cho người đó.</p>
@@ -209,7 +218,7 @@
       <label for="regEmail">Email</label>
       <input id="regEmail" type="email" required placeholder="vidu@email.com" autocomplete="email">
       <label for="regPassword">Mật khẩu (từ 6 ký tự)</label>
-      <input id="regPassword" type="password" required minlength="6" autocomplete="new-password">
+      <div class="pw-wrap"><input id="regPassword" type="password" required minlength="6" autocomplete="new-password"><button type="button" class="pw-toggle" data-pw-for="regPassword" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
       <div style="margin-top:14px"><button type="submit">Đăng ký</button></div>
     </form>
     <p id="authMsg" class="muted"></p>
@@ -229,22 +238,23 @@
     <h2>3 gói — chọn gói hợp nhà mình</h2>
     <div class="home-pricing">
       <div class="home-plan" data-plan="free" tabindex="0" role="button" style="cursor:pointer">
-        <b>Miễn phí</b>
+        <b>Dùng thử miễn phí 30 ngày</b>
         <div class="price">0đ</div>
         <ul>
           <li>1 gia đình</li>
           <li>Ghi thu/chi không giới hạn</li>
           <li>Tổng kết tháng</li>
           <li>Sao lưu JSON/CSV</li>
+          <li>Hết 30 ngày thì tài khoản bị khóa — mua Pro/Trọn đời là dùng lại ngay</li>
         </ul>
-        <button type="button" class="secondary" id="planFreeBtn" style="margin-top:10px; width:100%">Đăng ký miễn phí</button>
+        <button type="button" class="secondary" id="planFreeBtn" style="margin-top:10px; width:100%">Đăng ký dùng thử</button>
       </div>
       <div class="home-plan pro" data-plan="pro" tabindex="0" role="button" style="cursor:pointer">
         <span class="tag">Khuyên dùng</span>
         <b>Pro</b>
         <div class="price">99.000đ/năm</div>
         <ul>
-          <li>Đủ mọi thứ bản Miễn phí</li>
+          <li>Đủ mọi thứ bản dùng thử</li>
           <li>Ngân sách theo danh mục</li>
           <li>Khoản cố định hàng tháng</li>
           <li>Mục tiêu tiết kiệm</li>
@@ -263,7 +273,7 @@
         <button type="button" class="secondary" id="planLifetimeBtn" style="margin-top:10px; width:100%">Chọn gói Trọn đời</button>
       </div>
     </div>
-    <p class="muted" style="margin-top:16px; text-align:center"><b>Miễn phí tháng đầu tiên</b> — dùng thử Pro 30 ngày, không cần thẻ. Hết 30 ngày không mua vẫn giữ bản Miễn phí, dữ liệu không mất.</p>
+    <p class="muted" style="margin-top:16px; text-align:center"><b>Miễn phí tháng đầu tiên</b> — dùng thử Pro 30 ngày, không cần thẻ. Hết 30 ngày không mua thì tài khoản bị khóa — dữ liệu vẫn còn nguyên, mua Pro/Trọn đời là dùng lại được ngay.</p>
     <p class="muted small" style="text-align:center">Giá trên là giá đề xuất, chưa phải giá chốt.</p>
   </section>
   <section class="card" style="text-align:center">
@@ -329,7 +339,7 @@
        rồi bấm duyệt — không cần chạy SQL, không có thanh toán tự động. -->
   <section class="card hidden" id="adminCard">
     <h2>Quản trị — Duyệt khách</h2>
-    <p class="muted">Khách chuyển khoản rồi nhắn Zalo thì anh tìm email của họ ở đây rồi bấm duyệt. Duyệt Pro 1 năm: dùng Pro tới đúng ngày này năm sau. Duyệt Trọn đời: dùng mãi, không hết hạn. Bấm nhầm thì bấm "Hạ về Free".</p>
+    <p class="muted">Khách chuyển khoản rồi nhắn Zalo thì anh tìm email của họ ở đây rồi bấm duyệt. Duyệt Pro 1 năm: dùng Pro tới đúng ngày này năm sau. Duyệt Trọn đời: dùng mãi, không hết hạn. Muốn thu hồi thì bấm "Khóa lại".</p>
     <div class="flex">
       <input id="adminSearch" type="text" placeholder="Tìm theo email, tên hoặc tên gia đình…" style="flex:1; min-width:200px">
       <button id="adminSearchBtn" type="button">Tìm</button>
@@ -343,6 +353,22 @@
       </table>
     </div>
     <p id="adminEmpty" class="muted empty hidden">Chưa có tài khoản nào khớp tìm kiếm.</p>
+  </section>
+</div>
+
+<!-- MÀN HÌNH KHÓA (mới ở v3.6): hết 30 ngày dùng thử mà không mua thì khóa hẳn —
+     không vào được sổ, không ghi/không xem được dữ liệu. Dữ liệu giữ nguyên,
+     anh duyệt Pro/Trọn đời xong là dùng lại được ngay. -->
+<div id="lockScreen" class="hidden" style="max-width:640px; margin:0 auto; padding:18px 14px 60px">
+  <section class="card" style="text-align:center; border:2px solid #fca5a5; background:#fef2f2">
+    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#991b1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    <h2 style="margin:10px 0 6px">Tài khoản đã hết hạn dùng thử</h2>
+    <p>Bạn đã dùng hết 30 ngày dùng thử Pro miễn phí<span id="lockExpiredDate"></span>. Tài khoản đang bị khóa — không vào được sổ, không ghi hay xem được dữ liệu.</p>
+    <p><b>Dữ liệu cũ của bạn vẫn còn nguyên, không mất gì.</b></p>
+    <p>Để dùng lại: chuyển khoản rồi nhắn Zalo cho Xuân Đoàn AI để báo chuyển khoản — anh duyệt là dùng được ngay.</p>
+    <div class="flex" style="justify-content:center"><button type="button" id="lockZaloBtn">Nhắn Zalo báo chuyển khoản</button><button type="button" id="lockRefreshBtn" class="secondary">Tôi đã chuyển khoản — kiểm tra lại</button></div>
+    <p style="margin-top:12px"><button type="button" id="lockLogoutBtn" class="secondary">Đăng xuất</button></p>
+    <p id="lockMsg" class="muted"></p>
   </section>
 </div>
 
@@ -558,9 +584,9 @@
     <p class="muted small">Đổi xong vẫn giữ đăng nhập ở máy này, các máy khác sẽ phải đăng nhập lại.</p>
     <form id="changePwForm">
       <div class="row">
-        <div><label for="pwCurrent">Mật khẩu hiện tại</label><input id="pwCurrent" type="password" required autocomplete="current-password"></div>
-        <div><label for="pwNew">Mật khẩu mới (từ 6 ký tự)</label><input id="pwNew" type="password" required minlength="6" autocomplete="new-password"></div>
-        <div><label for="pwNew2">Nhập lại mật khẩu mới</label><input id="pwNew2" type="password" required minlength="6" autocomplete="new-password"></div>
+        <div><label for="pwCurrent">Mật khẩu hiện tại</label><div class="pw-wrap"><input id="pwCurrent" type="password" required autocomplete="current-password"><button type="button" class="pw-toggle" data-pw-for="pwCurrent" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div></div>
+        <div><label for="pwNew">Mật khẩu mới (từ 6 ký tự)</label><div class="pw-wrap"><input id="pwNew" type="password" required minlength="6" autocomplete="new-password"><button type="button" class="pw-toggle" data-pw-for="pwNew" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div></div>
+        <div><label for="pwNew2">Nhập lại mật khẩu mới</label><div class="pw-wrap"><input id="pwNew2" type="password" required minlength="6" autocomplete="new-password"><button type="button" class="pw-toggle" data-pw-for="pwNew2" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div></div>
       </div>
       <div style="margin-top:12px"><button type="submit">Đổi mật khẩu</button> <span id="changePwMsg" class="muted small"></span></div>
     </form>
@@ -579,7 +605,7 @@
       <label id="importLabel" class="secondary" style="padding:11px 18px; border-radius:999px; cursor:pointer; font-weight:700">Nhập JSON <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
     </div>
     <p id="importMsg" class="muted">Dữ liệu lưu trên web theo từng gia đình. Anh sao lưu JSON mỗi tuần, giữ file ở chỗ an toàn. Nhập lại file JSON sẽ thêm giao dịch vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
-    <p class="muted small">Phiên bản v3.5 · 2026-12-07 · Hoàn thiện luồng mua gói thủ công (chọn gói hiện hộp trả tiền qua Zalo, mục Quản trị duyệt khách, cột Trạng thái) + Logo mới đồng xu vàng đế cẩm thạch + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí 30 ngày (Free/Pro/Trọn đời). Trước đó v3.2: PWA (cài ra màn hình điện thoại, dùng offline vỏ app) + sổ dạng thẻ trên điện thoại. Trước đó v3.1: quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
+    <p class="muted small">Phiên bản v3.6 · 2026-12-07 · Khóa hẳn khi hết 30 ngày dùng thử (không còn bản Miễn phí dùng mãi; màn hình khóa + nút Nhắn Zalo; nút "Khóa lại" ở Quản trị) + nút mắt hiện/ẩn mật khẩu ở form đăng nhập/đăng ký/đổi mật khẩu. Trước đó v3.5: hoàn thiện luồng mua gói thủ công (chọn gói hiện hộp trả tiền qua Zalo, mục Quản trị duyệt khách, cột Trạng thái) + Logo mới đồng xu vàng đế cẩm thạch + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí 30 ngày (dùng thử/Pro/Trọn đời). Trước đó v3.2: PWA (cài ra màn hình điện thoại, dùng offline vỏ app) + sổ dạng thẻ trên điện thoại. Trước đó v3.1: quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
   </section>
 </main>
 
@@ -610,8 +636,10 @@ let approvedMembers = [];
 let memberLabels = [];
 const fid = () => (currentFamily ? currentFamily.id : null);
 const isViewer = () => myRole === "viewer";
-/* Gói dùng thử Pro (mới ở v3.3): lấy từ /api/auth/me, mặc định Free. */
-let myPlan = { plan: "free", pro_until: null, trial_used: 0, trial_days_left: 0, is_pro: false };
+/* Gói dùng thử Pro (mới ở v3.3, khóa hẳn ở v3.6): lấy từ /api/auth/me.
+   locked = true nghĩa là hết dùng thử mà không mua → khóa hẳn, chỉ thấy
+   màn hình khóa. Mặc định chưa đăng nhập thì không khóa. */
+let myPlan = { plan: "free", pro_until: null, trial_used: 0, trial_days_left: 0, is_pro: false, locked: false };
 /* Quản trị (mới ở v3.4): cờ is_admin cũng lấy từ /api/auth/me — chỉ để
    hiện/ẩn mục Quản trị, mọi API admin vẫn kiểm tra lại phía server. */
 let isAdmin = false;
@@ -623,7 +651,7 @@ async function refreshMyPlan() {
   } catch (e) { /* chưa đăng nhập thì cứ giữ Free */ }
 }
 /* Quản trị — Duyệt khách (mới ở v3.4). */
-function planLabel(p) { return p === "lifetime" ? "Trọn đời" : p === "pro" ? "Pro" : "Miễn phí"; }
+function planLabel(p) { return p === "lifetime" ? "Trọn đời" : p === "pro" ? "Pro" : "Đã khóa"; }
 async function loadAdminUsers() {
   const box = $("adminCard"); if (!box || !isAdmin) return;
   const q = ($("adminSearch").value || "").trim();
@@ -642,19 +670,19 @@ function renderAdminUsers(users) {
     const created = u.created_at ? fmtDate(String(u.created_at).slice(0, 10)) : "—";
     return `<tr>
       <td><b>${esc(u.email)}</b><br><span class="muted">${esc(u.display_name || "")}${u.family_name ? " · " + esc(u.family_name) : ""}</span></td>
-      <td>${planLabel(u.plan)}</td>
+      <td>${esc(u.plan_label || planLabel(u.plan))}</td>
       <td>${esc(u.status || "")}</td>
       <td>${until}</td>
       <td>${created}</td>
       <td style="white-space:nowrap">
         <button type="button" data-admin-act="pro_1y" data-admin-email="${esc(u.email)}">Duyệt Pro 1 năm</button>
         <button type="button" class="secondary" data-admin-act="lifetime" data-admin-email="${esc(u.email)}">Duyệt Trọn đời</button>
-        <button type="button" class="danger" data-admin-act="revoke" data-admin-email="${esc(u.email)}">Hạ về Free</button>
+        <button type="button" class="danger" data-admin-act="revoke" data-admin-email="${esc(u.email)}">Khóa lại</button>
       </td></tr>`;
   }).join("");
   body.querySelectorAll("button[data-admin-act]").forEach((b) => b.addEventListener("click", async () => {
     const act = b.dataset.adminAct, email = b.dataset.adminEmail;
-    const label = act === "pro_1y" ? "Duyệt Pro 1 năm" : act === "lifetime" ? "Duyệt Trọn đời" : "Hạ về Free";
+    const label = act === "pro_1y" ? "Duyệt Pro 1 năm" : act === "lifetime" ? "Duyệt Trọn đời" : "Khóa lại";
     if (!confirm(label + " cho " + email + "?")) return;
     try {
       const path = act === "revoke" ? "/admin/revoke" : "/admin/activate";
@@ -667,8 +695,9 @@ function renderAdminUsers(users) {
   }));
 }
 /* Dải trạng thái gói trên đầu màn hình sổ + khóa form tính năng Pro
-   (ngân sách, khoản cố định, mục tiêu tiết kiệm) khi tài khoản Free.
-   Mục vẫn hiện để người ta thấy mà muốn mua, chỉ khóa thao tác. */
+   (ngân sách, khoản cố định, mục tiêu tiết kiệm) khi tài khoản không Pro.
+   Nhánh hết hạn ở dưới chỉ là phòng thủ: tài khoản khóa hẳn thì không vào
+   được màn hình sổ nữa (đã có màn hình khóa riêng, xem showLockScreen). */
 function renderPlanUI() {
   const bar = $("trialBanner"); if (!bar) return;
   const zaloBtn = (label) => `<a href="https://zalo.me/0909889678" target="_blank" rel="noopener"><button type="button" class="secondary" style="min-height:36px; padding:6px 14px">${label}</button></a>`;
@@ -686,7 +715,7 @@ function renderPlanUI() {
     bar.className = "expired";
     const hadTrial = myPlan.trial_used === 1;
     const oldUntil = myPlan.pro_until ? fmtDate(myPlan.pro_until) : "";
-    bar.innerHTML = `<div class="flex"><span>${hadTrial ? "Đã hết dùng thử" + (oldUntil ? " (hết ngày " + oldUntil + ")" : "") + " — đang dùng bản Miễn phí." : "Đang dùng bản Miễn phí."} Chuyển khoản rồi nhắn Zalo cho Xuân Đoàn AI để báo chuyển khoản, anh duyệt là dùng Pro ngay.</span>${zaloBtn("Nhắn Zalo báo chuyển khoản")}</div>`;
+    bar.innerHTML = `<div class="flex"><span>${hadTrial ? "Đã hết 30 ngày dùng thử" + (oldUntil ? " (hết ngày " + oldUntil + ")" : "") + " — tài khoản đang bị khóa." : "Tài khoản đang bị khóa."} Chuyển khoản rồi nhắn Zalo cho Xuân Đoàn AI để báo chuyển khoản, anh duyệt là dùng lại được ngay.</span>${zaloBtn("Nhắn Zalo báo chuyển khoản")}</div>`;
   }
   bar.classList.remove("hidden");
   const locked = !myPlan.is_pro;
@@ -1143,6 +1172,7 @@ function showScreen(name) {
   $("authScreen").classList.toggle("hidden", name !== "auth");
   $("familyScreen").classList.toggle("hidden", name !== "family");
   $("appScreen").classList.toggle("hidden", name !== "app");
+  const lock = $("lockScreen"); if (lock) lock.classList.toggle("hidden", name !== "locked");
   $("familyBar").classList.toggle("hidden", name !== "app");
   /* Nut "+" noi chi hien khi dang o trong so (an tren may tinh nho CSS). */
   $("fabAdd").classList.toggle("hidden", name !== "app");
@@ -1155,6 +1185,10 @@ function switchAuthTab(which) {
   $("authMsg").textContent = "";
 }
 async function enterFamilyScreen() {
+  /* Luật khóa hẳn (mới ở v3.6): hết dùng thử mà không mua thì không vào
+     được màn hình chọn gia đình nữa — hiện màn hình khóa thay cho mọi thứ.
+     Quản trị viên không bao giờ bị khóa. */
+  if (myPlan.locked && !isAdmin) { showLockScreen(); return; }
   showScreen("family");
   await loadFamilies();
   /* Mục Quản trị (mới ở v3.4): chỉ hiện khi tài khoản đăng nhập là admin. */
@@ -1188,6 +1222,16 @@ async function enterFamilyScreen() {
     upBtn.classList.toggle("hidden", myPlan.plan === "lifetime");
   }
 }
+/* Màn hình khóa (mới ở v3.6): hiện thay cho mọi màn hình khi tài khoản bị
+   khóa hẳn. Nút "kiểm tra lại" để khách vừa được anh duyệt thì bấm là vào
+   được sổ ngay, không cần đăng nhập lại. */
+function showLockScreen() {
+  showScreen("locked");
+  const until = myPlan.pro_until ? fmtDate(myPlan.pro_until) : "";
+  const el = $("lockExpiredDate");
+  if (el) el.textContent = until ? " (hết ngày " + until + ")" : "";
+  const m = $("lockMsg"); if (m) m.textContent = "";
+}
 async function loadFamilies() {
   $("familyGreeting").textContent = currentUser ? ("Xin chào, " + (currentUser.display_name || currentUser.email)) : "Xin chào";
   $("familyListMsg").textContent = "";
@@ -1195,7 +1239,14 @@ async function loadFamilies() {
     const data = await apiReq("/families");
     familiesCache = data.families || [];
     await renderFamilyList();
-  } catch (err) { $("familyListMsg").textContent = err.message; }
+  } catch (err) {
+    $("familyListMsg").textContent = err.message;
+    /* Hết hạn giữa chừng: API trả 403 khóa → hiện màn hình khóa. */
+    if (/hết 30 ngày dùng thử/.test(err.message)) {
+      await refreshMyPlan();
+      if (myPlan.locked && !isAdmin) showLockScreen();
+    }
+  }
 }
 async function renderFamilyList() {
   const list = $("familyList");
@@ -1245,7 +1296,14 @@ async function enterFamily(f) {
   $("familyBarRole").textContent = "Vai trò: " + (ROLE_LABEL[f.role] || f.role || "");
   $("txDate").value = todayISO();
   try { await loadState(); }
-  catch (err) { toast("Không tải được sổ: " + err.message); }
+  catch (err) {
+    /* Hết hạn giữa chừng khi đang ở trong sổ: API trả 403 khóa → về màn hình khóa. */
+    if (/hết 30 ngày dùng thử/.test(err.message)) {
+      await refreshMyPlan();
+      if (myPlan.locked && !isAdmin) { showLockScreen(); return; }
+    }
+    toast("Không tải được sổ: " + err.message);
+  }
 }
 async function doLogout() {
   try { await apiReq("/auth/logout", { method: "POST", body: "{}" }); } catch (e) { /* đã hết phiên thì cứ về màn đăng nhập */ }
@@ -1262,6 +1320,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      (giống nút "Đổi gia đình", không reload trang). */
   const goHome = async () => {
     if (!currentUser) return;
+    if (myPlan.locked && !isAdmin) { showLockScreen(); return; }
     currentFamily = null; myRole = null;
     showScreen("family");
     await loadFamilies();
@@ -1316,6 +1375,33 @@ document.addEventListener("DOMContentLoaded", async () => {
     const isTrial = myPlan.trial_used === 1 && myPlan.trial_days_left !== null && myPlan.trial_days_left <= 30;
     showPayBox(myPlan.plan === "pro" && !isTrial ? "lifetime" : "pro");
   });
+  /* Nút mắt hiện/ẩn mật khẩu (mới ở v3.6): bấm đổi type password/text ở cả
+     form đăng nhập, đăng ký và đổi mật khẩu. Nút nằm trong ô nhập, không che chữ. */
+  document.querySelectorAll("button.pw-toggle").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const input = $(btn.dataset.pwFor);
+      if (!input) return;
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.classList.toggle("showing", show);
+      btn.setAttribute("aria-label", show ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+      btn.title = show ? "Ẩn mật khẩu" : "Hiện mật khẩu";
+      input.focus();
+    });
+  });
+  /* Màn hình khóa (mới ở v3.6): nhắn Zalo báo chuyển khoản, kiểm tra lại
+     trạng thái sau khi được duyệt, hoặc đăng xuất. */
+  $("lockZaloBtn").addEventListener("click", () => window.open("https://zalo.me/0909889678", "_blank", "noopener"));
+  $("lockRefreshBtn").addEventListener("click", async () => {
+    $("lockMsg").textContent = "Đang kiểm tra…";
+    await refreshMyPlan();
+    if (myPlan.locked && !isAdmin) {
+      $("lockMsg").textContent = "Tài khoản vẫn đang khóa — anh chưa duyệt, bạn nhắn Zalo báo chuyển khoản nhé.";
+    } else {
+      await enterFamilyScreen();
+    }
+  });
+  $("lockLogoutBtn").addEventListener("click", doLogout);
   $("ctaLogin").addEventListener("click", () => { switchAuthTab("login"); $("authCard").scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => { const e = $("loginEmail"); if (e) e.focus({ preventScroll: true }); }, 450); });
   $("homeZaloBtn").addEventListener("click", () => window.open("https://zalo.me/0909889678", "_blank", "noopener"));
   /* Hộp báo sau đăng ký: nhắn Zalo ngay hoặc đóng (chỉ hiện 1 lần). */
@@ -1358,7 +1444,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("adminReloadBtn").addEventListener("click", loadAdminUsers);
   $("adminSearch").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); loadAdminUsers(); } });
   $("refreshFamiliesBtn").addEventListener("click", async () => { await loadFamilies(); toast("Đã tải lại danh sách."); });
-  $("switchFamilyBtn").addEventListener("click", async () => { currentFamily = null; myRole = null; showScreen("family"); await loadFamilies(); });
+  $("switchFamilyBtn").addEventListener("click", async () => { if (myPlan.locked && !isAdmin) { showLockScreen(); return; } currentFamily = null; myRole = null; showScreen("family"); await loadFamilies(); });
   $("createFamilyForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = $("newFamilyName").value.trim(); if (!name) return;

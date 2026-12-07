@@ -33,6 +33,7 @@ import {
   DEFAULT_CATEGORIES,
   TRIAL_DAYS,
   PRO_REQUIRED_MSG,
+  LOCKED_MSG,
   todayUTC,
   addDaysUTC,
   getPlanStatus,
@@ -86,6 +87,13 @@ async function route(env, request, url, method, seg) {
   // Mọi API còn lại đều cần đăng nhập.
   const user = await getUserFromRequest(env, request);
   if (!user) return err("Bạn chưa đăng nhập.", 401);
+
+  // Luật khóa hẳn (mới ở v3.6): hết 30 ngày dùng thử mà không mua thì khóa
+  // hẳn — mọi API dữ liệu (gia đình, giao dịch, ngân sách...) đều 403.
+  // Đăng nhập vẫn thành công (để hiện màn hình khóa + nút Zalo); chỉ các
+  // API /auth/* và /admin/* là không bị chặn ở đây.
+  const planStatus = await getPlanStatus(env, user.id);
+  if (planStatus.locked) return err(LOCKED_MSG, 403);
 
   if (seg[0] !== "families") return err("Không tìm thấy.", 404);
 
@@ -386,16 +394,18 @@ async function me(env, request) {
 // Duyệt khách đã trả tiền: anh mở app → mục Quản trị → bấm duyệt.
 // Không cần chạy SQL, không có cổng thanh toán tự động.
 
-/** Gói hiệu lực để hiển thị: Pro đã quá hạn thì coi như Free
- *  (hạ thật trong DB xảy ra khi chính tài khoản đó gọi getPlanStatus).
- *  Thêm cột Trạng thái (mới ở v3.5) để anh nhìn là biết khách nào đang
- *  dùng thử còn bao nhiêu ngày, khách nào đã hết hạn chờ mua. */
-function adminUserRow(r) {
+/** Gói hiệu lực để hiển thị: Pro đã quá hạn thì coi như khóa (hạ thật trong
+ *  DB xảy ra khi chính tài khoản đó gọi getPlanStatus).
+ *  Thêm cột Trạng thái (mới ở v3.5, sửa ở v3.6) để anh nhìn là biết khách nào
+ *  đang dùng thử còn bao nhiêu ngày, khách nào đã khóa chờ mua. */
+function adminUserRow(r, isAdminRow) {
   const today = todayUTC();
   let plan = "free";
-  let status = "Miễn phí";
+  let status = "Đã khóa";
   let daysLeft = null;
-  if (r.plan === "lifetime") {
+  if (isAdminRow) {
+    status = "Quản trị";
+  } else if (r.plan === "lifetime") {
     plan = "lifetime";
     status = "Trọn đời";
   } else if (r.plan === "pro" && r.pro_until && r.pro_until >= today) {
@@ -407,13 +417,22 @@ function adminUserRow(r) {
       ),
     );
     status = (r.trial_used ? "Dùng thử còn " : "Pro còn ") + daysLeft + " ngày";
-  } else if (r.trial_used && r.pro_until) {
-    status = "Đã hết dùng thử";
   }
+  // free hoặc pro đã quá hạn → "Đã khóa" (luật v3.6: không còn Free dùng mãi).
+  // Riêng tài khoản admin: không bao giờ bị khóa nên nhãn gói cũng ghi
+  // "Quản trị" cho khỏi nhầm (plan của admin có thể là free sau khi hết hạn).
+  const planLabelText = isAdminRow
+    ? "Quản trị"
+    : plan === "lifetime"
+      ? "Trọn đời"
+      : plan === "pro"
+        ? "Pro"
+        : "Đã khóa";
   return {
     email: r.email,
     display_name: r.display_name,
     plan,
+    plan_label: planLabelText,
     status,
     days_left: daysLeft,
     pro_until: r.pro_until || null,
@@ -431,7 +450,7 @@ async function adminListUsers(env, url) {
              WHERE fm.user_id = u.id AND fm.role = 'owner' ORDER BY f.created_at LIMIT 1) AS family_name
      FROM users u ORDER BY u.created_at DESC LIMIT 200`,
   ).all();
-  let users = (rows.results || []).map(adminUserRow);
+  let users = (rows.results || []).map((r) => adminUserRow(r, isAdminEmail(env, r.email)));
   if (q) {
     users = users.filter((u) =>
       (u.email + " " + (u.display_name || "") + " " + (u.family_name || "")).toLowerCase().includes(q),
@@ -467,6 +486,9 @@ async function adminActivate(env, request) {
 }
 
 async function adminRevoke(env, request) {
+  // "Khóa lại" (đổi tên ở v3.6, trước là "Hạ về Free"): tài khoản về
+  // plan='free' thì theo luật khóa hẳn sẽ bị khóa ngay — dùng để thu hồi
+  // khi cần (khách gian lận, duyệt nhầm...). Duyệt lại là mở khóa ngay.
   const body = await parseJsonBody(request);
   if (body === null) return err("Dữ liệu gửi lên không đúng định dạng.", 400);
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
@@ -986,8 +1008,9 @@ async function updateSettings(env, request, familyId, userId) {
   if (body.savings_goal !== undefined) {
     if (!isNonNegInt(body.savings_goal)) return err("Mục tiêu tiết kiệm phải là số nguyên không âm.", 400);
     // Mục tiêu tiết kiệm là tính năng Pro: chỉ chặn khi ĐỔI giá trị,
-    // gửi lại đúng giá trị cũ thì vẫn cho qua (để tài khoản Free vẫn lưu
+    // gửi lại đúng giá trị cũ thì vẫn cho qua (để người đang dùng Pro vẫn lưu
     // được tên gia đình / số dư đầu kỳ trong cùng 1 lần bấm Lưu).
+    // Tài khoản không Pro nay đã bị cổng khóa v3.6 chặn trước khi tới đây.
     const current = await getFamily(env, familyId);
     if (Number(body.savings_goal) !== Number(current ? current.savings_goal : 0)) {
       const pro = await requirePro(env, userId);
@@ -1143,8 +1166,8 @@ async function importData(env, request, user, familyId) {
         );
       }
     }
-    // Ngân sách trong file nhập là tính năng Pro: tài khoản Free chỉ nhập
-    // được giao dịch, file có ngân sách thì chặn cả file và báo rõ.
+    // Ngân sách trong file nhập là tính năng Pro: tài khoản không Pro mà
+    // lọt qua cổng khóa v3.6 thì chặn cả file và báo rõ.
     if (Object.keys(budgets).length > 0) {
       const pro = await requirePro(env, user.id);
       if (!pro) return err("File nhập có kèm ngân sách — ngân sách chỉ có ở gói Pro. Anh nâng cấp Pro để nhập cả ngân sách, hoặc nhập file chỉ có giao dịch.", 403);

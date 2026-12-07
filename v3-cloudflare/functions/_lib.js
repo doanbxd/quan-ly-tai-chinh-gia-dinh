@@ -282,6 +282,10 @@ export const TRIAL_DAYS = 30;
 export const PRO_UPGRADE_URL = "https://zalo.me/0909889678";
 export const PRO_REQUIRED_MSG =
   "Tính năng này chỉ có ở gói Pro. Muốn dùng thì chuyển khoản rồi nhắn Zalo 0909 889 678 để báo chuyển khoản, anh duyệt là dùng được ngay.";
+/** Thông báo khóa hẳn (mới ở v3.6): hết 30 ngày dùng thử mà không mua thì
+ *  khóa hẳn — không vào sổ, không ghi, không xem được dữ liệu. */
+export const LOCKED_MSG =
+  "Tài khoản của bạn đã hết 30 ngày dùng thử. Để dùng tiếp, bạn chuyển khoản rồi nhắn Zalo 0909 889 678 cho Xuân Đoàn AI để báo chuyển khoản — anh duyệt là dùng được ngay, dữ liệu cũ vẫn còn nguyên.";
 
 export function todayUTC() {
   return new Date().toISOString().slice(0, 10);
@@ -293,13 +297,17 @@ export function addDaysUTC(dateStr, days) {
   return d.toISOString().slice(0, 10);
 }
 
-/** Trả { plan, pro_until, trial_used, trial_days_left, is_pro }.
+/** Trả { plan, pro_until, trial_used, trial_days_left, is_pro, locked }.
  *  plan 'pro' mà đã qua pro_until thì tự hạ về 'free' trong DB (không cần cron).
  *  trial_days_left: số ngày Pro còn lại (tính tới hết ngày pro_until);
- *  lifetime thì null (không hết hạn). */
+ *  lifetime thì null (không hết hạn).
+ *  Luật khóa hẳn (mới ở v3.6): KHÔNG còn gói Free dùng mãi — tài khoản nào
+ *  không Pro/Trọn đời thì locked = true (hết dùng thử mà không mua, hoặc bị
+ *  admin bấm "Khóa lại"). Quản trị viên không bao giờ bị khóa (còn phải
+ *  vào duyệt khách). Đăng nhập vẫn thành công để hiện màn hình khóa. */
 export async function getPlanStatus(env, userId) {
   const row = await env.DB.prepare(
-    "SELECT plan, pro_until, trial_used FROM users WHERE id = ?",
+    "SELECT plan, pro_until, trial_used, email FROM users WHERE id = ?",
   )
     .bind(userId)
     .first();
@@ -309,8 +317,9 @@ export async function getPlanStatus(env, userId) {
       : "free";
   const proUntil = row && row.pro_until ? String(row.pro_until) : null;
   const trialUsed = row && row.trial_used ? 1 : 0;
+  const admin = row && row.email ? isAdminEmail(env, row.email) : false;
   if (plan === "lifetime") {
-    return { plan: "lifetime", pro_until: null, trial_used: trialUsed, trial_days_left: null, is_pro: true };
+    return { plan: "lifetime", pro_until: null, trial_used: trialUsed, trial_days_left: null, is_pro: true, locked: false };
   }
   if (plan === "pro" && proUntil && proUntil >= todayUTC()) {
     // Số ngày Pro còn lại, tính theo ngày (không tính giờ): ngày đăng ký
@@ -322,19 +331,25 @@ export async function getPlanStatus(env, userId) {
         (new Date(proUntil + "T00:00:00Z").getTime() - new Date(todayUTC() + "T00:00:00Z").getTime()) / 86400000,
       ),
     );
-    return { plan: "pro", pro_until: proUntil, trial_used: trialUsed, trial_days_left: days, is_pro: true };
+    return { plan: "pro", pro_until: proUntil, trial_used: trialUsed, trial_days_left: days, is_pro: true, locked: false };
   }
   if (plan === "pro") {
     // Hết hạn: tự hạ về free, giữ lại pro_until để biết đã từng dùng thử.
     await env.DB.prepare("UPDATE users SET plan = 'free' WHERE id = ?").bind(userId).run();
   }
-  return { plan: "free", pro_until: proUntil, trial_used: trialUsed, trial_days_left: 0, is_pro: false };
+  return { plan: "free", pro_until: proUntil, trial_used: trialUsed, trial_days_left: 0, is_pro: false, locked: !admin };
 }
 
 /** Trả plan status nếu tài khoản đang Pro, ngược lại null. */
 export async function requirePro(env, userId) {
   const s = await getPlanStatus(env, userId);
   return s.is_pro ? s : null;
+}
+
+/** Trả plan status nếu tài khoản KHÔNG bị khóa, ngược lại null. */
+export async function requireActive(env, userId) {
+  const s = await getPlanStatus(env, userId);
+  return s.locked ? null : s;
 }
 
 // ---------- Validate ----------

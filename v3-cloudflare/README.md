@@ -1,6 +1,6 @@
-# Quản lý tài chính gia đình — v3.5 (Cloudflare)
+# Quản lý tài chính gia đình — v3.6 (Cloudflare)
 
-**Trạng thái 07/12/2026: v3.5 LIVE** — v3.4 mục Quản trị duyệt khách (admin duy nhất doan.bxd@gmail.com) + v3.5 hoàn thiện luồng mua gói thủ công: bấm cả ô gói đều có tác dụng (chưa đăng nhập thì ghi nhớ gói + cuộn tới form đăng ký, đăng ký xong hộp báo ghi rõ gói đã chọn; đã đăng nhập thì hiện hộp nâng cấp), hộp trả tiền chỉ dặn chuyển khoản rồi nhắn Zalo báo (không hiện số tài khoản/tên ngân hàng, không thanh toán tự động), hết dùng thử tự về Free kèm ngày hết cũ, bảng Quản trị thêm cột Trạng thái. Kiểm local API 25/25 + UI 390px 16/16 + hết hạn 5/5.
+**Trạng thái 07/12/2026: v3.6 ĐANG LÀM** — khóa hẳn khi hết 30 ngày dùng thử (không còn bản Miễn phí dùng mãi; màn hình khóa + nút Nhắn Zalo; nút "Khóa lại" ở Quản trị) + nút mắt hiện/ẩn mật khẩu ở form đăng nhập/đăng ký/đổi mật khẩu. Quản trị viên không bao giờ bị khóa.
 
 **Trạng thái 07/12/2026: v3.3 đã xây xong, đang kiểm thử local (logo ₫ mới
 to đậm + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí
@@ -38,10 +38,11 @@ budgets, recurring_items, custom_categories, member_labels, login_attempts.
 Mọi bảng dữ liệu đều gắn `family_id` — các gia đình tách nhau hoàn toàn. ID dùng
 `crypto.randomUUID()`, thời gian lưu ISO text, số tiền là số nguyên VND.
 
-## Gói dùng thử Pro miễn phí 30 ngày (mới ở v3.3)
+## Gói dùng thử Pro miễn phí 30 ngày (mới ở v3.3, khóa hẳn ở v3.6)
 
-- **3 gói:** Miễn phí (0đ) — Pro 99.000đ/năm — Trọn đời 299.000đ.
+- **3 gói:** Dùng thử miễn phí 30 ngày (0đ) — Pro 99.000đ/năm — Trọn đời 299.000đ.
   Giá là **giá đề xuất, chưa phải giá chốt** (ghi rõ cả trên trang chủ).
+  **Không còn gói Miễn phí dùng mãi.**
 - **Dùng thử:** tài khoản đăng ký mới được Pro miễn phí 30 ngày ngay lúc
   đăng ký (`plan='pro'`, `pro_until` = ngày đăng ký + 30 ngày,
   `trial_used=1`). Tài khoản đã có trước v3.3 được cấp dùng thử 30 ngày
@@ -51,27 +52,36 @@ Mọi bảng dữ liệu đều gắn `family_id` — các gia đình tách nhau
   endpoint Pro đều gọi `requirePro`):
   - `lifetime` → luôn Pro. `pro` và `pro_until` chưa qua → Pro.
   - Hết hạn → tự hạ về `free` ngay khi hệ thống phát hiện (cập nhật lại
-    `plan` trong DB, không cần cron chạy định kỳ).
-  - **Free được dùng:** ghi thu/chi, xem tổng kết tháng, 1 gia đình,
-    nhập/sao lưu JSON cơ bản (chỉ giao dịch).
+    `plan` trong DB, không cần cron chạy định kỳ) **và khóa hẳn**
+    (`locked=true`): không vào được sổ, không ghi, không xem được dữ
+    liệu; chỉ thấy màn hình khóa với nút "Nhắn Zalo báo chuyển khoản".
+    Dữ liệu cũ giữ nguyên trong D1, duyệt Pro/Trọn đời xong là dùng lại
+    được ngay, không mất gì.
+  - **Cổng khóa:** mọi API `/api/families/*` đều kiểm `locked` sau khi
+    đăng nhập — tài khoản khóa gọi API dữ liệu nào cũng nhận **403** kèm
+    thông báo tiếng Việt (đã hết 30 ngày dùng thử, nhắn Zalo 0909 889 678
+    để báo chuyển khoản). Đăng nhập vẫn thành công (200) để hiện màn
+    hình khóa. `/api/auth/me` trả thêm `locked` trong `plan`.
+    Quản trị viên (`ADMIN_EMAIL`) không bao giờ bị khóa.
   - **Chỉ Pro mới dùng:** ngân sách (budgets), khoản cố định
     (recurring), mục tiêu tiết kiệm (đổi `savings_goal` trong settings).
-    Tài khoản Free gọi endpoint Pro → **403** kèm thông báo tiếng Việt
-    rõ ràng + gợi ý nhắn Zalo 0909 889 678 để nâng cấp.
-  - Mục tiêu tiết kiệm: chỉ chặn khi **đổi** giá trị — tài khoản Free gửi
+    Tài khoản không Pro gọi endpoint Pro → **403** kèm thông báo tiếng
+    Việt rõ ràng + gợi ý nhắn Zalo 0909 889 678 để nâng cấp.
+  - Mục tiêu tiết kiệm: chỉ chặn khi **đổi** giá trị — gửi
     lại đúng giá trị cũ thì vẫn cho qua, để vẫn lưu được tên gia đình /
     số dư đầu kỳ trong cùng 1 lần bấm Lưu. Xem tiến độ mục tiêu (chỉ đọc)
     thì ai cũng xem được.
-  - File nhập JSON có kèm ngân sách mà tài khoản Free nhập → chặn cả file
-    (403) và báo rõ; nhập file chỉ có giao dịch thì được.
+  - File nhập JSON có kèm ngân sách mà tài khoản không Pro nhập → chặn
+    cả file (403) và báo rõ; nhập file chỉ có giao dịch thì được.
 - **Giao diện:** đầu màn hình sổ hiện dải trạng thái gói — đang dùng thử
-  thì "Còn X ngày dùng thử Pro (đến DD/MM/YYYY)"; hết hạn thì "Đã hết
-  dùng thử — đang dùng bản Miễn phí" + nút "Nâng cấp Pro" (mở
-  https://zalo.me/0909889678). Tài khoản Free vẫn thấy mục Ngân sách /
-  Khoản cố định / Mục tiêu tiết kiệm, nhưng form bị khóa và hiện hộp
-  "Tính năng Pro" giải thích + nút nâng cấp (không giấu hẳn mục đi).
+  thì "Còn X ngày dùng thử Pro (đến DD/MM/YYYY)"; sắp hết hạn thì báo
+  còn X ngày; tài khoản khóa thì không hiện dải nữa mà hiện **màn hình
+  khóa** toàn màn hình ("Tài khoản đã hết hạn dùng thử", ghi rõ dữ liệu
+  vẫn còn nguyên, nút "Nhắn Zalo báo chuyển khoản" + nút "Tôi đã chuyển
+  khoản — kiểm tra lại" để vừa được duyệt thì bấm là vào sổ ngay, không
+  cần đăng nhập lại).
   `/api/auth/me` trả thêm `plan` = `{ plan, pro_until, trial_used,
-  trial_days_left, is_pro }` để giao diện hiển thị.
+  trial_days_left, is_pro, locked }` để giao diện hiển thị.
 - **Kích hoạt Pro sau khi khách trả tiền (mới ở v3.4 — mục Quản trị,
   không cần chạy SQL nữa):** xem mục "Quản trị — Duyệt khách (mới ở
   v3.4)" bên dưới. Cách cũ bằng SQL vẫn dùng được nếu cần (ghi ở đó).
@@ -91,7 +101,8 @@ chốt không làm): khách chuyển khoản rồi nhắn Zalo, anh mở app duy
   đình hiện thêm mục **Quản trị — Duyệt khách** → tìm theo email/tên →
   bấm **Duyệt Pro 1 năm** (Pro tới đúng ngày này năm sau,
   `pro_until` = hôm nay + 365 ngày) hoặc **Duyệt Trọn đời**
-  (`plan='lifetime'`, không hết hạn). Bấm nhầm thì bấm **Hạ về Free**.
+  (`plan='lifetime'`, không hết hạn). Muốn thu hồi thì bấm **Khóa lại**
+  (tài khoản về `plan='free'` → khóa hẳn ngay theo luật v3.6).
   Mỗi lần bấm đều hỏi xác nhận trước, xong hiện thông báo gói mới.
 - **API (tiền tố `/api/admin/`, chỉ admin — tài khoản thường gọi nhận
   403 tiếng Việt, chưa đăng nhập nhận 401):**
@@ -100,14 +111,15 @@ chốt không làm): khách chuyển khoản rồi nhắn Zalo, anh mở app duy
     (gia đình mà người đó làm Chủ hộ). Tìm theo email/tên/gia đình.
   - `POST /api/admin/activate` — body `{email, package}` với
     `package = "pro_1y"` hoặc `"lifetime"`. Trả trạng thái mới.
-  - `POST /api/admin/revoke` — body `{email}`: hạ về Free
-    (`plan='free'`, `pro_until=NULL`).
+  - `POST /api/admin/revoke` — body `{email}`: **Khóa lại**
+    (`plan='free'`, `pro_until=NULL` → khóa hẳn theo luật v3.6).
   - `GET /api/auth/me` trả thêm `is_admin` (chỉ là cờ hiển thị —
     mọi API admin vẫn kiểm tra lại phía server, không lộ ADMIN_EMAIL
     cho client).
 - **An toàn:** không đổi schema D1 (không cần migration mới), không đổi
-  luật Free/Pro/trial v3.3. Gói Pro đã quá hạn thì trong danh sách hiện
-  là Free (hạ thật trong DB xảy ra khi chính tài khoản đó dùng app).
+  luật dùng thử 30 ngày. Trạng thái trong danh sách (mới ở v3.5, sửa ở
+  v3.6): "Dùng thử còn X ngày" / "Pro còn X ngày" / "Trọn đời" /
+  "Đã khóa" / "Quản trị" (tài khoản admin không bao giờ bị khóa).
 - **Cách cũ bằng SQL (chỉ dùng khi cần):** chạy trên D1 Console
   (Cloudflare Dashboard → D1 → qltc-db → Console):
 
@@ -172,6 +184,11 @@ mọi tính năng khác vẫn mở đủ cho mọi tài khoản).
   tại). Lần sai 1–4 báo "Đã sai X/5 lần", lần 5 báo đã bị khóa tạm, lần
   sau khi khóa trả 429 kèm số phút còn lại (cả khi nhập đúng mật khẩu);
   hết khóa đăng nhập đúng lại được. Đăng nhập đúng xóa đếm sai.
+- **Nút mắt hiện/ẩn mật khẩu (mới ở v3.6):** ô mật khẩu ở form đăng nhập,
+  đăng ký và đổi mật khẩu đều có nút con mắt (SVG) nằm trong ô, bấm để
+  xem lại mật khẩu vừa gõ, bấm lại để ẩn. Nút không che chữ (ô nhập chừa
+  đệm phải 46px). Ô nhập mật khẩu khi Chủ hộ đặt lại cho thành viên chưa
+  có nút này.
 
 ## API (tiền tố /api/, trả JSON, lỗi dạng {"error": "...tiếng Việt..."})
 
