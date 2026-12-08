@@ -1,6 +1,6 @@
-# Quản lý tài chính gia đình — v3.8.1 (Cloudflare)
+# Quản lý tài chính gia đình — v3.8.2 (Cloudflare)
 
-**Trạng thái 07/12/2026: v3.8.1** — hình xem trước OG (og.png 1200×630 + đủ thẻ og/twitter; luật mới: mọi web/app phải luôn có hình xem trước). Trước đó v3.8 — gói theo gia đình: 1 người mua, cả nhà (tối đa 4 người, tính cả Chủ hộ) cùng dùng Pro — Chủ hộ Pro thì cả nhà qua, Chủ hộ hết hạn thì mỗi người tự theo gói riêng của mình; giới hạn 4 người/gia đình (chặn ở cả duyệt đơn xin vào và tham gia bằng mã mời), hiện số thành viên x/4. Giữ nguyên luật khóa hẳn v3.6, giá đề xuất, làm tay hoàn toàn.
+**Trạng thái 08/12/2026: v3.8.2** — thẻ xem trước OG chuyển sang tên miền riêng tc.thiennhanland.vn (og:url + og:image + twitter:image; tên miền riêng đã live sáng 08/12). Trước đó v3.8.1 — hình xem trước OG (og.png 1200×630 + đủ thẻ og/twitter; luật mới: mọi web/app phải luôn có hình xem trước). Trước đó v3.8 — gói theo gia đình: 1 người mua, cả nhà (tối đa 4 người, tính cả Chủ hộ) cùng dùng Pro — Chủ hộ Pro thì cả nhà qua, Chủ hộ hết hạn thì mỗi người tự theo gói riêng của mình; giới hạn 4 người/gia đình (chặn ở cả duyệt đơn xin vào và tham gia bằng mã mời), hiện số thành viên x/4. Giữ nguyên luật khóa hẳn v3.6, giá đề xuất, làm tay hoàn toàn.
 
 **Trạng thái 07/12/2026: v3.3 đã xây xong, đang kiểm thử local (logo ₫ mới
 to đậm + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí
