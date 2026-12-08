@@ -23,7 +23,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Quản lý tài chính gia đình — v3.8.2 (dùng chung)</title>
+<title>Quản lý tài chính gia đình — v3.8.3 (dùng chung)</title>
 <!--
   Quản lý tài chính gia đình v3.3 — 2026-12-07
   Bản DÙNG CHUNG, đa gia đình, có đăng nhập, dữ liệu qua API /api/
@@ -34,7 +34,7 @@
   Chạy cùng backend Cloudflare Pages Functions (functions/api/).
   v3.3: logo mới ký tự ₫ to đậm + trang chủ giới thiệu ngay màn hình đăng nhập
   + dùng thử Pro miễn phí 30 ngày (gói dùng thử/Pro/Trọn đời, xem README).
-/* v3.8.2: thẻ xem trước OG chuyển sang tên miền riêng tc.thiennhanland.vn (og:url + og:image + twitter:image).
+/* v3.8.3: hình minh họa iPhone trong hướng dẫn cài đặt đổi sang tc.thiennhanland.vn (trước đây ghi qltcgd.pages.dev).
    v3.8.1: hình xem trước OG — og.png 1200×630 + đủ thẻ og:title/og:description/og:image/og:url + twitter:card (luật mới: mọi web/app phải luôn có hình xem trước).
    v3.8: gói theo gia đình — 1 người mua, cả nhà (tối đa 4 người) cùng
    dùng Pro; Chủ hộ Pro thì cả nhà qua, hết thì mỗi người theo gói riêng.
@@ -204,7 +204,7 @@
     <img src="/logo.png" alt="Logo Quản lý tài chính gia đình" class="brand-logo">
     <div class="brand-text">
       <h1 id="familyTitle">Quản lý tài chính gia đình</h1>
-      <p>Bản dùng chung — v3.8.2 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
+      <p>Bản dùng chung — v3.8.3 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
     </div>
   </div>
   <div id="familyBar" class="hidden" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center">
@@ -652,7 +652,7 @@
       <label id="importLabel" class="secondary" style="padding:11px 18px; border-radius:999px; cursor:pointer; font-weight:700">Nhập JSON <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
     </div>
     <p id="importMsg" class="muted">Dữ liệu lưu trên web theo từng gia đình. Anh sao lưu JSON mỗi tuần, giữ file ở chỗ an toàn. Nhập lại file JSON sẽ thêm giao dịch vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
-    <p class="muted small">Phiên bản v3.8.2 · 2026-12-08 · Thẻ xem trước OG chuyển sang tên miền riêng tc.thiennhanland.vn (og:url + og:image + twitter:image). Trước đó v3.8.1 · 2026-12-07 · Hình xem trước OG (og.png 1200×630 + thẻ og/twitter). Trước đó v3.8 · 2026-12-07 · Gói theo gia đình: 1 người mua, cả nhà (tối đa 4 người) cùng dùng Pro — Chủ hộ Pro thì cả nhà qua, hết thì mỗi người theo gói riêng; giới hạn 4 người/gia đình (duyệt đơn + tham gia bằng mã mời đều chặn khi đủ 4), hiện số thành viên x/4. Trước đó v3.7: Đưa app ra màn hình điện thoại (dải nhắc Cài đặt app ở màn hình chọn gia đình + nút Cài app + nút ở trang chủ; Android hiện hộp cài gốc của trình duyệt, iPhone hướng dẫn 3 bước bằng hình, ẩn hẳn khi đã cài; bấm "Để sau" thì 7 ngày sau mới nhắc lại). Trước đó v3.6: Khóa hẳn khi hết 30 ngày dùng thử (không còn bản Miễn phí dùng mãi; màn hình khóa + nút Nhắn Zalo; nút "Khóa lại" ở Quản trị) + nút mắt hiện/ẩn mật khẩu ở form đăng nhập/đăng ký/đổi mật khẩu + 3 gói giá xếp lại (Trọn đời ở giữa, gắn "Khuyên dùng"). Trước đó v3.5: hoàn thiện luồng mua gói thủ công (chọn gói hiện hộp trả tiền qua Zalo, mục Quản trị duyệt khách, cột Trạng thái) + Logo mới đồng xu vàng đế cẩm thạch + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí 30 ngày (dùng thử/Pro/Trọn đời). Trước đó v3.2: PWA (cài ra màn hình điện thoại, dùng offline vỏ app) + sổ dạng thẻ trên điện thoại. Trước đó v3.1: quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
+    <p class="muted small">Phiên bản v3.8.3 · 2026-12-08 · Hình minh họa iPhone trong hướng dẫn cài đặt đổi sang tc.thiennhanland.vn (trước đây ghi qltcgd.pages.dev). Trước đó v3.8.2 · 2026-12-08 · Thẻ xem trước OG chuyển sang tên miền riêng tc.thiennhanland.vn (og:url + og:image + twitter:image). Trước đó v3.8.1 · 2026-12-07 · Hình xem trước OG (og.png 1200×630 + thẻ og/twitter). Trước đó v3.8 · 2026-12-07 · Gói theo gia đình: 1 người mua, cả nhà (tối đa 4 người) cùng dùng Pro — Chủ hộ Pro thì cả nhà qua, hết thì mỗi người theo gói riêng; giới hạn 4 người/gia đình (duyệt đơn + tham gia bằng mã mời đều chặn khi đủ 4), hiện số thành viên x/4. Trước đó v3.7: Đưa app ra màn hình điện thoại (dải nhắc Cài đặt app ở màn hình chọn gia đình + nút Cài app + nút ở trang chủ; Android hiện hộp cài gốc của trình duyệt, iPhone hướng dẫn 3 bước bằng hình, ẩn hẳn khi đã cài; bấm "Để sau" thì 7 ngày sau mới nhắc lại). Trước đó v3.6: Khóa hẳn khi hết 30 ngày dùng thử (không còn bản Miễn phí dùng mãi; màn hình khóa + nút Nhắn Zalo; nút "Khóa lại" ở Quản trị) + nút mắt hiện/ẩn mật khẩu ở form đăng nhập/đăng ký/đổi mật khẩu + 3 gói giá xếp lại (Trọn đời ở giữa, gắn "Khuyên dùng"). Trước đó v3.5: hoàn thiện luồng mua gói thủ công (chọn gói hiện hộp trả tiền qua Zalo, mục Quản trị duyệt khách, cột Trạng thái) + Logo mới đồng xu vàng đế cẩm thạch + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí 30 ngày (dùng thử/Pro/Trọn đời). Trước đó v3.2: PWA (cài ra màn hình điện thoại, dùng offline vỏ app) + sổ dạng thẻ trên điện thoại. Trước đó v3.1: quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
   </section>
 </main>
 
@@ -745,7 +745,7 @@ function closeInstallDialog() {
 }
 /* Hình minh họa cho hướng dẫn iPhone: khung điện thoại với thanh dưới
    của Safari, nút Chia sẻ được khoanh xanh (vẽ bằng SVG, không ảnh ngoài). */
-const IOS_PHONE_SVG = `<svg width="104" height="190" viewBox="0 0 104 190" role="img" aria-label="Điện thoại iPhone, nút Chia sẻ ở thanh dưới cùng của Safari"><rect x="2" y="2" width="100" height="186" rx="18" fill="#fff" stroke="#94a3b8" stroke-width="2"/><rect x="10" y="12" width="84" height="14" rx="7" fill="#e2e8f0"/><text x="52" y="23" text-anchor="middle" font-size="8" fill="#64748b">qltcgd.pages.dev</text><rect x="10" y="34" width="84" height="112" rx="8" fill="#f0fdf4"/><circle cx="52" cy="72" r="18" fill="#14532d"/><text x="52" y="79" text-anchor="middle" font-size="18" font-weight="bold" fill="#fff">₫</text><text x="52" y="112" text-anchor="middle" font-size="9" fill="#14532d">Quản lý tài chính</text><text x="52" y="124" text-anchor="middle" font-size="9" fill="#14532d">gia đình</text><rect x="10" y="154" width="84" height="26" rx="8" fill="#f1f5f9"/><g stroke="#166534" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="44" y="160" width="16" height="14" rx="2"/><path d="M52 160v-9"/><path d="M48 154l4-4 4 4"/></g><circle cx="52" cy="167" r="15" fill="none" stroke="#166534" stroke-width="2" stroke-dasharray="3 3"/></svg>`;
+const IOS_PHONE_SVG = `<svg width="104" height="190" viewBox="0 0 104 190" role="img" aria-label="Điện thoại iPhone, nút Chia sẻ ở thanh dưới cùng của Safari"><rect x="2" y="2" width="100" height="186" rx="18" fill="#fff" stroke="#94a3b8" stroke-width="2"/><rect x="10" y="12" width="84" height="14" rx="7" fill="#e2e8f0"/><text x="52" y="23" text-anchor="middle" font-size="8" fill="#64748b">tc.thiennhanland.vn</text><rect x="10" y="34" width="84" height="112" rx="8" fill="#f0fdf4"/><circle cx="52" cy="72" r="18" fill="#14532d"/><text x="52" y="79" text-anchor="middle" font-size="18" font-weight="bold" fill="#fff">₫</text><text x="52" y="112" text-anchor="middle" font-size="9" fill="#14532d">Quản lý tài chính</text><text x="52" y="124" text-anchor="middle" font-size="9" fill="#14532d">gia đình</text><rect x="10" y="154" width="84" height="26" rx="8" fill="#f1f5f9"/><g stroke="#166534" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="44" y="160" width="16" height="14" rx="2"/><path d="M52 160v-9"/><path d="M48 154l4-4 4 4"/></g><circle cx="52" cy="167" r="15" fill="none" stroke="#166534" stroke-width="2" stroke-dasharray="3 3"/></svg>`;
 function installDialogHTML() {
   if (deferredPrompt) {
     return `<p><b>Android (Chrome):</b> bấm nút bên dưới, trình duyệt sẽ hỏi xác nhận — bấm <b>"Cài đặt"</b> là app có icon riêng trên màn hình chính, mở 1 chạm là dùng ngay, không cần mở trình duyệt nữa.</p>
