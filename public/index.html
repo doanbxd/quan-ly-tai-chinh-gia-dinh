@@ -23,7 +23,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Quản lý tài chính gia đình — v3.8.8 (dùng chung)</title>
+<title>Quản lý tài chính gia đình — v3.8.9 (dùng chung)</title>
 <!--
   Quản lý tài chính gia đình v3.3 — 2026-12-07
   Bản DÙNG CHUNG, đa gia đình, có đăng nhập, dữ liệu qua API /api/
@@ -214,14 +214,16 @@
     <img src="/logo.png" alt="Logo Quản lý tài chính gia đình" class="brand-logo">
     <div class="brand-text">
       <h1 id="familyTitle">Quản lý tài chính gia đình</h1>
-      <p>Bản dùng chung — v3.8.8 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
+      <p>Bản dùng chung — v3.8.9 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
+      <p style="margin-top:4px; font-weight:700">Một sản phẩm của Xuân Đoàn AI · <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="color:#fff; white-space:nowrap">Zalo 0909 889 678</a> · <a href="tel:0909889678" style="color:#fff; white-space:nowrap">Gọi 0909 889 678</a></p>
     </div>
   </div>
   <div id="familyBar" class="hidden" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center">
     <span id="familyBarName" style="font-weight:700"></span>
     <span id="familyBarCode" class="small" style="opacity:.9"></span>
     <span id="familyBarRole" class="small" style="opacity:.9"></span>
-    <button id="switchFamilyBtn" type="button" class="secondary" style="min-height:36px; padding:6px 14px">Đổi gia đình</button>
+    <button id="adminBtnApp" type="button" class="hidden" style="min-height:36px; padding:6px 14px">Quản trị</button>
+    <button id="switchFamilyBtn" type="button" class="secondary" style="min-height:36px; padding:6px 14px">Đổi sổ / gia đình</button>
     <button id="logoutBtn" type="button" class="secondary" style="min-height:36px; padding:6px 14px">Đăng xuất</button>
   </div>
 </header>
@@ -231,14 +233,14 @@
   <section class="card home-hero">
     <img src="/logo.png" alt="Logo Quản lý tài chính gia đình" class="home-hero-logo">
     <h1>Quản lý tài chính gia đình</h1>
-    <p class="home-tagline">Cả nhà chung 1 sổ — 1 người mua, tối đa 4 người cùng dùng Pro</p>
+    <p class="home-tagline">Đăng ký là có sổ riêng dùng ngay — muốn cả nhà dùng chung thì mời thêm, tối đa 4 người</p>
     <div><span class="home-badge">Dùng thử Pro miễn phí 7 ngày — đủ mọi tính năng như bản trả phí, không cần thẻ</span></div>
     <div class="home-cta">
       <button type="button" id="ctaRegister">Đăng ký dùng thử miễn phí</button>
       <button type="button" id="ctaLogin" class="ghost">Đăng nhập</button>
     </div>
     <div style="margin-top:12px"><button type="button" id="homeInstallBtn" class="ghost">Đưa app ra màn hình điện thoại</button></div>
-    <p class="muted small" style="margin-top:12px">Đăng ký là dùng thử ngay 7 ngày, không cần trả tiền trước. Muốn mua: nhắn Zalo 0909 889 678, chuyển khoản theo hướng dẫn rồi báo email đăng ký — được duyệt kích hoạt ngay.</p>
+    <p class="muted small" style="margin-top:12px">Đăng ký là có sổ cá nhân dùng ngay, dùng thử Pro 7 ngày không cần trả tiền trước, không phải tạo gia đình. Muốn mua: nhắn Zalo 0909 889 678, chuyển khoản theo hướng dẫn rồi báo email + số điện thoại đăng ký — được duyệt kích hoạt ngay.</p>
   </section>
   <section class="card" id="authCard" style="max-width:560px; margin:0 auto 16px">
     <h2>Đăng nhập để dùng sổ gia đình</h2>
@@ -342,9 +344,10 @@
     <p class="muted small" style="text-align:center">Giá trên là giá đề xuất, chưa phải giá chốt.</p>
   </section>
   <section class="card" style="text-align:center">
-    <h2>Liên hệ</h2>
-    <p>Một sản phẩm của Xuân Đoàn AI — Liên hệ: <b>0909 889 678</b></p>
-    <button type="button" id="homeZaloBtn">Nhắn Zalo</button>
+    <h2>Một sản phẩm của Xuân Đoàn AI</h2>
+    <p>Xuân Đoàn AI là đội trợ lý AI của anh Bùi Xuân Đoàn — làm app/web ứng dụng thật cho công việc và gia đình Việt. Cần hỗ trợ dùng app, mua gói hay tư vấn tài chính, cứ nhắn anh nhé.</p>
+    <p style="white-space:nowrap"><b>Zalo / điện thoại: <a href="tel:0909889678">0909 889 678</a></b></p>
+    <div class="flex" style="justify-content:center"><button type="button" id="homeZaloBtn">Nhắn Zalo 0909 889 678</button><a href="tel:0909889678"><button type="button" class="secondary">Gọi điện</button></a></div>
   </section>
 </div>
 
@@ -394,7 +397,7 @@
       <span class="flex"><button id="familyAdminBtn" type="button" class="hidden">Quản trị</button><button id="familyUpgradeBtn" type="button">Nâng cấp Pro</button><button id="familyInstallBtn" type="button" class="secondary">Cài app</button><button id="refreshFamiliesBtn" type="button" class="secondary">Tải lại</button><button id="logoutBtn2" type="button" class="secondary">Đăng xuất</button></span>
     </div>
     <p id="accountLine" class="muted" style="margin:10px 0 0; word-break:break-all"></p>
-    <p class="muted">Chọn một gia đình để mở sổ, hoặc tạo mới / tham gia bằng mã mời. Bấm "Tải lại" để thấy đơn xin vào mới gửi tới.</p>
+    <p class="muted">Chọn một sổ để mở, hoặc tạo thêm sổ / tham gia sổ người nhà bằng mã mời. Bấm "Tải lại" để thấy đơn xin vào mới gửi tới.</p>
     <div id="familyList"></div>
     <p id="familyListMsg" class="muted"></p>
   </section>
@@ -427,7 +430,7 @@
     <p id="adminEmpty" class="muted empty hidden">Chưa có tài khoản nào khớp tìm kiếm.</p>
   </section>
   <section class="card">
-    <h2>Tạo gia đình mới</h2>
+    <h2>Tạo thêm sổ / gia đình (không bắt buộc)</h2>
     <form id="createFamilyForm" class="flex">
       <input id="newFamilyName" type="text" required placeholder="Ví dụ: Nhà anh Đoàn" style="flex:1; min-width:200px">
       <button type="submit">Tạo gia đình</button>
@@ -480,6 +483,25 @@
 </div>
 
 <main id="appScreen" class="hidden">
+  <p id="accountLineApp" class="muted" style="margin:0 0 10px; word-break:break-all"></p>
+  <div id="phoneNoticeApp" class="card hidden" style="border:2px solid #f59e0b; background:#fffbeb">
+    <h2 style="margin-top:0">Bổ sung số điện thoại</h2>
+    <p class="muted">Tài khoản của bạn chưa có số điện thoại. Bổ sung để anh gọi được khi bạn nhắn Zalo mua gói hoặc quên mật khẩu — nhập 10 số bắt đầu bằng 0 (hoặc +84…).</p>
+    <form id="phoneFormApp" class="flex">
+      <input id="phoneInputApp" type="tel" inputmode="tel" required placeholder="Ví dụ: 0909 889 678" autocomplete="tel" style="flex:1; min-width:200px">
+      <button type="submit">Lưu số điện thoại</button>
+    </form>
+    <p id="phoneMsgApp" class="muted"></p>
+  </div>
+  <div id="registerNoticeApp" class="card hidden" style="border:2px solid var(--green2); background:#f0fdf4">
+    <h2 style="margin-top:0" id="registerNoticeAppTitle">Đăng ký thành công — sổ của bạn đã sẵn sàng</h2>
+    <p id="registerNoticeAppText">Bạn đang dùng thử Pro miễn phí 7 ngày, đủ mọi tính năng như bản trả phí. Bấm Ghi thu / Ghi chi bên dưới để ghi khoản đầu tiên. Muốn cả nhà dùng chung thì gửi mã mời ở mục Cài đặt gia đình (tối đa 4 người).</p>
+    <div class="flex"><button type="button" id="registerZaloBtnApp">Nhắn Zalo ngay</button><button type="button" id="registerNoticeAppClose" class="secondary">Để sau</button></div>
+  </div>
+  <div class="flex" style="margin-bottom:14px">
+    <button type="button" id="bigThuBtn" style="flex:1; min-width:140px; min-height:56px; font-size:18px; background:#15803d">+ Ghi thu</button>
+    <button type="button" id="bigChiBtn" style="flex:1; min-width:140px; min-height:56px; font-size:18px; background:#b91c1c">− Ghi chi</button>
+  </div>
   <div id="trialBanner" class="hidden"></div>
   <div id="viewerBanner" class="warn hidden">Bạn đang xem với quyền Người xem — chỉ đọc, không ghi được.</div>
   <!-- 1. THÊM GIAO DỊCH Ở ĐẦU TRANG -->
@@ -629,6 +651,27 @@
     <div id="warnings"></div>
   </section>
 
+  <!-- 7b. CỐ VẤN TÀI CHÍNH — VAY VỐN (mới ở v3.8.9) -->
+  <section class="card" id="loanCard">
+    <h2>Cố vấn tài chính — tính vay vốn ngân hàng</h2>
+    <p class="muted">Nhập số tiền muốn vay, lãi suất, thời hạn và thu nhập của nhà mình — app tính tiền trả mỗi tháng, kết luận an toàn hay không và gợi ý cách vay trong khả năng trả. Chỉ là tham khảo: lãi suất, điều kiện và quyết định cho vay thật do ngân hàng xét theo hồ sơ và tài sản bảo đảm.</p>
+    <div class="row">
+      <div><label for="loanAmount">Số tiền muốn vay (VND)</label><input id="loanAmount" type="number" min="0" inputmode="numeric" placeholder="Ví dụ: 500000000"></div>
+      <div><label for="loanRate">Lãi suất (%/năm)</label><input id="loanRate" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Ví dụ: 9"></div>
+      <div><label for="loanYears">Thời hạn vay (năm)</label><input id="loanYears" type="number" min="1" max="35" inputmode="numeric" placeholder="Ví dụ: 10"></div>
+      <div><label for="loanMethod">Cách trả</label><select id="loanMethod"><option value="declining">Gốc đều, lãi giảm dần</option><option value="annuity">Trả đều mỗi tháng</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="loanIncome">Thu nhập mỗi tháng (VND)</label><input id="loanIncome" type="number" min="0" inputmode="numeric" placeholder="Lấy từ sổ nếu có"></div>
+      <div><label for="loanEssential">Chi tiêu thiết yếu mỗi tháng (VND)</label><input id="loanEssential" type="number" min="0" inputmode="numeric" placeholder="Ăn uống, nhà, điện nước…"></div>
+      <div><label for="loanExistingDebt">Đang trả nợ khác mỗi tháng (VND)</label><input id="loanExistingDebt" type="number" min="0" inputmode="numeric" placeholder="0 nếu không có"></div>
+      <div><label for="loanSavings">Tiền dự phòng đang có (VND)</label><input id="loanSavings" type="number" min="0" inputmode="numeric" placeholder="Tiền để dành phòng khi khó"></div>
+    </div>
+    <p class="muted small" id="loanPrefillNote"></p>
+    <div style="margin-top:12px"><button type="button" id="loanCalcBtn" style="min-height:48px; font-size:16px">Tính khả năng vay</button></div>
+    <div id="loanResult" style="margin-top:14px"></div>
+  </section>
+
   <!-- 8. NGÂN SÁCH -->
   <section class="card">
     <h2>Ngân sách theo danh mục (tháng)</h2>
@@ -666,7 +709,7 @@
   <section class="card">
     <h2>Cài đặt gia đình</h2>
     <div class="row">
-      <div><label for="setFamilyName">Tên gia đình</label><input id="setFamilyName" type="text" placeholder="Ví dụ: Nhà anh Đoàn"></div>
+      <div><label for="setFamilyName">Tên sổ / gia đình (đổi tên được)</label><input id="setFamilyName" type="text" placeholder="Ví dụ: Nhà anh Đoàn"></div>
       <div><label for="setGoal">Mục tiêu tiết kiệm / tháng (VND)</label><input id="setGoal" type="number" min="0" placeholder="Ví dụ: 5000000"><p id="goalLock" class="muted small hidden" style="margin-top:6px">Mục tiêu tiết kiệm chỉ có ở gói Pro — <a href="https://zalo.me/0909889678" target="_blank" rel="noopener">nhắn Zalo báo chuyển khoản</a> để mua gói.</p></div>
       <div><label for="setOpening">Số dư đầu kỳ (VND)</label><input id="setOpening" type="number" placeholder="Tiền đang có lúc bắt đầu dùng app"></div>
     </div>
@@ -686,6 +729,10 @@
         <div id="customCatList" style="margin-top:8px"></div>
       </div>
     </div>
+    <hr>
+    <h3 style="font-size:15px; margin:14px 0 4px">Mời người nhà dùng chung sổ này</h3>
+    <p class="muted small">Không bắt buộc — sổ cá nhân dùng một mình vẫn đủ. Muốn cả nhà dùng chung (tối đa 4 người, Pro theo Chủ hộ) thì gửi mã mời này cho người nhà, họ đăng ký rồi nhập mã ở màn hình chọn sổ:</p>
+    <div class="flex"><span id="inviteCodeInBook" style="font-size:22px; font-weight:800; letter-spacing:3px"></span><button type="button" id="copyInviteInBookBtn" class="secondary">Sao chép mã mời</button></div>
     <hr>
     <h3 style="font-size:15px; margin:14px 0 4px">Đổi mật khẩu của tôi</h3>
     <p class="muted small">Đổi xong vẫn giữ đăng nhập ở máy này, các máy khác sẽ phải đăng nhập lại.</p>
@@ -712,7 +759,13 @@
       <label id="importLabel" class="secondary" style="padding:11px 18px; border-radius:999px; cursor:pointer; font-weight:700">Nhập JSON <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
     </div>
     <p id="importMsg" class="muted">Dữ liệu lưu trên web theo từng gia đình. Anh sao lưu JSON mỗi tuần, giữ file ở chỗ an toàn. Nhập lại file JSON sẽ thêm giao dịch vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
-    <p class="muted small">Phiên bản v3.8.8 · 2026-12-16 · Đăng ký bắt buộc kèm số điện thoại (tài khoản cũ được nhắc bổ sung, không khóa), Quản trị hiện + tìm theo số điện thoại, quên mật khẩu nhập email + số điện thoại rồi nhắn Zalo chờ gọi lại xác minh cấp mật khẩu tạm tự sinh. Trước đó v3.8.7 · 2026-12-16 · Quản trị luôn Trọn đời (không bị mời mua Pro), mục Quản trị đưa lên ngay dưới thẻ chào kèm nút Quản trị, hiện email + gói đang đăng nhập dưới lời chào. Trước đó v3.8.6 · 2026-12-16 · Nút cài ra màn hình điện thoại chuẩn như các app khác: bấm là hiện hộp cài gốc (Android), cài xong mọi nút cài tự mất, mở trong Zalo/Facebook thì hướng dẫn mở bằng Chrome/Safari trước. Trước đó v3.8.5 · 2026-12-16 · Dùng thử 7 ngày, đủ mọi tính năng Pro như bản trả phí (tài khoản đăng ký trước vẫn giữ hạn cũ). Trước đó v3.8.4 · 2026-12-08 · Ảnh xem trước OG dựng lại với tên miền mới tc.thiennhanland.vn (trước đây og.png vẫn ghi qltcgd.pages.dev). Trước đó v3.8.3 · 2026-12-08 · Hình minh họa iPhone trong hướng dẫn cài đặt đổi sang tc.thiennhanland.vn (trước đây ghi qltcgd.pages.dev). Trước đó v3.8.2 · 2026-12-08 · Thẻ xem trước OG chuyển sang tên miền riêng tc.thiennhanland.vn (og:url + og:image + twitter:image). Trước đó v3.8.1 · 2026-12-07 · Hình xem trước OG (og.png 1200×630 + thẻ og/twitter). Trước đó v3.8 · 2026-12-07 · Gói theo gia đình: 1 người mua, cả nhà (tối đa 4 người) cùng dùng Pro — Chủ hộ Pro thì cả nhà qua, hết thì mỗi người theo gói riêng; giới hạn 4 người/gia đình (duyệt đơn + tham gia bằng mã mời đều chặn khi đủ 4), hiện số thành viên x/4. Trước đó v3.7: Đưa app ra màn hình điện thoại (dải nhắc Cài đặt app ở màn hình chọn gia đình + nút Cài app + nút ở trang chủ; Android hiện hộp cài gốc của trình duyệt, iPhone hướng dẫn 3 bước bằng hình, ẩn hẳn khi đã cài; bấm "Để sau" thì 7 ngày sau mới nhắc lại). Trước đó v3.6: Khóa hẳn khi hết 30 ngày dùng thử (không còn bản Miễn phí dùng mãi; màn hình khóa + nút Nhắn Zalo; nút "Khóa lại" ở Quản trị) + nút mắt hiện/ẩn mật khẩu ở form đăng nhập/đăng ký/đổi mật khẩu + 3 gói giá xếp lại (Trọn đời ở giữa, gắn "Khuyên dùng"). Trước đó v3.5: hoàn thiện luồng mua gói thủ công (chọn gói hiện hộp trả tiền qua Zalo, mục Quản trị duyệt khách, cột Trạng thái) + Logo mới đồng xu vàng đế cẩm thạch + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí 30 ngày (dùng thử/Pro/Trọn đời). Trước đó v3.2: PWA (cài ra màn hình điện thoại, dùng offline vỏ app) + sổ dạng thẻ trên điện thoại. Trước đó v3.1: quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
+    <p class="muted small">Phiên bản v3.8.9 · 2026-12-16 · Đăng ký xong vào thẳng sổ cá nhân dùng ngay (không bắt tạo gia đình, mời người nhà thêm sau bằng mã mời), nút Ghi thu/Ghi chi to ngay đầu sổ, thương hiệu Xuân Đoàn AI + Zalo 0909 889 678 luôn hiện, thêm cố vấn vay vốn (tính trả nợ, khả năng trả theo thu nhập, vay tối đa an toàn, thử sức chịu đựng). Trước đó v3.8.8 · 2026-12-16 · Đăng ký bắt buộc kèm số điện thoại (tài khoản cũ được nhắc bổ sung, không khóa), Quản trị hiện + tìm theo số điện thoại, quên mật khẩu nhập email + số điện thoại rồi nhắn Zalo chờ gọi lại xác minh cấp mật khẩu tạm tự sinh. Trước đó v3.8.7 · 2026-12-16 · Quản trị luôn Trọn đời (không bị mời mua Pro), mục Quản trị đưa lên ngay dưới thẻ chào kèm nút Quản trị, hiện email + gói đang đăng nhập dưới lời chào. Trước đó v3.8.6 · 2026-12-16 · Nút cài ra màn hình điện thoại chuẩn như các app khác: bấm là hiện hộp cài gốc (Android), cài xong mọi nút cài tự mất, mở trong Zalo/Facebook thì hướng dẫn mở bằng Chrome/Safari trước. Trước đó v3.8.5 · 2026-12-16 · Dùng thử 7 ngày, đủ mọi tính năng Pro như bản trả phí (tài khoản đăng ký trước vẫn giữ hạn cũ). Trước đó v3.8.4 · 2026-12-08 · Ảnh xem trước OG dựng lại với tên miền mới tc.thiennhanland.vn (trước đây og.png vẫn ghi qltcgd.pages.dev). Trước đó v3.8.3 · 2026-12-08 · Hình minh họa iPhone trong hướng dẫn cài đặt đổi sang tc.thiennhanland.vn (trước đây ghi qltcgd.pages.dev). Trước đó v3.8.2 · 2026-12-08 · Thẻ xem trước OG chuyển sang tên miền riêng tc.thiennhanland.vn (og:url + og:image + twitter:image). Trước đó v3.8.1 · 2026-12-07 · Hình xem trước OG (og.png 1200×630 + thẻ og/twitter). Trước đó v3.8 · 2026-12-07 · Gói theo gia đình: 1 người mua, cả nhà (tối đa 4 người) cùng dùng Pro — Chủ hộ Pro thì cả nhà qua, hết thì mỗi người theo gói riêng; giới hạn 4 người/gia đình (duyệt đơn + tham gia bằng mã mời đều chặn khi đủ 4), hiện số thành viên x/4. Trước đó v3.7: Đưa app ra màn hình điện thoại (dải nhắc Cài đặt app ở màn hình chọn gia đình + nút Cài app + nút ở trang chủ; Android hiện hộp cài gốc của trình duyệt, iPhone hướng dẫn 3 bước bằng hình, ẩn hẳn khi đã cài; bấm "Để sau" thì 7 ngày sau mới nhắc lại). Trước đó v3.6: Khóa hẳn khi hết 30 ngày dùng thử (không còn bản Miễn phí dùng mãi; màn hình khóa + nút Nhắn Zalo; nút "Khóa lại" ở Quản trị) + nút mắt hiện/ẩn mật khẩu ở form đăng nhập/đăng ký/đổi mật khẩu + 3 gói giá xếp lại (Trọn đời ở giữa, gắn "Khuyên dùng"). Trước đó v3.5: hoàn thiện luồng mua gói thủ công (chọn gói hiện hộp trả tiền qua Zalo, mục Quản trị duyệt khách, cột Trạng thái) + Logo mới đồng xu vàng đế cẩm thạch + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí 30 ngày (dùng thử/Pro/Trọn đời). Trước đó v3.2: PWA (cài ra màn hình điện thoại, dùng offline vỏ app) + sổ dạng thẻ trên điện thoại. Trước đó v3.1: quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
+  </section>
+  <section class="card" style="text-align:center">
+    <h2>Một sản phẩm của Xuân Đoàn AI</h2>
+    <p class="muted">Đội trợ lý AI của anh Bùi Xuân Đoàn — app/web ứng dụng thật cho công việc và gia đình Việt.</p>
+    <p style="white-space:nowrap"><b>Zalo / điện thoại: <a href="tel:0909889678">0909 889 678</a></b></p>
+    <div class="flex" style="justify-content:center"><a href="https://zalo.me/0909889678" target="_blank" rel="noopener"><button type="button">Nhắn Zalo 0909 889 678</button></a><a href="tel:0909889678"><button type="button" class="secondary">Gọi điện</button></a></div>
   </section>
 </main>
 
@@ -932,14 +985,16 @@ function renderPhoneNotice() {
   const missing = !!(currentUser && !currentUser.phone);
   const a = $("phoneNotice"); if (a) a.classList.toggle("hidden", !missing);
   const b = $("lockPhoneNotice"); if (b) b.classList.toggle("hidden", !missing);
+  const c = $("phoneNoticeApp"); if (c) c.classList.toggle("hidden", !missing);
 }
 /* Quản trị — Duyệt khách (mới ở v3.4). */
 function planLabel(p) { return p === "lifetime" ? "Trọn đời" : p === "pro" ? "Pro" : "Đã khóa"; }
 /* Dòng tài khoản đang đăng nhập (mới ở v3.8.7): hiện email + gói ngay dưới
    lời chào để ai cũng biết mình đang vào đúng tài khoản nào. */
 function renderAccountLine() {
-  const el = $("accountLine"); if (!el) return;
-  if (!currentUser || !currentUser.email) { el.textContent = ""; return; }
+  const els = [$("accountLine"), $("accountLineApp")].filter(Boolean);
+  if (!els.length) return;
+  if (!currentUser || !currentUser.email) { els.forEach((el) => { el.textContent = ""; }); return; }
   let goi;
   if (isAdmin || myPlan.plan === "lifetime") goi = "Trọn đời" + (isAdmin ? " · Quản trị" : "");
   else if (myPlan.is_pro) {
@@ -948,7 +1003,8 @@ function renderAccountLine() {
     goi = (myPlan.is_trial ? "Dùng thử Pro còn " : "Pro còn ") + days + " ngày" + until;
   } else goi = "Đã hết hạn dùng thử";
   if (myPlan.family_pro && !isAdmin) goi += " · cả gia đình cùng dùng";
-  el.textContent = currentUser.email + (currentUser.phone ? " · " + currentUser.phone : "") + " · " + goi;
+  const text = currentUser.email + (currentUser.phone ? " · " + currentUser.phone : "") + " · " + goi;
+  els.forEach((el) => { el.textContent = text; });
 }
 async function loadAdminUsers() {
   const box = $("adminCard"); if (!box || !isAdmin) return;
@@ -1435,6 +1491,176 @@ function rebuildMembers() {
     .concat(approvedMembers.map((m) => m.display_name))
     .concat(memberLabels.map((l) => l.name));
 }
+
+/* ===== Cố vấn tài chính — vay vốn (mới ở v3.8.9) =====
+   Tỉ lệ tham khảo: tổng tiền trả nợ mỗi tháng không quá 40% thu nhập.
+   Chỉ tham khảo — ngân hàng xét duyệt thật theo hồ sơ/tài sản bảo đảm. */
+function loanCalc(P, annualRatePct, years, method) {
+  const n = Math.round(years * 12);
+  const r = annualRatePct / 100 / 12;
+  let first, last, monthly, totalInterest;
+  if (method === "annuity") {
+    monthly = r > 0 ? (P * r) / (1 - Math.pow(1 + r, -n)) : P / n;
+    first = last = monthly;
+    totalInterest = monthly * n - P;
+  } else {
+    const principal = P / n;
+    first = principal + P * r;
+    last = principal + principal * r;
+    monthly = first; /* tháng đầu nặng nhất — lấy làm mốc khả năng trả */
+    totalInterest = (r * P * (n + 1)) / 2;
+  }
+  /* Lịch trả rút gọn theo năm */
+  const byYear = [];
+  let balance = P;
+  for (let y = 0; y < Math.ceil(n / 12); y++) {
+    let pay = 0, interest = 0, princ = 0;
+    for (let m = 0; m < 12 && y * 12 + m < n; m++) {
+      const i = balance * r;
+      let pr, pmt;
+      if (method === "annuity") { pmt = monthly; pr = pmt - i; }
+      else { pr = P / n; pmt = pr + i; }
+      pay += pmt; interest += i; princ += pr; balance -= pr;
+    }
+    byYear.push({ year: y + 1, pay, interest, principal: princ, balance: Math.max(0, balance) });
+  }
+  return { n, r, first, last, monthly, totalInterest, totalPay: P + totalInterest, byYear };
+}
+function loanMaxPrincipal(safeMonthly, annualRatePct, years, method) {
+  const n = Math.round(years * 12);
+  const r = annualRatePct / 100 / 12;
+  if (safeMonthly <= 0) return 0;
+  if (method === "annuity") return r > 0 ? (safeMonthly * (1 - Math.pow(1 + r, -n))) / r : safeMonthly * n;
+  return safeMonthly / (1 / n + r);
+}
+function loanYearsNeeded(P, safeMonthly, annualRatePct, method) {
+  for (let y = 1; y <= 35; y++) {
+    if (loanCalc(P, annualRatePct, y, method).monthly <= safeMonthly) return y;
+  }
+  return null;
+}
+function loanVerdict(income, essential, existingDebt, newMonthly) {
+  if (!income || income <= 0) return { level: "unknown", ratio: null, leftover: null };
+  const ratio = (existingDebt + newMonthly) / income;
+  const leftover = income - essential - existingDebt - newMonthly;
+  let level = "unsafe";
+  if (ratio <= 0.4 && leftover >= income * 0.1) level = "safe";
+  else if (ratio <= 0.5 && leftover >= 0) level = "careful";
+  return { level, ratio, leftover };
+}
+function bookMonthStats() {
+  const txs = (state && state.transactions) || [];
+  if (!txs.length) return null;
+  const months = {};
+  txs.forEach((t) => {
+    const mk = String(t.transaction_date || "").slice(0, 7);
+    if (!mk) return;
+    months[mk] = months[mk] || { thu: 0, chi: 0, byCat: {} };
+    if (t.type === "thu") months[mk].thu += Number(t.amount) || 0;
+    else { months[mk].chi += Number(t.amount) || 0; months[mk].byCat[t.category] = (months[mk].byCat[t.category] || 0) + (Number(t.amount) || 0); }
+  });
+  const keys = Object.keys(months).sort();
+  /* Tháng gần nhất có thu nhập; không có thì tháng gần nhất có dữ liệu */
+  let mk = [...keys].reverse().find((k) => months[k].thu > 0) || keys[keys.length - 1];
+  const m = months[mk];
+  const topCat = Object.entries(m.byCat).sort((a, b) => b[1] - a[1])[0] || null;
+  return { month: mk, thu: m.thu, chi: m.chi, topCat: topCat ? { name: topCat[0], amount: topCat[1] } : null };
+}
+function prefillLoanFromBook() {
+  const st = bookMonthStats();
+  const note = $("loanPrefillNote");
+  if (!st) { if (note) note.textContent = "Sổ chưa có số liệu — anh chị nhập thu nhập và chi tiêu thiết yếu ở trên để app đối chiếu khả năng trả."; return; }
+  if (!$("loanIncome").value && st.thu > 0) $("loanIncome").value = st.thu;
+  if (!$("loanEssential").value && st.chi > 0) $("loanEssential").value = st.chi;
+  if (note) note.textContent = "Đã lấy sẵn từ sổ tháng " + st.month.slice(5) + "/" + st.month.slice(0, 4) + ": thu " + fmt(st.thu) + ", chi " + fmt(st.chi) + " — anh chị sửa lại nếu chưa đúng.";
+}
+function renderLoanAdvice() {
+  const P = Number($("loanAmount").value) || 0;
+  const rate = Number($("loanRate").value) || 0;
+  const years = Number($("loanYears").value) || 0;
+  const method = $("loanMethod").value;
+  const income = Number($("loanIncome").value) || 0;
+  const essential = Number($("loanEssential").value) || 0;
+  const existingDebt = Number($("loanExistingDebt").value) || 0;
+  const savings = Number($("loanSavings").value) || 0;
+  const box = $("loanResult");
+  if (P <= 0 || years <= 0) { box.innerHTML = "<p style='color:#b91c1c'>Anh chị nhập số tiền muốn vay và thời hạn vay trước nhé.</p>"; return; }
+  const c = loanCalc(P, rate, years, method);
+  const v = loanVerdict(income, essential, existingDebt, c.monthly);
+  const safeMonthly = Math.max(0, income * 0.4 - existingDebt);
+  const maxP = income > 0 ? loanMaxPrincipal(safeMonthly, rate, years, method) : 0;
+  const reserveMonths = savings > 0 && (essential + existingDebt + c.monthly) > 0 ? savings / (essential + existingDebt + c.monthly) : null;
+  const verdictText = { safe: ["AN TOÀN", "#15803d"], careful: ["CÂN NHẮC KỸ", "#b45309"], unsafe: ["KHÔNG AN TOÀN", "#b91c1c"], unknown: ["CHƯA ĐỦ SỐ LIỆU", "#374151"] }[v.level];
+  let h = "";
+  h += `<div style="border:2px solid ${verdictText[1]}; border-radius:14px; padding:14px; background:#f8faf8">`;
+  h += `<p style="margin:0; font-size:18px"><b style="color:${verdictText[1]}">Kết luận: ${verdictText[0]}</b></p>`;
+  h += `<p>Vay <b>${fmt(P)}</b> trong ${years} năm, lãi ${rate}%/năm, ${method === "annuity" ? "trả đều mỗi tháng" : "gốc đều lãi giảm dần"}: `;
+  h += method === "annuity"
+    ? `mỗi tháng trả <b>${fmt(c.monthly)}</b>.`
+    : `tháng đầu trả <b>${fmt(c.first)}</b>, giảm dần tới tháng cuối <b>${fmt(c.last)}</b>.`;
+  h += ` Tổng lãi <b>${fmt(c.totalInterest)}</b>, tổng phải trả <b>${fmt(c.totalPay)}</b>.</p>`;
+  if (v.level === "unknown") {
+    h += `<p>Anh chị nhập thêm thu nhập mỗi tháng để app kết luận khả năng trả nhé. Mốc tham khảo: tổng trả nợ không quá khoảng 40% thu nhập.</p>`;
+  } else {
+    h += `<p>Tiền trả nợ chiếm <b>${Math.round(v.ratio * 100)}% thu nhập</b> (mốc an toàn tham khảo: không quá 40%). Sau chi tiêu thiết yếu và trả nợ, mỗi tháng còn lại <b>${fmt(v.leftover)}</b>.`;
+    if (reserveMonths !== null) h += ` Quỹ dự phòng đang có đủ khoảng <b>${reserveMonths.toFixed(1)} tháng</b> chi tiêu + trả nợ.`;
+    h += `</p>`;
+    h += `<p>Với thu nhập này, mức trả nợ an toàn mỗi tháng khoảng <b>${fmt(safeMonthly)}</b>, vay tối đa an toàn khoảng <b>${fmt(maxP)}</b> với lãi suất và thời hạn đã chọn.</p>`;
+  }
+  h += `</div>`;
+  /* Thử sức chịu đựng */
+  if (income > 0) {
+    const vDown = loanVerdict(income * 0.8, essential, existingDebt, c.monthly);
+    const cUp = loanCalc(P, rate + 2, years, method);
+    const vUp = loanVerdict(income, essential, existingDebt, cUp.monthly);
+    const lv = (x) => ({ safe: "vẫn an toàn", careful: "phải cân nhắc kỹ", unsafe: "không còn an toàn", unknown: "chưa rõ" })[x.level];
+    h += `<h3 style="margin:16px 0 6px">Thử sức chịu đựng</h3><ul style="margin:0; padding-left:20px">`;
+    h += `<li>Nếu thu nhập giảm 20% (còn ${fmt(income * 0.8)}/tháng): mỗi tháng còn lại ${fmt(vDown.leftover)} — ${lv(vDown)}.</li>`;
+    h += `<li>Nếu lãi suất tăng thêm 2 điểm % (lên ${rate + 2}%/năm): tiền trả tháng ${method === "annuity" ? "" : "đầu "}lên ${fmt(cUp.monthly)}, mỗi tháng còn lại ${fmt(vUp.leftover)} — ${lv(vUp)}.</li></ul>`;
+  }
+  /* Giải pháp khi chưa an toàn */
+  if (income > 0 && v.level !== "safe") {
+    h += `<h3 style="margin:16px 0 6px">Cách điều chỉnh để vay được an toàn</h3><ul style="margin:0; padding-left:20px">`;
+    if (maxP > 0 && maxP < P) h += `<li><b>Giảm số tiền vay xuống khoảng ${fmt(maxP)}</b> (tăng vốn tự có thêm ${fmt(P - maxP)}): tiền trả tháng về mức an toàn ${fmt(safeMonthly)}.</li>`;
+    const yNeed = safeMonthly > 0 ? loanYearsNeeded(P, safeMonthly, rate, method) : null;
+    if (yNeed && yNeed > years) {
+      const cLong = loanCalc(P, rate, yNeed, method);
+      h += `<li><b>Kéo dài thời hạn lên ${yNeed} năm</b>: tiền trả tháng ${method === "annuity" ? "" : "đầu "}còn ${fmt(cLong.monthly)}, nhưng tổng lãi tăng thêm ${fmt(cLong.totalInterest - c.totalInterest)}.</li>`;
+    } else if (!yNeed && safeMonthly > 0) {
+      const c35 = loanCalc(P, rate, 35, method);
+      h += `<li><b>Kéo dài thời hạn một mình chưa đủ:</b> kể cả vay 35 năm, tiền trả tháng ${method === "annuity" ? "" : "đầu "}vẫn ${fmt(c35.monthly)}, cao hơn mức an toàn ${fmt(safeMonthly)} — cần kết hợp giảm số tiền vay hoặc tăng thu nhập.</li>`;
+    }
+    const needCut = Math.max(0, c.monthly - safeMonthly);
+    const st = bookMonthStats();
+    if (needCut > 0) {
+      h += `<li><b>Điều tiết chi tiêu:</b> cần giảm khoảng <b>${fmt(needCut)}/tháng</b> để tiền trả nợ về mức an toàn.`;
+      if (st && st.topCat) h += ` Nhóm chi lớn nhất tháng gần đây trong sổ là <b>${esc(st.topCat.name)}</b> (${fmt(st.topCat.amount)}) — xem lại nhóm này trước.`;
+      h += `</li>`;
+    }
+    if (reserveMonths !== null && reserveMonths < 3) h += `<li><b>Lùi thời điểm vay để tích lũy thêm:</b> quỹ dự phòng hiện đủ khoảng ${reserveMonths.toFixed(1)} tháng, nên để dành đủ ít nhất 3 tháng chi tiêu + trả nợ (khoảng ${fmt((essential + existingDebt + c.monthly) * 3)}) rồi hãy vay.</li>`;
+    h += `</ul>`;
+  }
+  /* Lịch trả theo năm */
+  h += `<h3 style="margin:16px 0 6px">Lịch trả rút gọn theo năm</h3><div style="overflow-x:auto"><table><thead><tr><th>Năm</th><th>Trả trong năm</th><th>Trong đó lãi</th><th>Còn nợ cuối năm</th></tr></thead><tbody>`;
+  h += c.byYear.map((y) => `<tr><td>${y.year}</td><td>${fmt(y.pay)}</td><td>${fmt(y.interest)}</td><td>${fmt(y.balance)}</td></tr>`).join("");
+  h += `</tbody></table></div>`;
+  const zaloText = "Em chào anh, em muốn tư vấn vay vốn. Em định vay " + fmt(P) + " trong " + years + " năm, lãi suất dự kiến " + rate + "%/năm (" + (method === "annuity" ? "trả đều mỗi tháng" : "gốc đều lãi giảm dần") + "), app tính tiền trả tháng " + fmt(c.monthly) + (income > 0 ? ", thu nhập của em khoảng " + fmt(income) + "/tháng" : "") + "." + (currentUser && currentUser.email ? " Email đăng ký: " + currentUser.email + "." : "") + (currentUser && currentUser.phone ? " Số điện thoại: " + currentUser.phone + "." : "") + " Anh tư vấn giúp em phương án vay an toàn nhé.";
+  h += `<p class="muted" style="margin-top:14px">Muốn anh xem hồ sơ và tư vấn phương án vay thật, nhắn Zalo kèm số liệu vừa tính:</p>`;
+  h += `<p id="loanZaloText" style="background:#fff; border:1px solid #dbe4db; border-radius:10px; padding:10px; word-break:break-word">${esc(zaloText)}</p>`;
+  h += `<div class="flex"><button type="button" id="loanZaloBtn">Chép lời nhắn + Nhắn Zalo tư vấn vay vốn</button><button type="button" id="loanCopyBtn" class="secondary">Chỉ sao chép lời nhắn</button></div>`;
+  h += `<p class="muted small" style="margin-top:10px">Một sản phẩm của Xuân Đoàn AI · Zalo 0909 889 678. Số liệu trên là tham khảo để anh chị cân nhắc, quyết định vay và điều kiện thật thuộc ngân hàng và người vay.</p>`;
+  box.innerHTML = h;
+  $("loanZaloBtn").addEventListener("click", async () => {
+    const ok = await copyText($("loanZaloText").textContent);
+    toast(ok ? "Đã chép lời nhắn — mở Zalo, dán vào và gửi nhé." : "Chưa chép được tự động — anh chị chép lời nhắn ở trên rồi gửi qua Zalo nhé.");
+    window.open("https://zalo.me/0909889678", "_blank", "noopener");
+  });
+  $("loanCopyBtn").addEventListener("click", async () => {
+    const ok = await copyText($("loanZaloText").textContent);
+    toast(ok ? "Đã sao chép lời nhắn." : "Chưa sao chép được — anh chị bôi đen lời nhắn ở trên để chép nhé.");
+  });
+}
+
 async function loadState() {
   if (!currentFamily) return;
   const id = currentFamily.id;
@@ -1469,6 +1695,7 @@ async function loadState() {
   $("setGoal").value = state.settings.savingsGoal || "";
   $("setOpening").value = state.settings.openingBalance || "";
   fillCategorySelects(); fillMemberSelects(); renderCustomCats(); renderMemberManage(); paintTxType();
+  prefillLoanFromBook();
   applyViewerRestrictions();
   renderAll();
 }
@@ -1499,7 +1726,7 @@ function switchAuthTab(which) {
   $("registerForm").classList.toggle("hidden", which !== "register");
   $("authMsg").textContent = "";
 }
-async function enterFamilyScreen() {
+async function enterFamilyScreen(autoEnter) {
   /* Luật khóa hẳn (mới ở v3.6): hết dùng thử mà không mua thì không vào
      được màn hình chọn gia đình nữa — hiện màn hình khóa thay cho mọi thứ.
      Quản trị viên không bao giờ bị khóa. */
@@ -1518,7 +1745,7 @@ async function enterFamilyScreen() {
   renderAccountLine();
   /* Vừa đăng ký xong thì hiện hộp báo nhắn Zalo 1 lần duy nhất.
      Nếu lúc bấm gói đã chọn Pro/Trọn đời thì hộp báo ghi rõ đúng gói đó. */
-  if (justRegistered) {
+  if (justRegistered && !(autoEnter !== false && familiesCache.length === 1)) {
     justRegistered = false;
     const n = $("registerNotice");
     if (n) {
@@ -1542,6 +1769,12 @@ async function enterFamilyScreen() {
     upBtn.classList.toggle("hidden", myPlan.plan === "lifetime" || isAdmin);
   }
   if (myPlan.plan === "lifetime" || isAdmin) { const pb = $("payBox"); if (pb) pb.classList.add("hidden"); }
+  /* Đăng nhập/đăng ký xong dùng ngay (v3.8.9): chỉ có 1 sổ thì vào thẳng
+     sổ đó, không dừng ở màn chọn gia đình. Nhiều sổ mới ở lại để chọn.
+     Bấm "Đổi sổ / gia đình" hoặc logo thì vào màn chọn thủ công. */
+  if (autoEnter !== false && familiesCache.length === 1) {
+    await enterFamily(familiesCache[0]);
+  }
 }
 /* Màn hình khóa (mới ở v3.6): hiện thay cho mọi màn hình khi tài khoản bị
    khóa hẳn. Nút "kiểm tra lại" để khách vừa được anh duyệt thì bấm là vào
@@ -1613,6 +1846,23 @@ async function enterFamily(f) {
   currentFamily = f;
   editingTxId = null; showLimit = 50;
   showScreen("app");
+  renderPhoneNotice();
+  renderAccountLine();
+  const ab = $("adminBtnApp"); if (ab) ab.classList.toggle("hidden", !isAdmin);
+  const ic = $("inviteCodeInBook"); if (ic) ic.textContent = f.invite_code || "—";
+  if (justRegistered) {
+    justRegistered = false;
+    const n = $("registerNoticeApp");
+    if (n) {
+      if (pendingPlan === "pro" || pendingPlan === "lifetime") {
+        const isLifetime = pendingPlan === "lifetime";
+        $("registerNoticeAppTitle").textContent = "Đăng ký thành công — Gói " + (isLifetime ? "Trọn đời (499.000đ)" : "Pro (99.000đ/năm)");
+        $("registerNoticeAppText").textContent = "Sổ của bạn đã sẵn sàng, đang dùng thử Pro miễn phí 7 ngày đủ mọi tính năng. Để mua gói " + (isLifetime ? "Trọn đời" : "Pro") + ", chuyển khoản rồi nhắn Zalo 0909 889 678 báo chuyển khoản — anh duyệt là dùng được ngay. Bấm Ghi thu / Ghi chi để ghi khoản đầu tiên.";
+      }
+      n.classList.remove("hidden");
+    }
+    pendingPlan = null;
+  }
   $("familyBarName").textContent = f.name;
   $("familyBarCode").textContent = "Mã mời: " + (f.invite_code || "—");
   $("familyBarRole").textContent = "Vai trò: " + (ROLE_LABEL[f.role] || f.role || "");
@@ -1644,8 +1894,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!currentUser) return;
     if (myPlan.locked && !isAdmin) { showLockScreen(); return; }
     currentFamily = null; myRole = null;
-    showScreen("family");
-    await loadFamilies();
+    await enterFamilyScreen(false);
   };
   $("brandHome").addEventListener("click", goHome);
   $("brandHome").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goHome(); } });
@@ -1842,6 +2091,25 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
   bindPhoneForm("phoneForm", "phoneInput", "phoneMsg");
+  bindPhoneForm("phoneFormApp", "phoneInputApp", "phoneMsgApp");
+  const goRecord = (type) => {
+    $("txType").value = type;
+    if (typeof fillCategorySelects === "function") fillCategorySelects();
+    paintTxType();
+    $("addCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => { const a = $("txAmount"); if (a) a.focus({ preventScroll: true }); }, 450);
+  };
+  $("bigThuBtn").addEventListener("click", () => goRecord("thu"));
+  $("bigChiBtn").addEventListener("click", () => goRecord("chi"));
+  $("registerZaloBtnApp").addEventListener("click", () => window.open("https://zalo.me/0909889678", "_blank", "noopener"));
+  $("registerNoticeAppClose").addEventListener("click", () => $("registerNoticeApp").classList.add("hidden"));
+  $("copyInviteInBookBtn").addEventListener("click", async () => {
+    const code = $("inviteCodeInBook").textContent.trim();
+    const ok = await copyText(code);
+    toast(ok ? "Đã sao chép mã mời " + code + " — gửi cho người nhà nhé." : "Mã mời của sổ là " + code);
+  });
+  $("adminBtnApp").addEventListener("click", async () => { await enterFamilyScreen(false); const c = $("adminCard"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  $("loanCalcBtn").addEventListener("click", renderLoanAdvice);
   bindPhoneForm("lockPhoneForm", "lockPhoneInput", "lockPhoneMsg");
   $("adminResetCopyBtn").addEventListener("click", async () => {
     const ok = await copyText($("adminResetPassword").textContent);
@@ -1852,7 +2120,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("adminReloadBtn").addEventListener("click", loadAdminUsers);
   $("adminSearch").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); loadAdminUsers(); } });
   $("refreshFamiliesBtn").addEventListener("click", async () => { await loadFamilies(); toast("Đã tải lại danh sách."); });
-  $("switchFamilyBtn").addEventListener("click", async () => { if (myPlan.locked && !isAdmin) { showLockScreen(); return; } currentFamily = null; myRole = null; showScreen("family"); await loadFamilies(); });
+  $("switchFamilyBtn").addEventListener("click", async () => { currentFamily = null; myRole = null; await enterFamilyScreen(false); });
   $("createFamilyForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = $("newFamilyName").value.trim(); if (!name) return;

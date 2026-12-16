@@ -314,8 +314,12 @@ async function register(env, request) {
     .run();
 
   const user = { id, email, display_name: displayName, phone };
+  // Đăng ký xong dùng ngay (v3.8.9, anh Đoàn chốt 16/12/2026): tự tạo sổ
+  // cá nhân "Sổ của <tên>", người đăng ký là Chủ hộ — không bắt tạo gia
+  // đình. Muốn cả nhà dùng chung thì mời thêm bằng mã mời sau.
+  const family = await ensurePersonalBook(env, user);
   const token = await createSession(env, id);
-  return json({ user }, 201, { "Set-Cookie": sessionCookieHeader(token, request) });
+  return json({ user, family }, 201, { "Set-Cookie": sessionCookieHeader(token, request) });
 }
 
 async function login(env, request) {
@@ -636,7 +640,43 @@ async function adminRevoke(env, request) {
 
 // ==================== Families ====================
 
+/** Sổ cá nhân mặc định (v3.8.9): tài khoản chưa thuộc sổ/gia đình nào thì
+ *  tự tạo "Sổ của <tên>" với mình là Chủ hộ để vào ghi thu chi ngay.
+ *  Đã có sổ rồi thì giữ nguyên, không tạo thêm, dữ liệu cũ không mất. */
+async function ensurePersonalBook(env, user) {
+  const existing = await env.DB.prepare(
+    `SELECT f.id, f.name, f.invite_code, f.savings_goal, f.opening_balance, fm.role
+     FROM families f JOIN family_members fm ON fm.family_id = f.id
+     WHERE fm.user_id = ? AND fm.status = 'approved' ORDER BY f.created_at LIMIT 1`,
+  ).bind(user.id).first();
+  if (existing) return existing;
+  const name = "Sổ của " + (user.display_name || "mình");
+  const id = crypto.randomUUID();
+  const now = new Date().toISOString();
+  let inviteCode = null;
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const code = genInviteCode();
+    try {
+      await env.DB.prepare(
+        "INSERT INTO families (id, name, invite_code, savings_goal, opening_balance, created_by, created_at) VALUES (?, ?, ?, 0, 0, ?, ?)",
+      ).bind(id, name, code, user.id, now).run();
+      inviteCode = code;
+      break;
+    } catch (e) {
+      if (!/UNIQUE constraint failed: families.invite_code/.test(String(e && e.message))) throw e;
+    }
+  }
+  if (!inviteCode) throw new Error("Không tạo được mã mời cho sổ cá nhân.");
+  await env.DB.prepare(
+    "INSERT INTO family_members (family_id, user_id, role, status) VALUES (?, ?, 'owner', 'approved')",
+  ).bind(id, user.id).run();
+  return { id, name, invite_code: inviteCode, savings_goal: 0, opening_balance: 0, role: "owner" };
+}
+
 async function listFamilies(env, user) {
+  // Tài khoản cũ chưa tham gia gia đình nào (vd Thái Sơn) đăng nhập lại
+  // cũng tự có sổ cá nhân, không kẹt ở màn chọn gia đình (v3.8.9).
+  await ensurePersonalBook(env, user);
   const rows = await env.DB.prepare(
     `SELECT f.id, f.name, f.invite_code, f.savings_goal, f.opening_balance, fm.role,
             (SELECT COUNT(*) FROM family_members fm2 WHERE fm2.family_id = f.id AND fm2.status = 'approved') AS member_count
