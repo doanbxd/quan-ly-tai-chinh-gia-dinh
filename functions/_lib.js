@@ -23,11 +23,42 @@ export const DEFAULT_CATEGORIES = {
 
 // ---------- JSON / lỗi ----------
 
+/** Headers bảo mật gắn mọi phản hồi API (v3.9.11). Trang tĩnh dùng
+ *  public/_headers cùng bộ này. App không dùng GA4/thư viện ngoài nên
+ *  CSP chặt được: chỉ tài nguyên cùng tên miền + script/style nội tuyến
+ *  sẵn có trong index.html. frame-ancestors 'none' chống nhúng lừa đảo. */
+export const SECURITY_HEADERS = {
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+  "Content-Security-Policy":
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+  "X-Frame-Options": "DENY",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "Cross-Origin-Resource-Policy": "same-origin",
+  "Cache-Control": "no-store",
+};
+
 export function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", ...extraHeaders },
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      ...SECURITY_HEADERS,
+      ...extraHeaders,
+    },
   });
+}
+
+/** Mật khẩu mới tối thiểu 8 ký tự (v3.9.11, anh Đoàn duyệt 17/12/2026).
+ *  Tài khoản cũ mật khẩu ngắn vẫn đăng nhập được, chỉ bị nhắc đổi.
+ *  Trần 128 ký tự chống gửi chuỗi khổng lồ làm nặng máy chủ. */
+export const MIN_PASSWORD_LENGTH = 8;
+export const MAX_PASSWORD_LENGTH = 128;
+export const PASSWORD_TOO_SHORT_MSG = "Mật khẩu phải có ít nhất 8 ký tự.";
+export function isValidNewPassword(pw) {
+  return typeof pw === "string" && pw.length >= MIN_PASSWORD_LENGTH && pw.length <= MAX_PASSWORD_LENGTH;
 }
 
 export function err(message, status = 400) {
@@ -52,14 +83,23 @@ export function sessionCookieHeader(token, request) {
   return `${SESSION_COOKIE}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${SESSION_MAX_AGE}${secure}`;
 }
 
-export function clearSessionCookieHeader() {
-  return `${SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`;
+export function clearSessionCookieHeader(request) {
+  const secure =
+    request && new URL(request.url).protocol === "https:" ? "; Secure" : "";
+  return `${SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure}`;
 }
 
 function newSessionToken() {
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
   return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Băm SHA-256 dạng hex (v3.9.11): máy chủ chỉ lưu BĂM của token phiên,
+ *  mã dự phòng 2FA... Lộ cơ sở dữ liệu cũng không dùng lại được token. */
+export async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export async function createSession(env, userId) {
@@ -69,7 +109,7 @@ export async function createSession(env, userId) {
   await env.DB.prepare(
     "INSERT INTO sessions (token, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)",
   )
-    .bind(token, userId, expires.toISOString(), now.toISOString())
+    .bind(await sha256Hex(token), userId, expires.toISOString(), now.toISOString())
     .run();
   return token;
 }
@@ -77,14 +117,31 @@ export async function createSession(env, userId) {
 export async function getUserFromRequest(env, request) {
   const token = parseCookies(request)[SESSION_COOKIE];
   if (!token) return null;
-  const row = await env.DB.prepare(
+  const hashed = await sha256Hex(token);
+  let row = await env.DB.prepare(
     "SELECT user_id, expires_at FROM sessions WHERE token = ?",
   )
-    .bind(token)
+    .bind(hashed)
     .first();
+  if (!row) {
+    // Phiên tạo trước v3.9.11 còn lưu token thô: nhận diện rồi chuyển
+    // sang băm ngay tại chỗ, khách không bị đăng xuất khi nâng cấp.
+    row = await env.DB.prepare(
+      "SELECT user_id, expires_at FROM sessions WHERE token = ?",
+    )
+      .bind(token)
+      .first();
+    if (row) {
+      await env.DB.prepare("UPDATE sessions SET token = ? WHERE token = ?")
+        .bind(hashed, token)
+        .run();
+    }
+  }
   if (!row) return null;
   if (new Date(row.expires_at).getTime() <= Date.now()) {
-    await env.DB.prepare("DELETE FROM sessions WHERE token = ?").bind(token).run();
+    await env.DB.prepare("DELETE FROM sessions WHERE token IN (?, ?)")
+      .bind(hashed, token)
+      .run();
     return null;
   }
   const user = await env.DB.prepare(
@@ -98,7 +155,9 @@ export async function getUserFromRequest(env, request) {
 export async function deleteSession(env, request) {
   const token = parseCookies(request)[SESSION_COOKIE];
   if (token) {
-    await env.DB.prepare("DELETE FROM sessions WHERE token = ?").bind(token).run();
+    await env.DB.prepare("DELETE FROM sessions WHERE token IN (?, ?)")
+      .bind(await sha256Hex(token), token)
+      .run();
   }
 }
 
@@ -108,8 +167,8 @@ export function currentSessionToken(request) {
 
 export async function deleteOtherSessions(env, userId, keepToken) {
   if (keepToken) {
-    await env.DB.prepare("DELETE FROM sessions WHERE user_id = ? AND token != ?")
-      .bind(userId, keepToken)
+    await env.DB.prepare("DELETE FROM sessions WHERE user_id = ? AND token NOT IN (?, ?)")
+      .bind(userId, await sha256Hex(keepToken), keepToken)
       .run();
   } else {
     await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(userId).run();
@@ -478,9 +537,17 @@ export async function getCategories(env, familyId) {
 
 export function genInviteCode() {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  const bytes = new Uint8Array(8);
-  crypto.getRandomValues(bytes);
-  return [...bytes].map((b) => chars[b % chars.length]).join("");
+  // Loại bỏ lệch modulo: chỉ nhận byte < 252 (= 36*7) để mọi ký tự
+  // có xác suất như nhau.
+  let out = "";
+  while (out.length < 8) {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    for (const b of bytes) {
+      if (b < 252 && out.length < 8) out += chars[b % chars.length];
+    }
+  }
+  return out;
 }
 
 export function publicUser(user) {
@@ -545,4 +612,365 @@ export function publicTransaction(row) {
     content: row.content,
     created_at: row.created_at,
   };
+}
+
+// ---------- Nâng cấp bảo mật v3.9.11 (17/12/2026) ----------
+// Token deploy không có quyền D1 nên app tự tạo bảng/cột còn thiếu khi
+// chạy (như ensurePhoneColumn ở v3.8.8). Migration 0005_security.sql ghi
+// cùng schema để sau này chạy wrangler d1 migrations apply cũng khớp.
+
+let securitySchemaReady = null;
+export function ensureSecuritySchema(env) {
+  if (!securitySchemaReady) {
+    securitySchemaReady = (async () => {
+      const info = await env.DB.prepare("PRAGMA table_info(users)").all();
+      const cols = (info.results || []).map((r) => r.name);
+      if (!cols.includes("weak_password")) {
+        try {
+          await env.DB.prepare(
+            "ALTER TABLE users ADD COLUMN weak_password INTEGER NOT NULL DEFAULT 0",
+          ).run();
+        } catch (e) {
+          const again = await env.DB.prepare("PRAGMA table_info(users)").all();
+          if (!(again.results || []).some((r) => r.name === "weak_password")) throw e;
+        }
+      }
+      await env.DB.batch([
+        env.DB.prepare(
+          `CREATE TABLE IF NOT EXISTS rate_limits (
+             key TEXT PRIMARY KEY, hit_count INTEGER NOT NULL DEFAULT 0,
+             window_start TEXT NOT NULL, locked_until TEXT)`,
+        ),
+        env.DB.prepare(
+          `CREATE TABLE IF NOT EXISTS audit_log (
+             id TEXT PRIMARY KEY, user_id TEXT, email TEXT, action TEXT NOT NULL,
+             detail TEXT, ip TEXT, created_at TEXT NOT NULL)`,
+        ),
+        env.DB.prepare(
+          "CREATE INDEX IF NOT EXISTS idx_audit_log_created ON audit_log (created_at DESC)",
+        ),
+        env.DB.prepare(
+          `CREATE TABLE IF NOT EXISTS user_totp (
+             user_id TEXT PRIMARY KEY, secret TEXT NOT NULL,
+             enabled INTEGER NOT NULL DEFAULT 0, last_used_step INTEGER NOT NULL DEFAULT 0,
+             created_at TEXT NOT NULL, confirmed_at TEXT)`,
+        ),
+        env.DB.prepare(
+          `CREATE TABLE IF NOT EXISTS totp_recovery_codes (
+             id TEXT PRIMARY KEY, user_id TEXT NOT NULL, code_hash TEXT NOT NULL,
+             used_at TEXT, created_at TEXT NOT NULL)`,
+        ),
+        env.DB.prepare(
+          `CREATE TABLE IF NOT EXISTS totp_pending (
+             token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL,
+             attempts INTEGER NOT NULL DEFAULT 0, expires_at TEXT NOT NULL,
+             created_at TEXT NOT NULL)`,
+        ),
+        env.DB.prepare(
+          `CREATE TABLE IF NOT EXISTS backups (
+             id TEXT PRIMARY KEY, created_at TEXT NOT NULL, source TEXT NOT NULL,
+             row_counts TEXT NOT NULL, total_rows INTEGER NOT NULL,
+             size_bytes INTEGER NOT NULL, chunk_count INTEGER NOT NULL)`,
+        ),
+        env.DB.prepare(
+          `CREATE TABLE IF NOT EXISTS backup_chunks (
+             backup_id TEXT NOT NULL, idx INTEGER NOT NULL, data TEXT NOT NULL,
+             PRIMARY KEY (backup_id, idx))`,
+        ),
+      ]);
+      try {
+        await env.DB.prepare(
+          "INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0005_security.sql')",
+        ).run();
+      } catch (e) { /* DB chưa có bảng d1_migrations thì thôi */ }
+    })().catch((e) => { securitySchemaReady = null; throw e; });
+  }
+  return securitySchemaReady;
+}
+
+/** Địa chỉ IP khách qua Cloudflare (CF-Connecting-IP do Cloudflare đặt,
+ *  khách không giả được). Chạy local không có thì dùng X-Forwarded-For. */
+export function clientIp(request) {
+  const cf = request.headers.get("CF-Connecting-IP");
+  if (cf) return cf.trim();
+  const xff = request.headers.get("X-Forwarded-For");
+  if (xff) return xff.split(",")[0].trim();
+  return "unknown";
+}
+
+/** Giới hạn theo IP/khóa tùy ý: quá max lần trong cửa sổ thì khóa tạm.
+ *  Trả số phút còn khóa (>0) hoặc 0. Dùng cho đăng nhập sai theo IP,
+ *  đăng ký, quên mật khẩu, dò mã mời. */
+export async function rateLockRemainingMinutes(env, key) {
+  const row = await env.DB.prepare("SELECT locked_until FROM rate_limits WHERE key = ?")
+    .bind(key)
+    .first();
+  if (!row || !row.locked_until) return 0;
+  const remain = new Date(row.locked_until).getTime() - Date.now();
+  return remain > 0 ? Math.ceil(remain / 60000) : 0;
+}
+
+export async function recordRateHit(env, key, maxHits, windowMs, lockMs) {
+  const now = new Date();
+  const row = await env.DB.prepare(
+    "SELECT hit_count, window_start FROM rate_limits WHERE key = ?",
+  )
+    .bind(key)
+    .first();
+  if (!row || now.getTime() - new Date(row.window_start).getTime() > windowMs) {
+    await env.DB.prepare(
+      `INSERT INTO rate_limits (key, hit_count, window_start, locked_until) VALUES (?, 1, ?, NULL)
+       ON CONFLICT(key) DO UPDATE SET hit_count = 1, window_start = excluded.window_start, locked_until = NULL`,
+    )
+      .bind(key, now.toISOString())
+      .run();
+    return { hits: 1, lockedMinutes: 0 };
+  }
+  const hits = (row.hit_count || 0) + 1;
+  if (hits >= maxHits) {
+    const lockedUntil = new Date(now.getTime() + lockMs).toISOString();
+    await env.DB.prepare(
+      "UPDATE rate_limits SET hit_count = ?, locked_until = ? WHERE key = ?",
+    )
+      .bind(hits, lockedUntil, key)
+      .run();
+    return { hits, lockedMinutes: Math.ceil(lockMs / 60000) };
+  }
+  await env.DB.prepare("UPDATE rate_limits SET hit_count = ? WHERE key = ?")
+    .bind(hits, key)
+    .run();
+  return { hits, lockedMinutes: 0 };
+}
+
+/** Nhật ký đăng nhập/quản trị tối thiểu để truy vết (v3.9.11).
+ *  Tuyệt đối không ghi mật khẩu/token/mã 2FA vào đây. Lỗi ghi nhật ký
+ *  không được làm hỏng luồng chính. */
+export async function logAudit(env, request, { userId = null, email = null, action, detail = null }) {
+  try {
+    await env.DB.prepare(
+      "INSERT INTO audit_log (id, user_id, email, action, detail, ip, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    )
+      .bind(
+        crypto.randomUUID(),
+        userId,
+        email,
+        action,
+        detail ? String(detail).slice(0, 300) : null,
+        request ? clientIp(request) : null,
+        new Date().toISOString(),
+      )
+      .run();
+  } catch (e) {
+    console.error("audit log failed:", e && e.message);
+  }
+}
+
+// ---------- 2FA TOTP tự chứa (v3.9.11, RFC 6238) ----------
+// Mặc định CHƯA bật với mọi tài khoản. Người dùng tự vào cài, nhập đúng
+// mã đầu tiên mới bật bắt buộc khi đăng nhập. Không tự khóa ai.
+
+const BASE32_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+export function base32Encode(bytes) {
+  let bits = 0, value = 0, out = "";
+  for (const b of bytes) {
+    value = (value << 8) | b;
+    bits += 8;
+    while (bits >= 5) {
+      out += BASE32_CHARS[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  }
+  if (bits > 0) out += BASE32_CHARS[(value << (5 - bits)) & 31];
+  return out;
+}
+export function base32Decode(str) {
+  const clean = String(str).toUpperCase().replace(/[^A-Z2-7]/g, "");
+  let bits = 0, value = 0;
+  const out = [];
+  for (const ch of clean) {
+    value = (value << 5) | BASE32_CHARS.indexOf(ch);
+    bits += 5;
+    if (bits >= 8) {
+      out.push((value >>> (bits - 8)) & 255);
+      bits -= 8;
+    }
+  }
+  return new Uint8Array(out);
+}
+
+export function genTotpSecret() {
+  const bytes = new Uint8Array(20); // 160 bit
+  crypto.getRandomValues(bytes);
+  return base32Encode(bytes);
+}
+
+async function totpCodeAtStep(secretBase32, step) {
+  const key = await crypto.subtle.importKey(
+    "raw", base32Decode(secretBase32), { name: "HMAC", hash: "SHA-1" }, false, ["sign"],
+  );
+  const msg = new ArrayBuffer(8);
+  const view = new DataView(msg);
+  view.setUint32(0, Math.floor(step / 4294967296));
+  view.setUint32(4, step >>> 0);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, msg));
+  const offset = sig[sig.length - 1] & 0x0f;
+  const code =
+    (((sig[offset] & 0x7f) << 24) | (sig[offset + 1] << 16) |
+      (sig[offset + 2] << 8) | sig[offset + 3]) % 1000000;
+  return String(code).padStart(6, "0");
+}
+
+/** Kiểm mã TOTP, lệch giờ cho phép ±1 bước 30 giây. Trả bước khớp
+ *  (để chống dùng lại cùng mã) hoặc -1 nếu sai. */
+export async function verifyTotpCode(secretBase32, code) {
+  const clean = String(code || "").replace(/\s/g, "");
+  if (!/^\d{6}$/.test(clean)) return -1;
+  const step = Math.floor(Date.now() / 30000);
+  for (const s of [step, step - 1, step + 1]) {
+    if ((await totpCodeAtStep(secretBase32, s)) === clean) return s;
+  }
+  return -1;
+}
+
+/** Mã hóa khóa bí mật TOTP bằng AES-GCM với khóa ở biến bí mật
+ *  TOTP_ENC_KEY của Pages (không nằm trong mã nguồn/cơ sở dữ liệu).
+ *  Chưa đặt biến đó thì lưu dạng "plain:" để app vẫn chạy — báo cáo
+ *  ghi rõ trạng thái này. */
+async function totpEncKey(env) {
+  const raw = typeof env.TOTP_ENC_KEY === "string" ? env.TOTP_ENC_KEY.trim() : "";
+  if (!raw) return null;
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+  return crypto.subtle.importKey("raw", digest, { name: "AES-GCM" }, false, [
+    "encrypt", "decrypt",
+  ]);
+}
+export async function storeTotpSecret(env, secretBase32) {
+  const key = await totpEncKey(env);
+  if (!key) return "plain:" + secretBase32;
+  const iv = new Uint8Array(12);
+  crypto.getRandomValues(iv);
+  const cipher = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv }, key, new TextEncoder().encode(secretBase32),
+  );
+  return "enc:" + b64encode(iv) + ":" + b64encode(new Uint8Array(cipher));
+}
+export async function readTotpSecret(env, stored) {
+  if (!stored) return null;
+  if (stored.startsWith("plain:")) return stored.slice(6);
+  if (stored.startsWith("enc:")) {
+    const key = await totpEncKey(env);
+    if (!key) return null;
+    try {
+      const [, ivB64, dataB64] = stored.split(":");
+      const plain = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: b64decode(ivB64) }, key, b64decode(dataB64),
+      );
+      return new TextDecoder().decode(plain);
+    } catch {
+      return null;
+    }
+  }
+  return stored; // dữ liệu cũ không tiền tố
+}
+
+/** 8 mã dự phòng dùng 1 lần, dạng XXXX-XXXX-XXXX, chỉ hiện 1 lần khi
+ *  cài 2FA. Máy chủ chỉ lưu băm SHA-256 của mã đã chuẩn hóa. */
+export function genRecoveryCodes() {
+  const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // bỏ ký tự dễ nhầm
+  const codes = [];
+  for (let i = 0; i < 8; i++) {
+    let raw = "";
+    while (raw.length < 12) {
+      const bytes = new Uint8Array(24);
+      crypto.getRandomValues(bytes);
+      for (const b of bytes) {
+        if (b < 248 && raw.length < 12) raw += chars[b % chars.length];
+      }
+    }
+    codes.push(raw.slice(0, 4) + "-" + raw.slice(4, 8) + "-" + raw.slice(8, 12));
+  }
+  return codes;
+}
+export function normalizeRecoveryCode(code) {
+  return String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
+// ---------- Sao lưu tự động D1 (v3.9.11) ----------
+// Xuất toàn bộ bảng dữ liệu thành JSON, cắt mảnh 400.000 ký tự lưu vào
+// chính D1 (bảng backups/backup_chunks, không công khai — chỉ Quản trị
+// xem/tải được). Worker cron qltc-backup chạy mỗi ngày; Quản trị cũng
+// bấm "Sao lưu ngay" được. Giữ 14 bản gần nhất. Không sao lưu phiên
+// đăng nhập/bộ đếm giới hạn (không cần khôi phục, tránh giữ token thừa).
+
+export const BACKUP_KEEP = 14;
+export const BACKUP_TABLES = [
+  "users", "families", "family_members", "join_requests", "transactions",
+  "budgets", "recurring_items", "custom_categories", "member_labels",
+  "user_totp", "totp_recovery_codes", "audit_log",
+];
+
+export async function runBackup(env, source) {
+  const data = { app: "quan-ly-tai-chinh-gia-dinh", version: "3.9.11", created_at: new Date().toISOString(), tables: {} };
+  const rowCounts = {};
+  let total = 0;
+  for (const table of BACKUP_TABLES) {
+    const rows = await env.DB.prepare(`SELECT * FROM ${table}`).all();
+    data.tables[table] = rows.results || [];
+    rowCounts[table] = data.tables[table].length;
+    total += rowCounts[table];
+  }
+  const jsonText = JSON.stringify(data);
+  const id = crypto.randomUUID();
+  const chunkSize = 400000;
+  const chunks = [];
+  for (let i = 0; i < jsonText.length; i += chunkSize) chunks.push(jsonText.slice(i, i + chunkSize));
+  const stmts = [
+    env.DB.prepare(
+      "INSERT INTO backups (id, created_at, source, row_counts, total_rows, size_bytes, chunk_count) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    ).bind(id, data.created_at, source, JSON.stringify(rowCounts), total, jsonText.length, chunks.length),
+    ...chunks.map((c, idx) =>
+      env.DB.prepare("INSERT INTO backup_chunks (backup_id, idx, data) VALUES (?, ?, ?)").bind(id, idx, c),
+    ),
+  ];
+  await env.DB.batch(stmts);
+  // Giữ BACKUP_KEEP bản gần nhất, xóa bản cũ hơn.
+  const old = await env.DB.prepare(
+    "SELECT id FROM backups ORDER BY created_at DESC LIMIT -1 OFFSET ?",
+  )
+    .bind(BACKUP_KEEP)
+    .all();
+  for (const r of old.results || []) {
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM backup_chunks WHERE backup_id = ?").bind(r.id),
+      env.DB.prepare("DELETE FROM backups WHERE id = ?").bind(r.id),
+    ]);
+  }
+  return { id, created_at: data.created_at, row_counts: rowCounts, total_rows: total, size_bytes: jsonText.length };
+}
+
+export async function listBackups(env) {
+  const rows = await env.DB.prepare(
+    "SELECT id, created_at, source, row_counts, total_rows, size_bytes FROM backups ORDER BY created_at DESC LIMIT 20",
+  ).all();
+  return (rows.results || []).map((r) => ({
+    id: r.id,
+    created_at: r.created_at,
+    source: r.source,
+    row_counts: JSON.parse(r.row_counts || "{}"),
+    total_rows: r.total_rows,
+    size_bytes: r.size_bytes,
+  }));
+}
+
+export async function getBackupJson(env, backupId) {
+  const meta = await env.DB.prepare("SELECT id, created_at FROM backups WHERE id = ?")
+    .bind(backupId)
+    .first();
+  if (!meta) return null;
+  const chunks = await env.DB.prepare(
+    "SELECT data FROM backup_chunks WHERE backup_id = ? ORDER BY idx",
+  )
+    .bind(backupId)
+    .all();
+  return { meta, text: (chunks.results || []).map((c) => c.data).join("") };
 }

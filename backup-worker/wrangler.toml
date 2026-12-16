@@ -1,0 +1,12 @@
+name = "qltc-backup"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# Sao lưu tự động hằng ngày 19:00 UTC = 02:00 giờ Việt Nam.
+[triggers]
+crons = ["0 19 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "qltc-db"
+database_id = "ebf59d36-1d03-4ee2-b53e-5962ef03f861"

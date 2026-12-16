@@ -1,4 +1,56 @@
-# Quản lý tài chính gia đình — v3.9.10 (Cloudflare)
+# Quản lý tài chính gia đình — v3.9.11 (Cloudflare)
+
+**Trạng thái 17/12/2026: v3.9.11 — nâng cấp bảo mật toàn bộ (anh Đoàn duyệt
+00:24 17/12 "nâng cấp toàn bộ luôn", 00:26 "cứ làm cho nó tối ưu hết đi"),
+đã deploy live tc.thiennhanland.vn + kiểm live.** Nội dung: (1) mật khẩu mới
+tối thiểu 8 ký tự (đăng ký/đổi/Chủ hộ đặt lại/Quản trị đặt tạm, mật khẩu tạm
+tự sinh dài hơn: chữ + 8 số), tài khoản cũ mật khẩu ngắn vẫn đăng nhập được
+và bị nhắc đổi gọn trong sổ (cờ `users.weak_password`); PBKDF2-SHA256 giữ
+100.000 vòng + muối riêng (giới hạn tối đa của Cloudflare Workers WebCrypto).
+(2) Khóa tạm giữ 5 sai/15 phút theo email, thêm giới hạn theo IP: đăng nhập
+sai 20 lần/15 phút/IP, đăng ký 20 lần/giờ/IP, quên mật khẩu 10 lần/giờ/IP,
+dò mã mời sai 10 lần/15 phút/tài khoản; đăng nhập email không tồn tại vẫn
+chạy kiểm băm giả + thông báo chung, quên mật khẩu thông báo như nhau.
+(3) Cookie phiên Secure (HTTPS)/HttpOnly/SameSite=Lax, máy chủ chỉ lưu BĂM
+SHA-256 của token phiên (phiên cũ token thô tự chuyển sang băm khi dùng,
+khách không bị đăng xuất), đổi mật khẩu hủy phiên máy khác, chống CSRF kiểm
+Origin cho mọi yêu cầu ghi, giới hạn thân yêu cầu 5MB + độ dài trường nhập.
+(4) Headers bảo mật cả trang tĩnh (`public/_headers`) lẫn API: HSTS, CSP
+chặt (app không GA4/thư viện ngoài), X-Frame-Options DENY + frame-ancestors
+'none', nosniff, Referrer-Policy, Permissions-Policy, COOP/CORP same-origin,
+bỏ `Access-Control-Allow-Origin: *` mặc định của Pages (API cùng tên miền,
+không cần CORS). (5) Rà cô lập dữ liệu: mọi API sổ kiểm thành viên theo
+family_id, Quản trị kiểm email máy chủ, truy vấn tham số hóa toàn bộ, giao
+diện thoát HTML mọi dữ liệu người dùng nhập (hàm esc). (6) Xác thực 2 bước
+TOTP tự chứa (RFC 6238, không tốn phí): mặc định CHƯA bật với mọi tài khoản,
+người dùng vào tab Thêm → Bảo mật tài khoản tự cài (khóa bí mật nhập tay/
+bấm mở ứng dụng xác thực + 8 mã dự phòng dùng 1 lần chỉ hiện 1 lần, máy chủ
+chỉ lưu băm mã dự phòng, khóa bí mật mã hóa AES-GCM bằng biến bí mật
+TOTP_ENC_KEY của Pages), nhập đúng mã 6 số đầu tiên mới bật bắt buộc khi
+đăng nhập, mã đã dùng không dùng lại được, sai mã 5 lần hủy vé chờ, tắt cần
+mật khẩu + mã. Quản trị viên chưa bị tự bật — anh tự bật khi sẵn sàng.
+(7) Sao lưu tự động: xuất toàn bộ bảng dữ liệu (trừ phiên/bộ đếm) thành JSON
+cắt mảnh lưu trong chính D1 (bảng backups/backup_chunks, không công khai),
+giữ 14 bản; tự chạy mỗi ngày khi có đăng nhập/đăng ký mà bản gần nhất quá
+24 giờ (tài khoản Cloudflare Free đã hết 5 suất cron: chotai 1 +
+spthiennhan 2 + spthiennhan-khach 2 — Worker `qltc-backup` đã deploy sẵn
+trong `backup-worker/`, gắn lịch cron cứng 02:00 giờ VN ngay khi có suất
+hoặc nâng Workers Paid); Quản trị xem trạng thái/bấm Sao lưu ngay/tải bản
+mới nhất trong mục Quản trị; D1 Time Travel (khôi phục theo thời điểm) là
+lớp dự phòng sẵn của Cloudflare, khôi phục qua dashboard/wrangler bằng tài
+khoản của anh. Đã thử khôi phục bản sao vào DB trống local khớp 35/35 dòng.
+(8) Nhật ký đăng nhập/quản trị (bảng audit_log, không ghi mật khẩu/token),
+Quản trị xem 30 dòng gần nhất. Schema mới ở migration 0005_security.sql,
+app tự áp khi chạy như 0004 (token deploy không có quyền D1/KV/R2).
+Kiểm thử: local 51/51 + băm token/weak password/khôi phục 35/35; live
+16/16 (headers curl đủ, /api/auth/me 401 JSON, sai 5 lần khóa tạm 429,
+cô lập 2 tài khoản thử 403, 2FA trọn luồng bật/đăng nhập/tắt). Tài khoản
+thử live kiem-thu-bao-mat-{a,b,c,d}-*@example.com đã khóa bằng mật khẩu
+ngẫu nhiên không lưu (A/B/D) hoặc đang khóa tạm + hết dùng thử tự khóa (C),
+anh xóa hẳn trong Quản trị khi tiện nếu muốn. Còn thiếu: đăng ký trùng email
+vẫn báo rõ đã đăng ký (giữ UX cho khách lớn tuổi, đã có giới hạn IP chống
+dò hàng loạt); lịch cron cứng chờ suất cron; chưa kiểm giao diện 2FA bằng
+mắt trên điện thoại thật.
 
 **Trạng thái 16/12/2026: v3.9.10** — bỏ dòng cuối thẻ Sao lưu "Quản lý tài chính gia đình v… · Một sản phẩm của Xuân Đoàn AI · Zalo 0909 889 678" (anh Đoàn gạch đỏ 23:40), thẻ Sao lưu chỉ còn tiêu đề, 3 nút và đoạn hướng dẫn ngắn; rà chỗ lặp tương tự: bỏ tiền tố thương hiệu lặp ở cuối kết luận cố vấn vay (giữ câu lưu ý số liệu tham khảo), giữ thẻ thương hiệu chính tab Thêm, chân trang giới thiệu và dòng thương hiệu đầu sổ. Cùng bản: mục Quản trị — Duyệt khách có nút "← Quay lại sổ" to rõ ở đầu và cuối mục, bấm về thẳng sổ đang dùng (anh Đoàn báo 23:43 bấm vào quản trị rồi không bấm ra ngoài được); nút Quản trị ở thẻ chào bấm đưa tới mục, bấm lần nữa thu mục lại (nhãn đổi "Đóng quản trị"). Trước đó v3.9.9 — dòng dịch vụ chân trang "Hỗ trợ, tư vấn, đào tạo AI cho doanh nghiệp — tối ưu công việc thực tế" đổi sang cỡ 15px, nghiêng nhẹ, màu xanh lá đậm thương hiệu #166534 (anh Đoàn dặn 23:36 sửa dòng sau sang cỡ chữ khác, màu khác), dòng một giữ tiêu đề 19px đen đậm; áp đồng bộ chân trang giới thiệu + thẻ thương hiệu tab Thêm. Trước đó v3.9.8 — rà toàn bộ bản điện thoại 390px + 360px (anh Đoàn dặn 23:21 "giờ thì rà lại cho bản trên điện thoại"), bấm thử thật 45/47 mục đạt trước sửa: trang giới thiệu/đăng ký/đăng nhập/quên mật khẩu, 4 tab Sổ/Tổng kết/Cố vấn/Thêm, form ghi (dấu chấm/gõ tắt/lịch âm/thêm danh mục), lọc/tìm/sửa, ngân sách/khoản cố định, cố vấn ra kết luận, mã mời sao chép, hộp mua, sao lưu, màn hết hạn khóa, quản trị — không tràn ngang 390/360, 0 lỗi trang. Lỗi tìm thấy và sửa: (1) thanh tự mời cài trước đây chỉ là thẻ trong màn chọn gia đình, vào thẳng sổ/trang giới thiệu không thấy — nay thanh cố định dưới đáy hiện sau ~2,5 giây ở mọi màn (trừ màn khóa), nằm trên thanh nút đáy/thanh điều hướng, nút Cài ngay/Để sau (nhớ 7 ngày), đã cài ẩn hẳn, đệm đáy trang nâng theo để không che chân trang; (2) vùng bấm nhỏ <40px nâng hết: câu hỏi thường gặp, Quên mật khẩu, nút mắt mật khẩu 44×44, link Zalo đầu trang, nút Sửa/Xóa danh mục/nhãn, nút trong bảng quản trị, nút trong toast, mọi summary mở thêm; (3) chữ nhỏ 12px nâng: ghi chú .small 14px, nhãn tổng quan 13px, ngày âm lịch 12,5px; (4) mật khẩu ngắn bị bong bóng trình duyệt chặn trước khi báo lỗi — bỏ minlength để báo lỗi tiếng Việt trong trang; (5) hộp Đăng ký thành công trong sổ gọn còn 1 nút Đã hiểu; (6) chân trang thương hiệu (trang giới thiệu + tab Thêm) ghi hai dòng "Một sản phẩm của Xuân Đoàn AI / Hỗ trợ, tư vấn, đào tạo AI cho doanh nghiệp — tối ưu công việc thực tế" (anh chốt nội dung dịch vụ 23:29), giữ hai nút Nhắn Zalo/Gọi điện. Trước đó v3.9.7 — gọn phần "App giúp gì cho nhà mình?" trang giới thiệu (anh Đoàn dặn 23:10 "cho gọn lại cho anh đi"): 8 tính năng mỗi thẻ còn 1 hàng biểu tượng trái + tiêu đề đậm + mô tả ngắn, đệm thẻ giảm, chữ rút gọn bỏ lặp ý, biểu tượng đồng bộ một kiểu (khóa SVG thay emoji); chiều cao phần tính năng máy tính 674px → 456px, điện thoại 1.284px → 866px. Chữ thân bài/mô tả/chú thích đổi hẳn sang đen gần đen #111827 (anh dặn 23:10 "cho hẳn chữ đen đi, chứ chữ màu xám nó không nét, không rõ"): biến --muted/--ink và các màu xám lẻ (lịch âm, nút mắt mật khẩu, dòng ngày giao dịch) sửa một chỗ đồng bộ toàn trang giới thiệu + trong app, chỉ giữ màu thương hiệu/số tiền thu chi/cảnh báo. Khối chân trang "Một sản phẩm của Xuân Đoàn AI" bỏ đoạn giới thiệu dài + dòng "Zalo / điện thoại" trùng (anh gạch đỏ 23:11), còn tiêu đề + hai nút Nhắn Zalo 0909 889 678/Gọi điện, gọn đồng bộ cả thẻ thương hiệu tab Thêm trong app. Bỏ chữ "không cần thẻ" ở nhãn vàng đầu trang và đoạn giá (anh gạch đỏ 23:12), nhãn còn "Dùng thử miễn phí 7 ngày — đủ mọi tính năng Pro như bản trả phí". Trước đó v3.9.6 — sửa hình minh họa trang giới thiệu bị cắt cụt đáy khung (anh Đoàn chụp máy tính 23:05, khoanh đỏ hàng nút kỳ xem bị cắt mất nút "Tùy chọn", khung cố vấn cắt ngang tiêu đề "Thử sức chịu đựng"): nguyên nhân là chính file ảnh chụp minh họa v3.9.0 đã cắt giữa nội dung, không phải khung chứa. Nay cắt lại đúng ranh giới thẻ trọn vẹn (tổng quan hôm nay & tháng này trọn thẻ; hộp kết luận cố vấn trọn hộp), hai hình cùng khổ 720×860 chú thích thẳng hàng, đổi tên file `-v396` tránh cache cũ, kiểm 1280px + 390px không tràn ngang. Trước đó v3.9.5 — mọi ô nhập số tiền tự hiện dấu chấm hàng nghìn ngay khi gõ (anh Đoàn dặn 21:15 kèm ảnh Cố vấn hiện 2000000/15000000 không dấu chấm khó đọc): áp dụng cho ghi thu/chi, cố vấn vay (số tiền vay, thu nhập, chi thiết yếu, nợ khác, dự phòng), ngân sách, khoản cố định, mục tiêu tiết kiệm, số dư đầu kỳ; gõ 2000000 hiện 2.000.000, con trỏ giữ đúng vị trí khi dấu chấm chèn/xóa, dán số có dấu chấm/phẩy đều đúng, giá trị tính/lưu vẫn là số thật; form ghi thu/chi giữ gõ tắt 500k/1tr5 (có chữ để nguyên, dòng số đầy đủ dưới ô vẫn hiện); lãi suất/thời hạn không chấm. Bổ sung 21:17 lịch chọn ngày trong app có cả lịch âm (thay lịch mặc định điện thoại): lịch tháng dương, mỗi ô ghi ngày âm nhỏ phía dưới, mùng 1 âm ghi rõ tháng (1/11 ÂL, chữ đỏ), qua lại tháng, nút Hôm nay/Đóng, ngày chọn nổi xanh, hôm nay viền vàng, bấm ngoài đóng; ô Ngày hiện cả dương lẫn âm (16/12/2026 · 8/11 ÂL); thuật toán âm lịch Việt Nam Hồ Ngọc Đức múi giờ +7, đối chiếu Tết 2023–2026 và Trung thu 2025/2026 khớp; kỳ tùy chọn Từ/Đến ngày dùng chung lịch này. Kiểm local 390px 33/33. Trước đó v3.9.4 cùng ngày — bỏ nút "Ghi lại" (anh Đoàn gạch chéo trong ảnh 21:04, hỏi phần đó có ý nghĩa gì rồi chốt "Không cần thiết thì xóa đi"): xóa hẳn nút nhân bản giao dịch khỏi thẻ/bảng giao dịch và gỡ code xử lý data-dup, mỗi giao dịch chỉ còn Sửa và Xóa; thẻ giao dịch gọn lại (nút Sửa/Xóa min 82×40px dồn phải, thẻ padding/margin nhỏ hơn, dòng ngày/thành viên chữ đậm dễ đọc). Phần lọc sổ giao dịch thu gọn: mặc định chỉ còn ô Tìm + nút "Lọc" một hàng, bấm mới mở panel 2 cột (Loại/Danh mục/Thành viên/Sắp xếp) kèm Bỏ lọc/Xong, đang lọc khác mặc định thì nút hiện "Lọc (n)" nền vàng; mở sổ thấy giao dịch ngay. Rà nút thừa: dòng kỳ xem trùng tab đang chọn chỉ hiện khi kỳ tùy chọn chưa đủ ngày, nhắc sao lưu chỉ hiện khi chưa sao lưu/≥7 ngày (trước đây hiện cả khi vừa sao lưu), nút "Xóa tất cả giao dịch" giấu vào mục mở thêm "Xóa sổ (chỉ khi thật cần)" kèm nhắc sao lưu trước. Giữ nguyên ghi thu/chi, ngày, danh mục tự thêm, tổng kết, cố vấn, mời người nhà, sao lưu, quản trị.
 

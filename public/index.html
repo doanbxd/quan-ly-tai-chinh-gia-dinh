@@ -23,8 +23,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Quản lý tài chính gia đình — v3.9.10 (dùng chung)</title>
-<!-- Quản lý tài chính gia đình v3.9.10 — Một sản phẩm của Xuân Đoàn AI. Nhật ký phiên bản giữ trong README (nội bộ), không hiện cho khách. -->
+<title>Quản lý tài chính gia đình — v3.9.11 (dùng chung)</title>
+<!-- Quản lý tài chính gia đình v3.9.11 (nâng cấp bảo mật) — Một sản phẩm của Xuân Đoàn AI. Nhật ký phiên bản giữ trong README (nội bộ), không hiện cho khách. -->
 <style>
   :root { --green:#14532d; --green2:#166534; --green-bright:#166534; --bg:#f1f5f1; --card:#fff; --muted:#111827; --red:#b91c1c; --red-bright:#dc2626; --amber:#92400e; --amber-bright:#d97706; --border:#dbe4db; --ink:#111827; }
   * { box-sizing:border-box; }
@@ -426,6 +426,14 @@
       <label for="loginPassword">Mật khẩu</label>
       <div class="pw-wrap"><input id="loginPassword" type="password" required autocomplete="current-password"><button type="button" class="pw-toggle" data-pw-for="loginPassword" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
       <div style="margin-top:14px"><button type="submit">Đăng nhập</button></div>
+      <div id="twoFaBox" class="hidden" style="border:2px solid var(--green2); background:#f0fdf4; border-radius:14px; padding:14px; margin-top:12px">
+        <h3 style="margin-top:0">Xác thực 2 bước</h3>
+        <p class="muted">Tài khoản của bạn đã bật xác thực 2 bước. Nhập mã 6 số trong ứng dụng xác thực (Google Authenticator/Authy), hoặc 1 mã dự phòng.</p>
+        <label for="twoFaCode">Mã xác thực</label>
+        <input id="twoFaCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Ví dụ: 123456" style="font-size:20px; letter-spacing:2px">
+        <div class="flex" style="margin-top:12px"><button type="button" id="twoFaSubmitBtn">Xác nhận</button><button type="button" id="twoFaCancelBtn" class="secondary">Hủy</button></div>
+        <p id="twoFaMsg" class="muted"></p>
+      </div>
       <p style="margin:6px 0"><a href="#" id="forgotLink" style="display:inline-block; padding:11px 0; min-height:44px; box-sizing:border-box; font-weight:700">Quên mật khẩu?</a></p>
       <div id="forgotBox" class="hidden" style="border:2px solid var(--green2); background:#f0fdf4; border-radius:14px; padding:14px; margin-top:12px">
         <h3 style="margin-top:0">Quên mật khẩu?</h3>
@@ -453,7 +461,7 @@
       <input id="regPhone" type="tel" inputmode="tel" required placeholder="Ví dụ: 0909 889 678" autocomplete="tel">
       <p class="muted small" style="margin-top:4px">Số này dùng để đối chiếu khi bạn nhắn Zalo mua gói hoặc quên mật khẩu. Nhập 10 số bắt đầu bằng 0 (hoặc +84…).</p>
       <p id="regPhoneError" class="hidden" style="color:#b91c1c; margin-top:4px"></p>
-      <label for="regPassword">Mật khẩu (từ 6 ký tự)</label>
+      <label for="regPassword">Mật khẩu (từ 8 ký tự)</label>
       <div class="pw-wrap"><input id="regPassword" type="password" required autocomplete="new-password"><button type="button" class="pw-toggle" data-pw-for="regPassword" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
       <div style="margin-top:14px"><button type="submit">Đăng ký</button></div>
     </form>
@@ -540,6 +548,19 @@
       </table>
     </div>
     <p id="adminEmpty" class="muted empty hidden">Chưa có tài khoản nào khớp tìm kiếm.</p>
+    <hr>
+    <h3 style="font-size:16px; margin:14px 0 4px">Bảo mật &amp; sao lưu tự động</h3>
+    <p class="muted" id="adminSecurityInfo">Đang tải trạng thái bảo mật…</p>
+    <div class="flex">
+      <button type="button" id="adminBackupNowBtn">Sao lưu ngay</button>
+      <button type="button" id="adminBackupDownloadBtn" class="secondary">Tải bản sao lưu mới nhất</button>
+      <button type="button" id="adminAuditBtn" class="secondary">Xem nhật ký đăng nhập / quản trị</button>
+    </div>
+    <p id="adminBackupMsg" class="muted"></p>
+    <div id="adminAuditBox" class="hidden" style="margin-top:10px">
+      <b class="small">Nhật ký gần nhất</b>
+      <div id="adminAuditList" class="small" style="margin-top:6px"></div>
+    </div>
     <div class="flex" style="margin-top:16px"><button type="button" id="adminBackBtn2">← Quay lại sổ</button></div>
   </section>
   <section class="card">
@@ -614,6 +635,7 @@
     <button type="button" id="bigThuBtn" style="flex:1; min-width:140px; min-height:56px; font-size:18px; background:#15803d">+ Ghi thu</button>
     <button type="button" id="bigChiBtn" style="flex:1; min-width:140px; min-height:56px; font-size:18px; background:#b91c1c">− Ghi chi</button>
   </div>
+  <div id="weakPwBanner" class="warn hidden" style="margin-bottom:16px"><b>Mật khẩu của bạn đang ngắn</b> <span class="muted">— đổi sang mật khẩu từ 8 ký tự để an toàn hơn.</span> <button type="button" id="weakPwBtn" class="secondary" style="min-height:40px; padding:6px 14px">Đổi mật khẩu ngay</button></div>
   <div id="trialBanner" class="hidden"></div>
   <div id="viewerBanner" class="warn hidden">Bạn đang xem với quyền Người xem — chỉ đọc, không ghi được.</div>
   <!-- 1. THÊM GIAO DỊCH Ở ĐẦU TRANG -->
@@ -869,7 +891,7 @@
     <form id="changePwForm">
       <div class="row">
         <div><label for="pwCurrent">Mật khẩu hiện tại</label><div class="pw-wrap"><input id="pwCurrent" type="password" required autocomplete="current-password"><button type="button" class="pw-toggle" data-pw-for="pwCurrent" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div></div>
-        <div><label for="pwNew">Mật khẩu mới (từ 6 ký tự)</label><div class="pw-wrap"><input id="pwNew" type="password" required autocomplete="new-password"><button type="button" class="pw-toggle" data-pw-for="pwNew" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div></div>
+        <div><label for="pwNew">Mật khẩu mới (từ 8 ký tự)</label><div class="pw-wrap"><input id="pwNew" type="password" required autocomplete="new-password"><button type="button" class="pw-toggle" data-pw-for="pwNew" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div></div>
         <div><label for="pwNew2">Nhập lại mật khẩu mới</label><div class="pw-wrap"><input id="pwNew2" type="password" required autocomplete="new-password"><button type="button" class="pw-toggle" data-pw-for="pwNew2" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div></div>
       </div>
       <div style="margin-top:12px"><button type="submit">Đổi mật khẩu</button> <span id="changePwMsg" class="muted small"></span></div>
@@ -879,6 +901,38 @@
     <h3 style="font-size:15px; margin:14px 0 4px">Thành viên gia đình</h3>
     <p class="muted small">Chủ hộ có thể đặt lại mật khẩu cho thành viên — người đó sẽ bị đăng xuất khỏi mọi máy và phải đăng nhập lại bằng mật khẩu mới, nhớ báo mật khẩu mới cho họ.</p>
     <div id="memberManageList"></div>
+  </section>
+
+  <!-- 10b. XÁC THỰC 2 BƯỚC (v3.9.11) -->
+  <section class="card" id="twoFaCard" data-tabpage="them">
+    <h2>Bảo mật tài khoản</h2>
+    <p class="muted" id="twoFaStatus">Đang tải trạng thái xác thực 2 bước…</p>
+    <div id="twoFaOffBox">
+      <p class="muted small">Bật xác thực 2 bước thì đăng nhập cần thêm mã 6 số từ ứng dụng Google Authenticator hoặc Authy trên điện thoại — người khác biết mật khẩu cũng không vào được. Quản trị viên nên bật.</p>
+      <label for="twoFaSetupPassword">Mật khẩu hiện tại</label>
+      <div class="pw-wrap"><input id="twoFaSetupPassword" type="password" autocomplete="current-password"></div>
+      <div style="margin-top:12px"><button type="button" id="twoFaSetupBtn">Bắt đầu cài xác thực 2 bước</button></div>
+    </div>
+    <div id="twoFaSetupBox" class="hidden" style="border:2px solid var(--green2); background:#f0fdf4; border-radius:14px; padding:14px; margin-top:12px">
+      <p style="margin-top:0"><b>Bước 1:</b> Mở ứng dụng Google Authenticator/Authy → thêm tài khoản → nhập khóa bí mật này (hoặc bấm nút mở ứng dụng nếu đang dùng điện thoại):</p>
+      <p id="twoFaSecret" style="font-size:20px; font-weight:800; letter-spacing:2px; word-break:break-all; margin:8px 0"></p>
+      <div class="flex"><button type="button" id="twoFaCopySecretBtn" class="secondary">Sao chép khóa bí mật</button><a id="twoFaOtpauthLink" href="#" class="btn-like secondary">Mở ứng dụng xác thực</a></div>
+      <p><b>Bước 2:</b> Lưu 8 mã dự phòng này ở chỗ an toàn (chỉ hiện 1 lần). Mất điện thoại thì dùng mã dự phòng để đăng nhập, mỗi mã dùng 1 lần:</p>
+      <p id="twoFaRecovery" style="font-size:16px; font-weight:700; letter-spacing:1px; line-height:1.9; word-break:break-all"></p>
+      <div class="flex"><button type="button" id="twoFaCopyRecoveryBtn" class="secondary">Sao chép mã dự phòng</button></div>
+      <p><b>Bước 3:</b> Nhập mã 6 số đang hiện trong ứng dụng để bật:</p>
+      <input id="twoFaConfirmCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Ví dụ: 123456" style="font-size:20px; letter-spacing:2px">
+      <div style="margin-top:12px"><button type="button" id="twoFaConfirmBtn">Bật xác thực 2 bước</button></div>
+    </div>
+    <div id="twoFaOnBox" class="hidden">
+      <p class="muted small">Muốn tắt thì nhập mật khẩu + mã 6 số (hoặc mã dự phòng). Tắt xong các máy khác sẽ phải đăng nhập lại.</p>
+      <label for="twoFaDisablePassword">Mật khẩu hiện tại</label>
+      <div class="pw-wrap"><input id="twoFaDisablePassword" type="password" autocomplete="current-password"></div>
+      <label for="twoFaDisableCode">Mã xác thực (6 số hoặc mã dự phòng)</label>
+      <input id="twoFaDisableCode" type="text" autocomplete="one-time-code" placeholder="Ví dụ: 123456">
+      <div style="margin-top:12px"><button type="button" id="twoFaDisableBtn" class="danger">Tắt xác thực 2 bước</button></div>
+    </div>
+    <p id="twoFaCardMsg" class="muted"></p>
   </section>
 
   <!-- 11. SAO LƯU -->
@@ -957,6 +1011,14 @@ let myPlan = { plan: "free", pro_until: null, trial_used: 0, trial_days_left: 0,
 /* Quản trị (mới ở v3.4): cờ is_admin cũng lấy từ /api/auth/me — chỉ để
    hiện/ẩn mục Quản trị, mọi API admin vẫn kiểm tra lại phía server. */
 let isAdmin = false;
+/* Bảo mật v3.9.11: mật khẩu cũ ngắn hơn 8 ký tự thì nhắc đổi gọn;
+   xác thực 2 bước mặc định chưa bật, người dùng tự cài ở tab Thêm. */
+let weakPassword = false;
+let totpEnabled = false;
+function renderWeakPw() {
+  const b = $("weakPwBanner");
+  if (b) b.classList.toggle("hidden", !weakPassword || !currentUser);
+}
 /* Đưa app ra màn hình điện thoại (mới ở v3.7): PWA install.
    - Android/Chrome: bắt sự kiện beforeinstallprompt (trình duyệt chỉ bắn
      khi app đủ điều kiện cài), bấm nút thì hiện hộp cài đặt gốc.
@@ -1101,7 +1163,10 @@ async function refreshMyPlan() {
     const me = await apiReq("/auth/me");
     if (me && me.plan) myPlan = me.plan;
     if (me && typeof me.is_admin === "boolean") isAdmin = me.is_admin;
+    if (me && typeof me.weak_password === "boolean") weakPassword = me.weak_password;
+    if (me && typeof me.totp_enabled === "boolean") totpEnabled = me.totp_enabled;
     if (me && me.user) currentUser = me.user;
+    renderWeakPw();
   } catch (e) { /* chưa đăng nhập thì cứ giữ Free */ }
 }
 /* Số điện thoại Việt Nam (mới ở v3.8.8): cùng luật với máy chủ — chấp nhận
@@ -1184,6 +1249,7 @@ async function loadAdminUsers() {
     const data = await apiReq("/admin/users" + (q ? "?q=" + encodeURIComponent(q) : ""));
     renderAdminUsers(data.users || []);
     $("adminMsg").textContent = "Có " + (data.users || []).length + " tài khoản.";
+    loadAdminSecurity();
   } catch (err) { $("adminMsg").textContent = err.message; }
 }
 function renderAdminUsers(users) {
@@ -1269,6 +1335,52 @@ function renderPlanUI() {
   const sg = $("setGoal"); if (sg) sg.disabled = locked || vw;
 }
 
+/* Bảo mật v3.9.11 — Quản trị: sao lưu tự động + nhật ký + trạng thái 2FA. */
+let latestBackupId = null;
+async function loadAdminSecurity() {
+  const info = $("adminSecurityInfo"); if (!info || !isAdmin) return;
+  try {
+    const data = await apiReq("/admin/backups");
+    const list = data.backups || [];
+    latestBackupId = list.length ? list[0].id : null;
+    const last = list.length ? list[0] : null;
+    info.textContent =
+      "Xác thực 2 bước của anh: " + (totpEnabled ? "ĐÃ BẬT." : "chưa bật (vào sổ → tab Thêm → Bảo mật tài khoản để bật).") +
+      " Sao lưu tự động: " + (data.schedule || "hằng ngày") + "." +
+      (last
+        ? " Bản gần nhất: " + new Date(last.created_at).toLocaleString("vi-VN") +
+          " (" + (last.source === "cron" ? "tự động" : "bấm tay") + ", " + last.total_rows + " dòng, " +
+          Math.max(1, Math.round(last.size_bytes / 1024)) + " KB). Đang giữ " + list.length + " bản."
+        : " Chưa có bản sao lưu nào — bấm Sao lưu ngay để tạo bản đầu tiên.");
+  } catch (err) { info.textContent = "Chưa tải được trạng thái sao lưu: " + err.message; }
+}
+const AUDIT_LABEL = {
+  login_ok: "Đăng nhập đúng", login_ok_2fa: "Đăng nhập đúng (2 bước)",
+  login_fail: "Đăng nhập sai", login_locked: "Khóa tạm do sai nhiều",
+  login_2fa_pending: "Chờ mã 2 bước", login_2fa_fail: "Sai mã 2 bước",
+  register: "Đăng ký mới", logout: "Đăng xuất",
+  password_change: "Đổi mật khẩu", password_reset_member: "Chủ hộ đặt lại mật khẩu thành viên",
+  admin_reset_password: "Quản trị cấp mật khẩu tạm",
+  admin_activate_pro: "Duyệt Pro", admin_activate_lifetime: "Duyệt Trọn đời",
+  admin_revoke: "Khóa lại tài khoản", totp_setup_started: "Bắt đầu cài 2 bước",
+  totp_enabled: "Bật xác thực 2 bước", totp_disabled: "Tắt xác thực 2 bước",
+  backup_run: "Sao lưu bấm tay", backup_cron: "Sao lưu tự động",
+  backup_download: "Tải bản sao lưu",
+};
+/* Thẻ Bảo mật tài khoản (tab Thêm): trạng thái + cài/tắt xác thực 2 bước. */
+async function loadTwoFaStatus() {
+  const el = $("twoFaStatus"); if (!el || !currentUser) return;
+  try {
+    const st = await apiReq("/auth/2fa/status");
+    totpEnabled = !!st.enabled;
+    el.textContent = st.enabled
+      ? "Xác thực 2 bước: ĐÃ BẬT. Đăng nhập cần mã 6 số. Mã dự phòng còn " + st.recovery_codes_left + " mã."
+      : "Xác thực 2 bước: chưa bật.";
+    $("twoFaOffBox").classList.toggle("hidden", !!st.enabled);
+    $("twoFaOnBox").classList.toggle("hidden", !st.enabled);
+    if (st.enabled) $("twoFaSetupBox").classList.add("hidden");
+  } catch (err) { el.textContent = "Chưa tải được trạng thái: " + err.message; }
+}
 async function apiReq(path, opts) {
   const res = await fetch("/api" + path, Object.assign({ credentials: "same-origin", headers: { "Content-Type": "application/json" } }, opts || {}));
   let data = null;
@@ -1580,7 +1692,7 @@ function showAppTab(tab) {
     el.classList.toggle("hidden", el.dataset.tabpage !== tab);
   });
   if (tab !== "so") { const ac = $("addCard"); if (ac && !editingTxId) ac.classList.add("hidden"); }
-  ["bigRow", "registerNoticeApp", "phoneNoticeApp", "trialBanner", "viewerBanner"].forEach((id) => {
+  ["bigRow", "registerNoticeApp", "phoneNoticeApp", "weakPwBanner", "trialBanner", "viewerBanner"].forEach((id) => {
     const el = $(id); if (el) el.style.display = tab === "so" ? "" : "none";
   });
   document.querySelectorAll("#appNav button[data-apptab]").forEach((b) => b.classList.toggle("active", b.dataset.apptab === tab));
@@ -1697,7 +1809,7 @@ function renderMemberManage() {
         ${canReset ? `<button type="button" class="secondary" data-reset-pw="${esc(String(m.user_id))}">Đặt lại mật khẩu</button>` : ""}
       </div>
       <div class="reset-box hidden" data-reset-box="${esc(String(m.user_id))}" style="margin-top:8px">
-        <div class="flex"><input type="password" placeholder="Mật khẩu mới (từ 6 ký tự)" minlength="6" style="flex:1; min-width:180px" data-reset-input="${esc(String(m.user_id))}"><button type="button" data-reset-confirm="${esc(String(m.user_id))}">Xác nhận đặt lại</button><button type="button" class="secondary" data-reset-cancel="${esc(String(m.user_id))}">Hủy</button></div>
+        <div class="flex"><input type="password" placeholder="Mật khẩu mới (từ 8 ký tự)" minlength="6" style="flex:1; min-width:180px" data-reset-input="${esc(String(m.user_id))}"><button type="button" data-reset-confirm="${esc(String(m.user_id))}">Xác nhận đặt lại</button><button type="button" class="secondary" data-reset-cancel="${esc(String(m.user_id))}">Hủy</button></div>
         <p class="muted small" style="margin-top:6px">Đặt lại xong, người này sẽ bị đăng xuất khỏi mọi máy và phải đăng nhập lại bằng mật khẩu mới.</p>
       </div>
     </div>`;
@@ -1716,7 +1828,7 @@ function renderMemberManage() {
     const uid2 = b.dataset.resetConfirm;
     const input = box.querySelector('[data-reset-input="' + uid2 + '"]');
     const pw = input ? input.value : "";
-    if (!pw || pw.length < 6) { toast("Mật khẩu mới phải từ 6 ký tự trở lên."); return; }
+    if (!pw || pw.length < 8) { toast("Mật khẩu mới phải từ 8 ký tự trở lên."); return; }
     if (!confirm("Đặt lại mật khẩu cho thành viên này? Họ sẽ bị đăng xuất khỏi mọi máy và phải đăng nhập lại bằng mật khẩu mới.")) return;
     try {
       await apiReq("/families/" + encodeURIComponent(fid()) + "/members/" + encodeURIComponent(uid2) + "/reset-password", { method: "POST", body: JSON.stringify({ new_password: pw }) });
@@ -2407,6 +2519,8 @@ async function enterFamily(f) {
   closeTxForm();
   renderPhoneNotice();
   renderAccountLine();
+  renderWeakPw();
+  loadTwoFaStatus();
   const ic = $("inviteCodeInBook"); if (ic) ic.textContent = f.invite_code || "—";
   const icm = $("inviteCopyMsg"); if (icm) icm.textContent = "";
   if (justRegistered) {
@@ -2437,7 +2551,7 @@ async function enterFamily(f) {
 async function doLogout() {
   try { await apiReq("/auth/logout", { method: "POST", body: "{}" }); } catch (e) { /* đã hết phiên thì cứ về màn đăng nhập */ }
   currentUser = null; currentFamily = null; myRole = null; approvedMembers = []; memberLabels = []; familiesCache = [];
-  isAdmin = false;
+  isAdmin = false; weakPassword = false; totpEnabled = false; renderWeakPw();
   justRegistered = false;
   state = DEFAULT_STATE();
   switchAuthTab("login"); /* ve man dang nhap o tab Dang nhap, khong de kẹt o tab Dang ky */
@@ -2596,10 +2710,42 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("authMsg").textContent = "Đang đăng nhập…";
     try {
       const data = await apiReq("/auth/login", { method: "POST", body: JSON.stringify({ email: $("loginEmail").value.trim(), password: $("loginPassword").value }) });
+      if (data.requires_2fa) {
+        $("authMsg").textContent = "";
+        $("twoFaBox").classList.remove("hidden");
+        $("twoFaMsg").textContent = "";
+        $("twoFaCode").value = "";
+        $("twoFaCode").focus();
+        return;
+      }
       currentUser = data.user; $("authMsg").textContent = "";
+      if (typeof data.weak_password === "boolean") weakPassword = data.weak_password;
       await refreshMyPlan();
       await enterFamilyScreen();
     } catch (err) { $("authMsg").textContent = err.message; }
+  });
+  $("twoFaSubmitBtn").addEventListener("click", async () => {
+    const code = $("twoFaCode").value.trim();
+    if (!code) { $("twoFaMsg").textContent = "Bạn nhập mã xác thực trước nhé."; return; }
+    $("twoFaMsg").textContent = "Đang kiểm tra mã…";
+    try {
+      const data = await apiReq("/auth/login-2fa", { method: "POST", body: JSON.stringify({ code }) });
+      currentUser = data.user;
+      if (typeof data.weak_password === "boolean") weakPassword = data.weak_password;
+      $("twoFaBox").classList.add("hidden");
+      $("authMsg").textContent = "";
+      await refreshMyPlan();
+      await enterFamilyScreen();
+    } catch (err) { $("twoFaMsg").textContent = err.message; }
+  });
+  $("twoFaCancelBtn").addEventListener("click", () => {
+    $("twoFaBox").classList.add("hidden");
+    $("twoFaCode").value = "";
+  });
+  $("weakPwBtn").addEventListener("click", () => {
+    showAppTab("them");
+    const d = $("changePwDetails"); if (d) d.open = true;
+    const el = $("pwCurrent"); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus(); }
   });
   $("regPhone").addEventListener("input", () => { $("regPhoneError").classList.add("hidden"); if ($("authMsg").textContent === PHONE_ERR) $("authMsg").textContent = ""; });
   $("registerForm").addEventListener("submit", async (e) => {
@@ -2614,7 +2760,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       $("regPhone").focus();
       return;
     }
-    if (pw.length < 6) { $("authMsg").textContent = "Mật khẩu phải từ 6 ký tự trở lên."; return; }
+    if (pw.length < 8) { $("authMsg").textContent = "Mật khẩu phải từ 8 ký tự trở lên."; return; }
     $("authMsg").textContent = "Đang tạo tài khoản…";
     try {
       const data = await apiReq("/auth/register", { method: "POST", body: JSON.stringify({ email: $("regEmail").value.trim(), password: pw, display_name: $("regName").value.trim(), phone }) });
@@ -2716,6 +2862,95 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   $("adminResetCloseBtn").addEventListener("click", () => $("adminResetResult").classList.add("hidden"));
   $("adminSearchBtn").addEventListener("click", loadAdminUsers);
+  /* Bảo mật v3.9.11: sao lưu + nhật ký trong Quản trị. */
+  $("adminBackupNowBtn").addEventListener("click", async () => {
+    $("adminBackupMsg").textContent = "Đang sao lưu…";
+    try {
+      const res = await apiReq("/admin/backups/run", { method: "POST", body: "{}" });
+      const b = res.backup || {};
+      $("adminBackupMsg").textContent = "Đã sao lưu xong: " + b.total_rows + " dòng, " +
+        Math.max(1, Math.round((b.size_bytes || 0) / 1024)) + " KB.";
+      loadAdminSecurity();
+    } catch (err) { $("adminBackupMsg").textContent = err.message; }
+  });
+  $("adminBackupDownloadBtn").addEventListener("click", async () => {
+    if (!latestBackupId) { $("adminBackupMsg").textContent = "Chưa có bản sao lưu nào — bấm Sao lưu ngay trước nhé."; return; }
+    try {
+      const blob = await apiBlob("/admin/backups/" + encodeURIComponent(latestBackupId) + "/download");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "qltc-sao-luu-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      $("adminBackupMsg").textContent = "Đã tải bản sao lưu mới nhất. Anh giữ file ở chỗ an toàn nhé.";
+    } catch (err) { $("adminBackupMsg").textContent = err.message; }
+  });
+  $("adminAuditBtn").addEventListener("click", async () => {
+    const box = $("adminAuditBox");
+    box.classList.remove("hidden");
+    $("adminAuditList").textContent = "Đang tải nhật ký…";
+    try {
+      const data = await apiReq("/admin/audit?limit=30");
+      const rows = data.entries || [];
+      $("adminAuditList").innerHTML = rows.length ? rows.map((r) =>
+        "<div style='padding:5px 0; border-bottom:1px solid #e5e7eb'>" +
+        esc(new Date(r.created_at).toLocaleString("vi-VN")) + " · <b>" +
+        esc(AUDIT_LABEL[r.action] || r.action) + "</b>" +
+        (r.email ? " · " + esc(r.email) : "") +
+        (r.detail ? " · " + esc(r.detail) : "") +
+        (r.ip ? " · IP " + esc(r.ip) : "") + "</div>").join("")
+        : "Chưa có nhật ký nào.";
+    } catch (err) { $("adminAuditList").textContent = err.message; }
+  });
+  /* Thẻ Bảo mật tài khoản: cài/tắt xác thực 2 bước. */
+  let twoFaSetupData = null;
+  $("twoFaSetupBtn").addEventListener("click", async () => {
+    const pw = $("twoFaSetupPassword").value;
+    if (!pw) { $("twoFaCardMsg").textContent = "Bạn nhập mật khẩu hiện tại trước nhé."; return; }
+    $("twoFaCardMsg").textContent = "Đang tạo khóa bí mật…";
+    try {
+      const data = await apiReq("/auth/2fa/setup", { method: "POST", body: JSON.stringify({ password: pw }) });
+      twoFaSetupData = data;
+      $("twoFaSecret").textContent = data.secret_grouped || data.secret;
+      $("twoFaRecovery").textContent = (data.recovery_codes || []).join("   ");
+      $("twoFaOtpauthLink").href = data.otpauth_url || "#";
+      $("twoFaSetupBox").classList.remove("hidden");
+      $("twoFaCardMsg").textContent = "Làm đủ 3 bước ở trên. Chưa nhập mã xác nhận ở bước 3 thì xác thực 2 bước CHƯA bật.";
+      $("twoFaSetupBox").scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (err) { $("twoFaCardMsg").textContent = err.message; }
+  });
+  $("twoFaCopySecretBtn").addEventListener("click", async () => {
+    if (!twoFaSetupData) return;
+    toast(await copyText(twoFaSetupData.secret) ? "Đã sao chép khóa bí mật." : "Chưa sao chép được — bạn chép tay khóa ở trên nhé.");
+  });
+  $("twoFaCopyRecoveryBtn").addEventListener("click", async () => {
+    if (!twoFaSetupData) return;
+    toast(await copyText((twoFaSetupData.recovery_codes || []).join("\n")) ? "Đã sao chép 8 mã dự phòng." : "Chưa sao chép được — bạn chép tay các mã ở trên nhé.");
+  });
+  $("twoFaConfirmBtn").addEventListener("click", async () => {
+    const code = $("twoFaConfirmCode").value.trim();
+    if (!code) { $("twoFaCardMsg").textContent = "Bạn nhập mã 6 số ở bước 3 trước nhé."; return; }
+    try {
+      await apiReq("/auth/2fa/confirm", { method: "POST", body: JSON.stringify({ code }) });
+      totpEnabled = true;
+      $("twoFaSetupPassword").value = ""; $("twoFaConfirmCode").value = "";
+      $("twoFaCardMsg").textContent = "Đã bật xác thực 2 bước. Từ lần đăng nhập sau, nhập mật khẩu xong cần thêm mã 6 số.";
+      toast("Đã bật xác thực 2 bước.");
+      loadTwoFaStatus();
+    } catch (err) { $("twoFaCardMsg").textContent = err.message; }
+  });
+  $("twoFaDisableBtn").addEventListener("click", async () => {
+    const pw = $("twoFaDisablePassword").value, code = $("twoFaDisableCode").value.trim();
+    if (!pw || !code) { $("twoFaCardMsg").textContent = "Bạn nhập đủ mật khẩu và mã xác thực nhé."; return; }
+    if (!confirm("Tắt xác thực 2 bước? Đăng nhập sẽ chỉ còn mật khẩu.")) return;
+    try {
+      await apiReq("/auth/2fa/disable", { method: "POST", body: JSON.stringify({ password: pw, code }) });
+      totpEnabled = false;
+      $("twoFaDisablePassword").value = ""; $("twoFaDisableCode").value = "";
+      $("twoFaCardMsg").textContent = "Đã tắt xác thực 2 bước.";
+      loadTwoFaStatus();
+    } catch (err) { $("twoFaCardMsg").textContent = err.message; }
+  });
   $("adminReloadBtn").addEventListener("click", loadAdminUsers);
   $("adminSearch").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); loadAdminUsers(); } });
   $("refreshFamiliesBtn").addEventListener("click", async () => { await loadFamilies(); toast("Đã tải lại danh sách."); });
@@ -2883,13 +3118,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("changePwForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const cur = $("pwCurrent").value, nw = $("pwNew").value, nw2 = $("pwNew2").value;
-    if (nw.length < 6) { $("changePwMsg").textContent = "Mật khẩu mới phải từ 6 ký tự trở lên."; return; }
+    if (nw.length < 8) { $("changePwMsg").textContent = "Mật khẩu mới phải từ 8 ký tự trở lên."; return; }
     if (nw !== nw2) { $("changePwMsg").textContent = "Hai lần nhập mật khẩu mới không khớp."; return; }
     if (nw === cur) { $("changePwMsg").textContent = "Mật khẩu mới phải khác mật khẩu hiện tại."; return; }
     $("changePwMsg").textContent = "Đang đổi mật khẩu…";
     try {
       await apiReq("/auth/change-password", { method: "POST", body: JSON.stringify({ current_password: cur, new_password: nw }) });
       $("pwCurrent").value = ""; $("pwNew").value = ""; $("pwNew2").value = "";
+      weakPassword = false; renderWeakPw();
       $("changePwMsg").textContent = "Đã đổi mật khẩu.";
     } catch (err) { $("changePwMsg").textContent = err.message; }
   });
