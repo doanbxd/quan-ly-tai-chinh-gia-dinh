@@ -23,8 +23,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Quản lý tài chính gia đình — v3.9.9 (dùng chung)</title>
-<!-- Quản lý tài chính gia đình v3.9.9 — Một sản phẩm của Xuân Đoàn AI. Nhật ký phiên bản giữ trong README (nội bộ), không hiện cho khách. -->
+<title>Quản lý tài chính gia đình — v3.9.10 (dùng chung)</title>
+<!-- Quản lý tài chính gia đình v3.9.10 — Một sản phẩm của Xuân Đoàn AI. Nhật ký phiên bản giữ trong README (nội bộ), không hiện cho khách. -->
 <style>
   :root { --green:#14532d; --green2:#166534; --green-bright:#166534; --bg:#f1f5f1; --card:#fff; --muted:#111827; --red:#b91c1c; --red-bright:#dc2626; --amber:#92400e; --amber-bright:#d97706; --border:#dbe4db; --ink:#111827; }
   * { box-sizing:border-box; }
@@ -886,7 +886,6 @@
       <label id="importLabel" class="btn-like secondary" tabindex="0" role="button">Nhập file sao lưu <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
     </div>
     <p id="importMsg" class="muted">Dữ liệu được lưu an toàn trên web theo từng sổ. Bạn nên tải file sao lưu mỗi tuần và giữ file ở chỗ an toàn. Khi nhập lại file sao lưu, giao dịch sẽ được thêm vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
-    <p class="muted small" style="text-align:center; margin-top:16px">Quản lý tài chính gia đình v3.9.9 · Một sản phẩm của Xuân Đoàn AI · Zalo <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="white-space:nowrap; display:inline-block; padding:12px 0; margin:-12px 0">0909 889 678</a></p>
   </section>
   <section class="card" id="brandCard" data-tabpage="them" style="text-align:center">
     <h2 style="font-size:19px; line-height:1.45">Một sản phẩm của Xuân Đoàn AI<br><span style="font-size:15px; font-weight:600; font-style:italic; color:var(--green2)">Hỗ trợ, tư vấn, đào tạo AI cho doanh nghiệp — tối ưu công việc thực tế</span></h2>
@@ -2194,7 +2193,7 @@ function renderLoanAdvice() {
   h += `<p class="muted" style="margin-top:14px">Muốn anh xem hồ sơ và tư vấn phương án vay thật, nhắn Zalo kèm số liệu vừa tính:</p>`;
   h += `<p id="loanZaloText" style="background:#fff; border:1px solid #dbe4db; border-radius:10px; padding:10px; word-break:break-word">${esc(zaloText)}</p>`;
   h += `<div class="flex"><button type="button" id="loanZaloBtn">Chép lời nhắn + Nhắn Zalo tư vấn vay vốn</button><button type="button" id="loanCopyBtn" class="secondary">Chỉ sao chép lời nhắn</button></div>`;
-  h += `<p class="muted small" style="margin-top:10px">Một sản phẩm của Xuân Đoàn AI · Zalo 0909 889 678. Số liệu trên là tham khảo để anh chị cân nhắc, quyết định vay và điều kiện thật thuộc ngân hàng và người vay.</p>`;
+  h += `<p class="muted small" style="margin-top:10px">Số liệu trên là tham khảo để anh chị cân nhắc, quyết định vay và điều kiện thật thuộc ngân hàng và người vay.</p>`;
   box.innerHTML = h;
   $("loanZaloBtn").addEventListener("click", async () => {
     const ok = await copyText($("loanZaloText").textContent);
