@@ -23,8 +23,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Quản lý tài chính gia đình — v3.9.3 (dùng chung)</title>
-<!-- Quản lý tài chính gia đình v3.9.3 — Một sản phẩm của Xuân Đoàn AI. Nhật ký phiên bản giữ trong README (nội bộ), không hiện cho khách. -->
+<title>Quản lý tài chính gia đình — v3.9.4 (dùng chung)</title>
+<!-- Quản lý tài chính gia đình v3.9.4 — Một sản phẩm của Xuân Đoàn AI. Nhật ký phiên bản giữ trong README (nội bộ), không hiện cho khách. -->
 <style>
   :root { --green:#14532d; --green2:#166534; --green-bright:#166534; --bg:#f1f5f1; --card:#fff; --muted:#475569; --red:#b91c1c; --red-bright:#dc2626; --amber:#92400e; --amber-bright:#d97706; --border:#dbe4db; --ink:#1e293b; }
   * { box-sizing:border-box; }
@@ -119,23 +119,31 @@
     .card { padding:14px; }
   }
   /* Sổ dạng thẻ trên điện thoại (≤640px): bảng bị bóp cột nên ẩn đi,
-     mỗi giao dịch 1 thẻ đọc xuôi, nút Sửa/Nhân bản/Xóa gọn 1 hàng. */
+     mỗi giao dịch 1 thẻ đọc xuôi, nút Sửa/Xóa gọn 1 hàng. */
   #ledgerCards { display:none; }
   @media (max-width:640px) {
     .ledger-table-wrap { display:none; }
     #ledgerCards { display:block; }
-    .tx-card { border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px; background:#fff; }
+    .tx-card { border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:8px; background:#fff; }
     .tx-card-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
     .tx-card-top b { font-size:15px; }
     .tx-card-amt { font-size:17px; white-space:nowrap; }
     .tx-card-sub { margin-top:2px; }
     .tx-card-meta { margin-top:4px; }
-    .tx-card-actions { margin-top:8px; display:flex; gap:6px; }
-    .tx-card-actions button { flex:1; padding:8px 4px; font-size:13px; min-height:38px; margin:0; }
+    .tx-card-actions { margin-top:6px; display:flex; gap:6px; justify-content:flex-end; }
+    .tx-card-actions button { flex:0 0 auto; min-width:82px; padding:8px 14px; font-size:14px; min-height:40px; margin:0; }
     .chip { flex:1 1 0; padding:7px 4px; text-align:center; }
     #toast { bottom:88px; }
     .card { padding:16px; }
   }
+  /* Lọc sổ giao dịch (v3.9.4): mặc định thu gọn, thấy giao dịch ngay. */
+  .ledger-tools { display:flex; gap:8px; align-items:stretch; }
+  .ledger-tools input { flex:1 1 auto; min-width:0; }
+  .ledger-tools button { flex:0 0 auto; min-height:46px; padding:10px 16px; white-space:nowrap; }
+  .ledger-tools button.has-filter { background:#facc15; color:#14532d; }
+  #filterPanel { margin-top:10px; border:1px solid var(--border); border-radius:12px; padding:4px 12px 12px; background:#f8faf8; }
+  .filter-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+  @media (max-width:700px) { .filter-grid { grid-template-columns:1fr 1fr; } .filter-grid label { font-size:13px; } .filter-grid select { padding:10px 6px; font-size:15px; } }
   /* Form ghi thu/chi (v3.9.3): nút chính 1 dòng, ô ngày + nút nhanh gọn. */
   .tx-actions { display:flex; gap:8px; flex-wrap:nowrap; align-items:stretch; margin-top:14px; }
   .tx-actions #txSubmit { flex:1 1 auto; min-width:0; white-space:nowrap; }
@@ -636,22 +644,26 @@
       <div><label for="fromDate">Từ ngày</label><input id="fromDate" type="date"></div>
       <div><label for="toDate">Đến ngày</label><input id="toDate" type="date"></div>
     </div>
-    <p id="periodLabel" class="muted"></p>
-    <p id="backupNote" class="muted"></p>
+    <p id="periodLabel" class="muted hidden" style="margin:8px 0 0"></p>
+    <p id="backupNote" class="muted hidden" style="margin:8px 0 0"></p>
   </div>
 
   <!-- 2. SỔ GIAO DỊCH -->
   <section class="card" id="ledgerCard" data-tabpage="so">
     <h2>Sổ giao dịch</h2>
     <p id="ledgerSummary" class="muted"></p>
-    <div class="row">
-      <div><label for="searchInput">Tìm theo nội dung, danh mục, thành viên…</label><input id="searchInput" type="text" placeholder="Tìm…"></div>
-      <div><label for="filterType">Loại</label><select id="filterType"><option value="all">Tất cả: thu &amp; chi</option><option value="thu">Chỉ thu</option><option value="chi">Chỉ chi</option></select></div>
-      <div><label for="filterCategory">Danh mục</label><select id="filterCategory"><option value="all">Mọi danh mục</option></select></div>
+    <div class="ledger-tools">
+      <input id="searchInput" type="text" placeholder="Tìm giao dịch…" aria-label="Tìm theo nội dung, danh mục, thành viên">
+      <button type="button" class="secondary" id="filterToggleBtn" aria-expanded="false">Lọc</button>
     </div>
-    <div class="row">
-      <div><label for="filterMember">Thành viên</label><select id="filterMember"><option value="all">Mọi thành viên</option></select></div>
-      <div><label for="sortSelect">Sắp xếp</label><select id="sortSelect"><option value="new">Mới nhất trước</option><option value="old">Cũ nhất trước</option><option value="big">Số tiền lớn trước</option></select></div>
+    <div id="filterPanel" class="hidden">
+      <div class="filter-grid">
+        <div><label for="filterType">Loại</label><select id="filterType"><option value="all">Tất cả: thu &amp; chi</option><option value="thu">Chỉ thu</option><option value="chi">Chỉ chi</option></select></div>
+        <div><label for="filterCategory">Danh mục</label><select id="filterCategory"><option value="all">Mọi danh mục</option></select></div>
+        <div><label for="filterMember">Thành viên</label><select id="filterMember"><option value="all">Mọi thành viên</option></select></div>
+        <div><label for="sortSelect">Sắp xếp</label><select id="sortSelect"><option value="new">Mới nhất trước</option><option value="old">Cũ nhất trước</option><option value="big">Số tiền lớn trước</option></select></div>
+      </div>
+      <div class="flex" style="margin-top:10px"><button type="button" class="secondary" id="filterClearBtn">Bỏ lọc</button><button type="button" id="filterDoneBtn">Xong</button></div>
     </div>
     <div class="ledger-table-wrap" style="overflow-x:auto; margin-top:12px">
       <table>
@@ -677,8 +689,9 @@
     <div id="goalBarBox" style="margin-top:8px"><div class="bar"><div id="goalBar" style="width:0%"></div></div><p id="goalText" class="muted small" style="margin-top:6px"></p></div>
     <div id="sampleBox" style="margin-top:14px" class="flex">
       <button id="createSampleBtn" type="button" class="secondary">Tạo dữ liệu mẫu để thử</button>
-      <button id="deleteAllBtn" type="button" class="danger">Xóa tất cả giao dịch</button>
-      <span class="muted small">Gia đình mới bắt đầu trống. Dữ liệu mẫu chỉ tạo khi bạn bấm nút, và xóa được.</span>
+      <details style="width:100%"><summary style="cursor:pointer;font-weight:600">Xóa sổ (chỉ khi thật cần)</summary>
+      <p class="muted small" style="margin:8px 0">Xóa toàn bộ giao dịch trong sổ này. Nên tải file sao lưu ở tab Thêm trước khi xóa.</p>
+      <button id="deleteAllBtn" type="button" class="danger">Xóa tất cả giao dịch</button></details>
     </div>
   </section>
 
@@ -838,7 +851,7 @@
       <label id="importLabel" class="btn-like secondary" tabindex="0" role="button">Nhập file sao lưu <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
     </div>
     <p id="importMsg" class="muted">Dữ liệu được lưu an toàn trên web theo từng sổ. Bạn nên tải file sao lưu mỗi tuần và giữ file ở chỗ an toàn. Khi nhập lại file sao lưu, giao dịch sẽ được thêm vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
-    <p class="muted small" style="text-align:center; margin-top:16px">Quản lý tài chính gia đình v3.9.3 · Một sản phẩm của Xuân Đoàn AI · Zalo <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="white-space:nowrap">0909 889 678</a></p>
+    <p class="muted small" style="text-align:center; margin-top:16px">Quản lý tài chính gia đình v3.9.4 · Một sản phẩm của Xuân Đoàn AI · Zalo <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="white-space:nowrap">0909 889 678</a></p>
   </section>
   <section class="card" id="brandCard" data-tabpage="them" style="text-align:center">
     <h2>Một sản phẩm của Xuân Đoàn AI</h2>
@@ -1572,12 +1585,12 @@ function sampleTransactions() {
     { type: "chi", category: "Mua sắm", amount: 1500000, transaction_date: iso(4), member_name: "Chung cả nhà", content: "Mua đồ gia dụng" }
   ];
 }
-/* Nut Sua/Nhan ban/Xoa dung chung cho ca bang (may tinh) va the (dien thoai). */
+/* Nut Sua/Xoa dung chung cho ca bang (may tinh) va the (dien thoai). */
 function txButtons(t, vw) {
-  return `<button type="button" class="secondary" data-edit="${t.id}"${vw}>Sửa</button> <button type="button" class="secondary" data-dup="${t.id}"${vw}>Ghi lại</button> <button type="button" class="danger" data-del="${t.id}"${vw}>Xóa</button>`;
+  return `<button type="button" class="secondary" data-edit="${t.id}"${vw}>Sửa</button> <button type="button" class="danger" data-del="${t.id}"${vw}>Xóa</button>`;
 }
 function txCard(t, vw) {
-  return `<div class="tx-card"><div class="tx-card-top"><span><span class="dot" style="background:${catColor(t.category)}"></span><b>${esc(t.category)}</b></span><span class="amt tx-card-amt ${t.type === "thu" ? "amt-in" : "amt-out"}">${t.type === "thu" ? "+" : "−"}${fmt(t.amount)}</span></div>${t.content ? `<div class="tx-card-sub muted">${esc(t.content)}</div>` : ""}<div class="tx-card-meta muted">${fmtDate(t.transaction_date)} · ${esc(t.member_name)} · ${t.type === "thu" ? "Thu" : "Chi"}</div><div class="tx-card-actions">${txButtons(t, vw)}</div></div>`;
+  return `<div class="tx-card"><div class="tx-card-top"><span><span class="dot" style="background:${catColor(t.category)}"></span><b>${esc(t.category)}</b></span><span class="amt tx-card-amt ${t.type === "thu" ? "amt-in" : "amt-out"}">${t.type === "thu" ? "+" : "−"}${fmt(t.amount)}</span></div>${t.content ? `<div class="tx-card-sub muted">${esc(t.content)}</div>` : ""}<div class="tx-card-meta" style="color:#334155;font-size:14px">${fmtDate(t.transaction_date)} · ${esc(t.member_name)} · ${t.type === "thu" ? "Thu" : "Chi"}</div><div class="tx-card-actions">${txButtons(t, vw)}</div></div>`;
 }
 function bindTxActions(root) {
   root.querySelectorAll("button[data-del]").forEach((b) => b.addEventListener("click", async () => {
@@ -1586,13 +1599,6 @@ function bindTxActions(root) {
     lastDeleted = { tx: t, at: Date.now() };
     try { await apiReq("/families/" + encodeURIComponent(fid()) + "/transactions/" + encodeURIComponent(t.id), { method: "DELETE" }); await loadState(); toast("Đã xóa giao dịch.", true); }
     catch (err) { lastDeleted = null; toast(err.message); }
-  }));
-  root.querySelectorAll("button[data-dup]").forEach((b) => b.addEventListener("click", async () => {
-    const t = state.transactions.find((x) => x.id === b.dataset.dup); if (!t) return;
-    try {
-      await apiReq("/families/" + encodeURIComponent(fid()) + "/transactions", { method: "POST", body: JSON.stringify({ type: t.type, category: t.category, amount: t.amount, transaction_date: todayISO(), member_name: t.member_name, content: t.content || "" }) });
-      await loadState(); toast("Đã ghi lại khoản này vào hôm nay — bạn sửa số tiền nếu cần.");
-    } catch (err) { toast(err.message); }
   }));
   root.querySelectorAll("button[data-edit]").forEach((b) => b.addEventListener("click", () => {
     const t = state.transactions.find((x) => x.id === b.dataset.edit); if (!t) return;
@@ -1612,11 +1618,17 @@ function bindTxActions(root) {
     setTimeout(() => { const a = $("txAmount"); if (a) { a.focus({ preventScroll: true }); a.select(); } }, 350);
   }));
 }
+function paintFilterBtn() {
+  const n = ($("filterType").value !== "all" ? 1 : 0) + ($("filterCategory").value !== "all" ? 1 : 0) + ($("filterMember").value !== "all" ? 1 : 0) + ($("sortSelect").value !== "new" ? 1 : 0);
+  const b = $("filterToggleBtn"); if (!b) return;
+  b.textContent = n ? "Lọc (" + n + ")" : "Lọc";
+  b.classList.toggle("has-filter", n > 0);
+}
 function renderAll() {
   $("familyTitle").textContent = state.settings.familyName || "Quản lý tài chính gia đình";
   const range = periodRange();
-  if (!range) { $("periodLabel").textContent = "Bạn chọn đủ Từ ngày và Đến ngày để xem kỳ tùy chọn."; }
-  else $("periodLabel").textContent = range.label;
+  if (!range) { $("periodLabel").textContent = "Bạn chọn đủ Từ ngày và Đến ngày để xem kỳ tùy chọn."; $("periodLabel").classList.remove("hidden"); }
+  else { $("periodLabel").textContent = ""; $("periodLabel").classList.add("hidden"); }
   const txs = state.transactions.slice().sort((a, b) => (a.transaction_date < b.transaction_date ? 1 : -1));
   const inPeriod = range ? txs.filter((t) => inRange(t.transaction_date, range.start, range.end)) : [];
   const prev = range ? txs.filter((t) => inRange(t.transaction_date, range.prevStart, range.prevEnd)) : [];
@@ -1660,6 +1672,7 @@ function renderAll() {
   $("ovTip").textContent = txs.length === 0 ? "Chưa có giao dịch nào — bấm Ghi thu / Ghi chi ở trên để ghi khoản đầu tiên, chỉ mất khoảng 10 giây."
     : ("Tháng này còn " + _daysLeft + " ngày nữa là hết tháng. Trung bình đang chi " + fmt(_avgDay) + "/ngày" + (_avgDay > 0 ? ", giữ tốc độ này thì cả tháng chi khoảng " + fmt(_avgDay * _daysInMonth) + "." : ".") + (_goalM > 0 && _balM < _goalM ? " Còn thiếu " + fmt(_goalM - Math.max(0, _balM)) + " nữa mới đạt mục tiêu tiết kiệm tháng." : ""));
   $("ledgerSummary").textContent = range ? ("Hiển thị " + inPeriod.length + " giao dịch trong kỳ đang xem · Thu " + fmt(tin) + " · Chi " + fmt(tout)) : "";
+  paintFilterBtn();
   const q = ($("searchInput").value || "").toLowerCase();
   const ft = $("filterType").value, fc = $("filterCategory").value, fm = $("filterMember").value;
   let filtered = inPeriod.filter((t) => (ft === "all" || t.type === ft) && (fc === "all" || t.category === fc) && (fm === "all" || t.member_name === fm) && ((t.category + " " + (t.content || "") + " " + t.member_name).toLowerCase().includes(q)));
@@ -1732,7 +1745,8 @@ function renderAll() {
   // Sao lưu nhắc
   const last = state.settings.lastBackup ? new Date(state.settings.lastBackup) : null;
   const days = last ? Math.floor((Date.now() - last.getTime()) / 86400000) : null;
-  $("backupNote").textContent = state.transactions.length === 0 ? "" : (days === null ? "Chưa sao lưu lần nào — bạn vào tab Thêm → Tải file sao lưu nhé." : (days >= 7 ? "Đã " + days + " ngày chưa sao lưu — bạn vào tab Thêm → Tải file sao lưu nhé." : "Đã sao lưu " + days + " ngày trước (" + last.toLocaleDateString("vi-VN") + ")."));
+  const _bn = state.transactions.length === 0 ? "" : (days === null ? "Chưa sao lưu lần nào — bạn vào tab Thêm → Tải file sao lưu nhé." : (days >= 7 ? "Đã " + days + " ngày chưa sao lưu — bạn vào tab Thêm → Tải file sao lưu nhé." : ""));
+  $("backupNote").textContent = _bn; $("backupNote").classList.toggle("hidden", !_bn);
   renderPlanUI();
   drawChart(txs);
 }
@@ -2506,6 +2520,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("fromDate").addEventListener("change", () => { customFrom = $("fromDate").value; renderAll(); });
   $("toDate").addEventListener("change", () => { customTo = $("toDate").value; renderAll(); });
   ["searchInput", "filterType", "filterCategory", "filterMember", "sortSelect"].forEach((id) => $(id).addEventListener("input", () => { showLimit = 50; renderAll(); }));
+  $("filterToggleBtn").addEventListener("click", () => { const p = $("filterPanel"); const open = p.classList.toggle("hidden") === false; $("filterToggleBtn").setAttribute("aria-expanded", open ? "true" : "false"); });
+  $("filterDoneBtn").addEventListener("click", () => { $("filterPanel").classList.add("hidden"); $("filterToggleBtn").setAttribute("aria-expanded", "false"); });
+  $("filterClearBtn").addEventListener("click", () => { $("filterType").value = "all"; $("filterCategory").value = "all"; $("filterMember").value = "all"; $("sortSelect").value = "new"; showLimit = 50; renderAll(); });
   $("showMoreBtn").addEventListener("click", () => { showLimit += 50; renderAll(); });
   $("txForm").addEventListener("submit", async (e) => {
     e.preventDefault();
