@@ -23,7 +23,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Quản lý tài chính gia đình — v3.8.6 (dùng chung)</title>
+<title>Quản lý tài chính gia đình — v3.8.7 (dùng chung)</title>
 <!--
   Quản lý tài chính gia đình v3.3 — 2026-12-07
   Bản DÙNG CHUNG, đa gia đình, có đăng nhập, dữ liệu qua API /api/
@@ -207,7 +207,7 @@
     <img src="/logo.png" alt="Logo Quản lý tài chính gia đình" class="brand-logo">
     <div class="brand-text">
       <h1 id="familyTitle">Quản lý tài chính gia đình</h1>
-      <p>Bản dùng chung — v3.8.6 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
+      <p>Bản dùng chung — v3.8.7 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
     </div>
   </div>
   <div id="familyBar" class="hidden" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center">
@@ -352,11 +352,33 @@
   <section class="card">
     <div class="flex" style="justify-content:space-between">
       <h2 id="familyGreeting" style="margin:0">Xin chào</h2>
-      <span class="flex"><button id="familyUpgradeBtn" type="button">Nâng cấp Pro</button><button id="familyInstallBtn" type="button" class="secondary">Cài app</button><button id="refreshFamiliesBtn" type="button" class="secondary">Tải lại</button><button id="logoutBtn2" type="button" class="secondary">Đăng xuất</button></span>
+      <span class="flex"><button id="familyAdminBtn" type="button" class="hidden">Quản trị</button><button id="familyUpgradeBtn" type="button">Nâng cấp Pro</button><button id="familyInstallBtn" type="button" class="secondary">Cài app</button><button id="refreshFamiliesBtn" type="button" class="secondary">Tải lại</button><button id="logoutBtn2" type="button" class="secondary">Đăng xuất</button></span>
     </div>
+    <p id="accountLine" class="muted" style="margin:10px 0 0; word-break:break-all"></p>
     <p class="muted">Chọn một gia đình để mở sổ, hoặc tạo mới / tham gia bằng mã mời. Bấm "Tải lại" để thấy đơn xin vào mới gửi tới.</p>
     <div id="familyList"></div>
     <p id="familyListMsg" class="muted"></p>
+  </section>
+
+  <!-- QUẢN TRỊ — DUYỆT KHÁCH (v3.4, đưa lên ngay dưới thẻ chào ở v3.8.7
+       để admin đăng nhập là thấy ngay, không cuộn xuống cuối trang): chỉ
+       hiện khi tài khoản đăng nhập là admin (email trùng ADMIN_EMAIL). -->
+  <section class="card hidden" id="adminCard">
+    <h2>Quản trị — Duyệt khách</h2>
+    <p class="muted">Khách chuyển khoản rồi nhắn Zalo kèm email đăng ký thì anh tìm email của họ ở đây rồi bấm duyệt. Duyệt Pro 1 năm: cộng 1 năm từ hôm nay, gia hạn sớm thì cộng tiếp từ hạn cũ. Duyệt Trọn đời: dùng mãi, không hết hạn. Khách quên mật khẩu thì bấm "Đặt lại mật khẩu". Muốn thu hồi thì bấm "Khóa lại".</p>
+    <div class="flex">
+      <input id="adminSearch" type="text" placeholder="Tìm theo email, tên hoặc tên gia đình…" style="flex:1; min-width:200px">
+      <button id="adminSearchBtn" type="button">Tìm</button>
+      <button id="adminReloadBtn" type="button" class="secondary">Tải lại</button>
+    </div>
+    <p id="adminMsg" class="muted"></p>
+    <div style="overflow-x:auto; margin-top:12px">
+      <table>
+        <thead><tr><th>Tài khoản</th><th>Gói hiện tại</th><th>Trạng thái</th><th>Hạn Pro</th><th>Đăng ký ngày</th><th></th></tr></thead>
+        <tbody id="adminListBody"></tbody>
+      </table>
+    </div>
+    <p id="adminEmpty" class="muted empty hidden">Chưa có tài khoản nào khớp tìm kiếm.</p>
   </section>
   <section class="card">
     <h2>Tạo gia đình mới</h2>
@@ -384,26 +406,6 @@
     <p id="joinMsg" class="muted"></p>
   </section>
 
-  <!-- QUẢN TRỊ — DUYỆT KHÁCH (mới ở v3.4): chỉ hiện khi tài khoản đăng nhập
-       là admin (email trùng ADMIN_EMAIL). Khách trả tiền xong thì tìm email
-       rồi bấm duyệt — không cần chạy SQL, không có thanh toán tự động. -->
-  <section class="card hidden" id="adminCard">
-    <h2>Quản trị — Duyệt khách</h2>
-    <p class="muted">Khách chuyển khoản rồi nhắn Zalo kèm email đăng ký thì anh tìm email của họ ở đây rồi bấm duyệt. Duyệt Pro 1 năm: cộng 1 năm từ hôm nay, gia hạn sớm thì cộng tiếp từ hạn cũ. Duyệt Trọn đời: dùng mãi, không hết hạn. Khách quên mật khẩu thì bấm "Đặt lại mật khẩu". Muốn thu hồi thì bấm "Khóa lại".</p>
-    <div class="flex">
-      <input id="adminSearch" type="text" placeholder="Tìm theo email, tên hoặc tên gia đình…" style="flex:1; min-width:200px">
-      <button id="adminSearchBtn" type="button">Tìm</button>
-      <button id="adminReloadBtn" type="button" class="secondary">Tải lại</button>
-    </div>
-    <p id="adminMsg" class="muted"></p>
-    <div style="overflow-x:auto; margin-top:12px">
-      <table>
-        <thead><tr><th>Tài khoản</th><th>Gói hiện tại</th><th>Trạng thái</th><th>Hạn Pro</th><th>Đăng ký ngày</th><th></th></tr></thead>
-        <tbody id="adminListBody"></tbody>
-      </table>
-    </div>
-    <p id="adminEmpty" class="muted empty hidden">Chưa có tài khoản nào khớp tìm kiếm.</p>
-  </section>
 </div>
 
 <!-- MÀN HÌNH KHÓA (mới ở v3.6): hết thời gian dùng thử mà không mua thì khóa hẳn —
@@ -655,7 +657,7 @@
       <label id="importLabel" class="secondary" style="padding:11px 18px; border-radius:999px; cursor:pointer; font-weight:700">Nhập JSON <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
     </div>
     <p id="importMsg" class="muted">Dữ liệu lưu trên web theo từng gia đình. Anh sao lưu JSON mỗi tuần, giữ file ở chỗ an toàn. Nhập lại file JSON sẽ thêm giao dịch vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
-    <p class="muted small">Phiên bản v3.8.6 · 2026-12-16 · Nút cài ra màn hình điện thoại chuẩn như các app khác: bấm là hiện hộp cài gốc (Android), cài xong mọi nút cài tự mất, mở trong Zalo/Facebook thì hướng dẫn mở bằng Chrome/Safari trước. Trước đó v3.8.5 · 2026-12-16 · Dùng thử 7 ngày, đủ mọi tính năng Pro như bản trả phí (tài khoản đăng ký trước vẫn giữ hạn cũ). Trước đó v3.8.4 · 2026-12-08 · Ảnh xem trước OG dựng lại với tên miền mới tc.thiennhanland.vn (trước đây og.png vẫn ghi qltcgd.pages.dev). Trước đó v3.8.3 · 2026-12-08 · Hình minh họa iPhone trong hướng dẫn cài đặt đổi sang tc.thiennhanland.vn (trước đây ghi qltcgd.pages.dev). Trước đó v3.8.2 · 2026-12-08 · Thẻ xem trước OG chuyển sang tên miền riêng tc.thiennhanland.vn (og:url + og:image + twitter:image). Trước đó v3.8.1 · 2026-12-07 · Hình xem trước OG (og.png 1200×630 + thẻ og/twitter). Trước đó v3.8 · 2026-12-07 · Gói theo gia đình: 1 người mua, cả nhà (tối đa 4 người) cùng dùng Pro — Chủ hộ Pro thì cả nhà qua, hết thì mỗi người theo gói riêng; giới hạn 4 người/gia đình (duyệt đơn + tham gia bằng mã mời đều chặn khi đủ 4), hiện số thành viên x/4. Trước đó v3.7: Đưa app ra màn hình điện thoại (dải nhắc Cài đặt app ở màn hình chọn gia đình + nút Cài app + nút ở trang chủ; Android hiện hộp cài gốc của trình duyệt, iPhone hướng dẫn 3 bước bằng hình, ẩn hẳn khi đã cài; bấm "Để sau" thì 7 ngày sau mới nhắc lại). Trước đó v3.6: Khóa hẳn khi hết 30 ngày dùng thử (không còn bản Miễn phí dùng mãi; màn hình khóa + nút Nhắn Zalo; nút "Khóa lại" ở Quản trị) + nút mắt hiện/ẩn mật khẩu ở form đăng nhập/đăng ký/đổi mật khẩu + 3 gói giá xếp lại (Trọn đời ở giữa, gắn "Khuyên dùng"). Trước đó v3.5: hoàn thiện luồng mua gói thủ công (chọn gói hiện hộp trả tiền qua Zalo, mục Quản trị duyệt khách, cột Trạng thái) + Logo mới đồng xu vàng đế cẩm thạch + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí 30 ngày (dùng thử/Pro/Trọn đời). Trước đó v3.2: PWA (cài ra màn hình điện thoại, dùng offline vỏ app) + sổ dạng thẻ trên điện thoại. Trước đó v3.1: quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
+    <p class="muted small">Phiên bản v3.8.7 · 2026-12-16 · Quản trị luôn Trọn đời (không bị mời mua Pro), mục Quản trị đưa lên ngay dưới thẻ chào kèm nút Quản trị, hiện email + gói đang đăng nhập dưới lời chào. Trước đó v3.8.6 · 2026-12-16 · Nút cài ra màn hình điện thoại chuẩn như các app khác: bấm là hiện hộp cài gốc (Android), cài xong mọi nút cài tự mất, mở trong Zalo/Facebook thì hướng dẫn mở bằng Chrome/Safari trước. Trước đó v3.8.5 · 2026-12-16 · Dùng thử 7 ngày, đủ mọi tính năng Pro như bản trả phí (tài khoản đăng ký trước vẫn giữ hạn cũ). Trước đó v3.8.4 · 2026-12-08 · Ảnh xem trước OG dựng lại với tên miền mới tc.thiennhanland.vn (trước đây og.png vẫn ghi qltcgd.pages.dev). Trước đó v3.8.3 · 2026-12-08 · Hình minh họa iPhone trong hướng dẫn cài đặt đổi sang tc.thiennhanland.vn (trước đây ghi qltcgd.pages.dev). Trước đó v3.8.2 · 2026-12-08 · Thẻ xem trước OG chuyển sang tên miền riêng tc.thiennhanland.vn (og:url + og:image + twitter:image). Trước đó v3.8.1 · 2026-12-07 · Hình xem trước OG (og.png 1200×630 + thẻ og/twitter). Trước đó v3.8 · 2026-12-07 · Gói theo gia đình: 1 người mua, cả nhà (tối đa 4 người) cùng dùng Pro — Chủ hộ Pro thì cả nhà qua, hết thì mỗi người theo gói riêng; giới hạn 4 người/gia đình (duyệt đơn + tham gia bằng mã mời đều chặn khi đủ 4), hiện số thành viên x/4. Trước đó v3.7: Đưa app ra màn hình điện thoại (dải nhắc Cài đặt app ở màn hình chọn gia đình + nút Cài app + nút ở trang chủ; Android hiện hộp cài gốc của trình duyệt, iPhone hướng dẫn 3 bước bằng hình, ẩn hẳn khi đã cài; bấm "Để sau" thì 7 ngày sau mới nhắc lại). Trước đó v3.6: Khóa hẳn khi hết 30 ngày dùng thử (không còn bản Miễn phí dùng mãi; màn hình khóa + nút Nhắn Zalo; nút "Khóa lại" ở Quản trị) + nút mắt hiện/ẩn mật khẩu ở form đăng nhập/đăng ký/đổi mật khẩu + 3 gói giá xếp lại (Trọn đời ở giữa, gắn "Khuyên dùng"). Trước đó v3.5: hoàn thiện luồng mua gói thủ công (chọn gói hiện hộp trả tiền qua Zalo, mục Quản trị duyệt khách, cột Trạng thái) + Logo mới đồng xu vàng đế cẩm thạch + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí 30 ngày (dùng thử/Pro/Trọn đời). Trước đó v3.2: PWA (cài ra màn hình điện thoại, dùng offline vỏ app) + sổ dạng thẻ trên điện thoại. Trước đó v3.1: quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
   </section>
 </main>
 
@@ -846,6 +848,21 @@ async function refreshMyPlan() {
 }
 /* Quản trị — Duyệt khách (mới ở v3.4). */
 function planLabel(p) { return p === "lifetime" ? "Trọn đời" : p === "pro" ? "Pro" : "Đã khóa"; }
+/* Dòng tài khoản đang đăng nhập (mới ở v3.8.7): hiện email + gói ngay dưới
+   lời chào để ai cũng biết mình đang vào đúng tài khoản nào. */
+function renderAccountLine() {
+  const el = $("accountLine"); if (!el) return;
+  if (!currentUser || !currentUser.email) { el.textContent = ""; return; }
+  let goi;
+  if (isAdmin || myPlan.plan === "lifetime") goi = "Trọn đời" + (isAdmin ? " · Quản trị" : "");
+  else if (myPlan.is_pro) {
+    const days = myPlan.trial_days_left;
+    const until = myPlan.pro_until ? " (đến " + fmtDate(myPlan.pro_until) + ")" : "";
+    goi = (myPlan.is_trial ? "Dùng thử Pro còn " : "Pro còn ") + days + " ngày" + until;
+  } else goi = "Đã hết hạn dùng thử";
+  if (myPlan.family_pro && !isAdmin) goi += " · cả gia đình cùng dùng";
+  el.textContent = currentUser.email + " · " + goi;
+}
 async function loadAdminUsers() {
   const box = $("adminCard"); if (!box || !isAdmin) return;
   const q = ($("adminSearch").value || "").trim();
@@ -1403,6 +1420,9 @@ async function enterFamilyScreen() {
     adminCard.classList.toggle("hidden", !isAdmin);
     if (isAdmin) loadAdminUsers();
   }
+  const adminBtn = $("familyAdminBtn");
+  if (adminBtn) adminBtn.classList.toggle("hidden", !isAdmin);
+  renderAccountLine();
   /* Vừa đăng ký xong thì hiện hộp báo nhắn Zalo 1 lần duy nhất.
      Nếu lúc bấm gói đã chọn Pro/Trọn đời thì hộp báo ghi rõ đúng gói đó. */
   if (justRegistered) {
@@ -1418,15 +1438,17 @@ async function enterFamilyScreen() {
     }
     pendingPlan = null;
   }
-  /* Nút Nâng cấp ở màn hình chọn gia đình: chỉ ẩn khi đã Trọn đời.
+  /* Nút Nâng cấp ở màn hình chọn gia đình: ẩn khi đã Trọn đời/admin
+     (v3.8.7: chủ app không bị mời mua như khách), hộp mua cũng ẩn theo.
      Người đang dùng thử vẫn mua được ngay; người Pro đã trả tiền thì
      nút đổi thành "Nâng cấp Trọn đời". */
   const upBtn = $("familyUpgradeBtn");
   if (upBtn) {
     const isTrial = myPlan.is_trial === true;
     upBtn.textContent = (myPlan.plan === "pro" && !isTrial) ? "Nâng cấp Trọn đời" : "Nâng cấp Pro";
-    upBtn.classList.toggle("hidden", myPlan.plan === "lifetime");
+    upBtn.classList.toggle("hidden", myPlan.plan === "lifetime" || isAdmin);
   }
+  if (myPlan.plan === "lifetime" || isAdmin) { const pb = $("payBox"); if (pb) pb.classList.add("hidden"); }
 }
 /* Màn hình khóa (mới ở v3.6): hiện thay cho mọi màn hình khi tài khoản bị
    khóa hẳn. Nút "kiểm tra lại" để khách vừa được anh duyệt thì bấm là vào
@@ -1575,6 +1597,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     setTimeout(() => { const n = $("regName"); if (n) n.focus({ preventScroll: true }); }, 450);
   }
   function showPayBox(pkg) {
+    if (isAdmin || myPlan.plan === "lifetime") { toast("Tài khoản của bạn đã là Trọn đời — dùng đủ tính năng Pro, không cần mua thêm."); return; }
     const box = $("payBox"); if (!box) return;
     const isLifetime = pkg === "lifetime";
     $("payBoxTitle").textContent = isLifetime ? "Mua gói Trọn đời — 499.000đ" : "Mua gói Pro — 99.000đ/năm";
@@ -1657,6 +1680,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("logoutBtn").addEventListener("click", doLogout);
   $("logoutBtn2").addEventListener("click", doLogout);
   /* Quản trị — Duyệt khách (mới ở v3.4). */
+  $("familyAdminBtn").addEventListener("click", () => { const c = $("adminCard"); if (c) { c.scrollIntoView({ behavior: "smooth", block: "start" }); loadAdminUsers(); } });
   $("adminSearchBtn").addEventListener("click", loadAdminUsers);
   $("adminReloadBtn").addEventListener("click", loadAdminUsers);
   $("adminSearch").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); loadAdminUsers(); } });

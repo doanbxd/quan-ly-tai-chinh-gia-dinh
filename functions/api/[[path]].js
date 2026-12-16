@@ -425,6 +425,7 @@ function adminUserRow(r, isAdminRow) {
   let status = "Đã khóa";
   let daysLeft = null;
   if (isAdminRow) {
+    plan = "lifetime";
     status = "Quản trị";
   } else if (r.plan === "lifetime") {
     plan = "lifetime";
@@ -440,15 +441,9 @@ function adminUserRow(r, isAdminRow) {
     status = (isTrialRow(r) ? "Dùng thử còn " : "Pro còn ") + daysLeft + " ngày";
   }
   // free hoặc pro đã quá hạn → "Đã khóa" (luật v3.6: không còn Free dùng mãi).
-  // Riêng tài khoản admin: không bao giờ bị khóa nên nhãn gói cũng ghi
-  // "Quản trị" cho khỏi nhầm (plan của admin có thể là free sau khi hết hạn).
-  const planLabelText = isAdminRow
-    ? "Quản trị"
-    : plan === "lifetime"
-      ? "Trọn đời"
-      : plan === "pro"
-        ? "Pro"
-        : "Đã khóa";
+  // Riêng tài khoản admin (v3.8.7): luôn Trọn đời bất kể plan trong DB.
+  const planLabelText =
+    plan === "lifetime" ? "Trọn đời" : plan === "pro" ? "Pro" : "Đã khóa";
   return {
     email: r.email,
     display_name: r.display_name,

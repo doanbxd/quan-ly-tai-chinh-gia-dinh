@@ -309,8 +309,9 @@ export function addDaysUTC(dateStr, days) {
  *  lifetime thì null (không hết hạn).
  *  Luật khóa hẳn (mới ở v3.6): KHÔNG còn gói Free dùng mãi — tài khoản nào
  *  không Pro/Trọn đời thì locked = true (hết dùng thử mà không mua, hoặc bị
- *  admin bấm "Khóa lại"). Quản trị viên không bao giờ bị khóa (còn phải
- *  vào duyệt khách). Đăng nhập vẫn thành công để hiện màn hình khóa. */
+ *  admin bấm "Khóa lại"). Quản trị viên (v3.8.7) luôn là Trọn đời/Pro
+ *  đầy đủ bất kể plan trong DB — chủ app không bị mời mua như khách,
+ *  không bao giờ bị khóa. Đăng nhập vẫn thành công để hiện màn hình khóa. */
 export async function getPlanStatus(env, userId) {
   const row = await env.DB.prepare(
     "SELECT plan, pro_until, trial_used, email, created_at FROM users WHERE id = ?",
@@ -324,6 +325,9 @@ export async function getPlanStatus(env, userId) {
   const proUntil = row && row.pro_until ? String(row.pro_until) : null;
   const trialUsed = row && row.trial_used ? 1 : 0;
   const admin = row && row.email ? isAdminEmail(env, row.email) : false;
+  if (admin) {
+    return { plan: "lifetime", pro_until: null, trial_used: trialUsed, trial_days_left: null, is_pro: true, is_trial: false, locked: false };
+  }
   if (plan === "lifetime") {
     return { plan: "lifetime", pro_until: null, trial_used: trialUsed, trial_days_left: null, is_pro: true, is_trial: false, locked: false };
   }
