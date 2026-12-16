@@ -547,6 +547,9 @@
     <button type="button" id="bigThuBtn" style="flex:1; min-width:140px; min-height:56px; font-size:18px; background:#15803d">+ Ghi thu</button>
     <button type="button" id="bigChiBtn" style="flex:1; min-width:140px; min-height:56px; font-size:18px; background:#b91c1c">− Ghi chi</button>
   </div>
+  <div style="margin-bottom:14px">
+    <button type="button" id="loanShortcutBtn" style="width:100%; min-height:52px; font-size:16px; background:#fffbeb; color:#92400e; border:2px solid #f59e0b">⚖ Cố vấn vay vốn — tính vay ngân hàng an toàn</button>
+  </div>
   <div id="trialBanner" class="hidden"></div>
   <div id="viewerBanner" class="warn hidden">Bạn đang xem với quyền Người xem — chỉ đọc, không ghi được.</div>
   <!-- 1. THÊM GIAO DỊCH Ở ĐẦU TRANG -->
@@ -2148,6 +2151,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
   $("bigThuBtn").addEventListener("click", () => goRecord("thu"));
   $("bigChiBtn").addEventListener("click", () => goRecord("chi"));
+  $("loanShortcutBtn").addEventListener("click", () => {
+    const card = $("loanCard"); if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => { const inp = $("loanAmount"); if (inp) inp.focus({ preventScroll: true }); }, 600);
+  });
   $("registerZaloBtnApp").addEventListener("click", () => window.open("https://zalo.me/0909889678", "_blank", "noopener"));
   $("registerNoticeAppClose").addEventListener("click", () => $("registerNoticeApp").classList.add("hidden"));
   $("copyInviteInBookBtn").addEventListener("click", async () => {
