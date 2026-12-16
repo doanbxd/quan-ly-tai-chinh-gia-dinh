@@ -23,26 +23,26 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Quản lý tài chính gia đình — v3.9.1 (dùng chung)</title>
-<!-- Quản lý tài chính gia đình v3.9.1 — Một sản phẩm của Xuân Đoàn AI. Nhật ký phiên bản giữ trong README (nội bộ), không hiện cho khách. -->
+<title>Quản lý tài chính gia đình — v3.9.2 (dùng chung)</title>
+<!-- Quản lý tài chính gia đình v3.9.2 — Một sản phẩm của Xuân Đoàn AI. Nhật ký phiên bản giữ trong README (nội bộ), không hiện cho khách. -->
 <style>
-  :root { --green:#14532d; --green2:#166534; --green-bright:#166534; --bg:#f1f5f1; --card:#fff; --muted:#64748b; --red:#b91c1c; --red-bright:#dc2626; --amber:#92400e; --amber-bright:#d97706; --border:#dbe4db; --ink:#1e293b; }
+  :root { --green:#14532d; --green2:#166534; --green-bright:#166534; --bg:#f1f5f1; --card:#fff; --muted:#475569; --red:#b91c1c; --red-bright:#dc2626; --amber:#92400e; --amber-bright:#d97706; --border:#dbe4db; --ink:#1e293b; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:var(--bg); color:var(--ink); }
   a { color:var(--green2); }
-  header { background:linear-gradient(135deg,#14532d,#166534 60%,#15803d); color:#fff; padding:18px 20px; }
+  header { background:linear-gradient(135deg,#14532d,#166534 60%,#15803d); color:#fff; padding:10px 16px; }
   header h1 { margin:0; font-size:20px; }
   header p { margin:4px 0 0; opacity:.9; font-size:13px; }
   /* Logo + tên app: bấm vào về màn hình chọn gia đình (không reload).
      Logo mới v3.3: ký tự ₫ to đậm — 64px máy tính, 56px điện thoại. */
   .brand { display:flex; align-items:center; gap:14px; cursor:pointer; }
-  .brand-logo { width:64px; height:64px; border-radius:14px; flex:none; box-shadow:0 2px 8px rgba(0,0,0,.35); }
+  .brand-logo { width:46px; height:46px; border-radius:14px; flex:none; box-shadow:0 2px 8px rgba(0,0,0,.35); }
   .brand-text { min-width:0; }
-  @media (max-width:640px) { .brand-logo { width:56px; height:56px; } header h1 { font-size:18px; } }
+  @media (max-width:640px) { .brand-logo { width:44px; height:44px; } header h1 { font-size:17px; } }
   main { max-width:1060px; margin:0 auto; padding:18px 14px 60px; }
   .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; margin-bottom:16px; box-shadow:0 2px 8px rgba(20,83,45,.08); }
   .card h2 { margin:0 0 10px; font-size:18px; }
-  .muted { color:var(--muted); font-size:13px; }
+  .muted { color:var(--muted); font-size:14px; }
   label { display:block; font-size:13px; font-weight:600; margin:10px 0 4px; }
   input, select, textarea { width:100%; padding:11px; border:1px solid #cbd5c9; border-radius:9px; font-size:16px; background:#fff; }
   input:focus, select:focus { outline:2px solid #86efac; border-color:var(--green2); }
@@ -55,7 +55,8 @@
   button.danger { background:var(--red); }
   button:disabled { opacity:.55; cursor:not-allowed; }
   #txSubmit.chi { background:var(--red); }
-  #txAmount { font-size:20px; font-weight:700; }
+  #txAmount { font-size:26px; font-weight:800; padding:14px; }
+  #amountPreview { font-size:16px; font-weight:700; color:var(--green); min-height:22px; }
   #txSubmit { padding:13px 24px; font-size:16px; }
   .row { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
   @media (max-width:700px) { .row { grid-template-columns:1fr; } }
@@ -90,7 +91,7 @@
   .danger-box { border-left:5px solid var(--red); background:#fef2f2; padding:10px 12px; border-radius:8px; margin:8px 0; }
   .ok { border-left:5px solid var(--green2); background:#f0fdf4; padding:10px 12px; border-radius:8px; margin:8px 0; }
   .empty { background:#f8faf8; border:1px dashed #cbd5c9; border-radius:10px; padding:14px; }
-  #toast { position:fixed; left:50%; transform:translateX(-50%); bottom:18px; background:#111827; color:#fff; padding:10px 16px; border-radius:999px; display:none; z-index:50; max-width:92vw; text-align:center; }
+  #toast { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(84px + env(safe-area-inset-bottom)); background:#111827; color:#fff; padding:10px 16px; border-radius:999px; display:none; z-index:50; max-width:92vw; text-align:center; }
   #toast button { padding:4px 12px; margin-left:8px; font-size:13px; min-height:28px; }
   .hidden { display:none !important; }
   .flex { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
@@ -100,7 +101,10 @@
   .ov { background:#fff; border:1px solid var(--border); border-radius:12px; padding:14px; }
   .ov b { font-size:clamp(20px,5.5vw,26px); display:block; overflow-wrap:anywhere; }
   @media (max-width:700px) {
-    .ov-grid { grid-template-columns:1fr; }
+    .ov-grid { grid-template-columns:repeat(3,1fr); gap:8px; }
+    .ov { padding:10px 8px; }
+    .ov .muted { font-size:12px; }
+    .ov b { font-size:16px; }
     th:nth-child(4), td:nth-child(4) { display:none; }
     /* Bảng Quản trị trên điện thoại (v3.8.8): ẩn cột Đăng ký ngày, nút duyệt
        xếp dọc trong cột cuối để không phải vuốt ngang mới bấm được. */
@@ -134,7 +138,7 @@
     .card { padding:16px; }
   }
   /* Nút "+" nổi góc dưới-phải, chỉ hiện trên điện thoại khi đang ở trong sổ. */
-  #fabAdd { position:fixed; right:18px; bottom:20px; width:56px; height:56px; min-height:56px; padding:0; border-radius:50%; font-size:30px; line-height:1; z-index:40; box-shadow:0 4px 14px rgba(20,83,45,.35); }
+  #fabAdd { position:fixed; right:16px; bottom:calc(84px + env(safe-area-inset-bottom)); width:56px; height:56px; min-height:56px; padding:0; border-radius:50%; font-size:30px; line-height:1; z-index:40; box-shadow:0 4px 14px rgba(20,83,45,.35); }
   @media (min-width:641px) { #fabAdd { display:none !important; } }
   /* Trang chủ giới thiệu (mới ở v3.3): chỉ hiện khi chưa đăng nhập
      (nằm trong #authScreen, đăng nhập xong là ẩn cùng màn hình đó). */
@@ -214,6 +218,28 @@
     .home-cta .ghost { flex:1; }
     #stickyTrialBtn { flex:1.6; padding:11px 8px; }
   }
+  /* v3.9.2: thanh dieu huong co dinh duoi day trong so (So/Tong ket/Co van/Them),
+     nen xanh dam, chu to, muc dang chon nen vang — chuan thanh day ro rang. */
+  #appNav { position:fixed; left:0; right:0; bottom:0; z-index:46; background:#14532d; border-top:2px solid #0b3d20; box-shadow:0 -4px 16px rgba(20,83,45,.35); padding:6px 8px calc(6px + env(safe-area-inset-bottom)); }
+  #appNav .nav-in { max-width:640px; margin:0 auto; display:flex; gap:6px; }
+  #appNav button { flex:1; min-height:58px; background:transparent; color:#fff; border-radius:14px; padding:6px 2px; font-size:15px; font-weight:700; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+  #appNav button svg { width:26px; height:26px; }
+  #appNav button.active { background:#facc15; color:#14532d; }
+  #appScreen { padding-bottom:118px; display:flex; flex-direction:column; }
+  #appScreen > * { width:100%; }
+  #summaryCard{order:21} #warningsCard{order:22} #chartCard{order:23} #structureCard{order:24} #compareCard{order:25} #budgetCard{order:26} #recCard{order:27}
+  #moreCard{order:31} #settingsCard{order:32} #backupCard{order:33} #brandCard{order:34}
+  /* Chip danh muc bam 1 cham khi ghi thu/chi */
+  .cat-chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+  .cat-chip { background:#eef4ee; color:var(--ink); border:2px solid #cbd5c9; min-height:46px; padding:9px 14px; font-size:15px; }
+  .cat-chip.sel { background:var(--green2); border-color:var(--green2); color:#fff; }
+  .cat-chips[data-type="chi"] .cat-chip.sel { background:var(--red); border-color:var(--red); }
+  .amt-chips button { min-height:44px; font-size:15px; }
+  #txMore summary { font-weight:700; font-size:15px; cursor:pointer; padding:12px 0 4px; min-height:44px; }
+  /* Ma moi to ro, bam vao la sao chep */
+  .invite-code { display:block; width:100%; text-align:center; font-size:34px; font-weight:800; letter-spacing:6px; color:var(--green); background:#f0fdf4; border:2px dashed var(--green2); border-radius:14px; padding:14px 6px 14px 12px; cursor:pointer; min-height:64px; }
+  .invite-actions button { flex:1; min-width:150px; min-height:52px; font-size:16px; }
+  .more-actions button { flex:1 1 150px; min-height:52px; font-size:16px; }
 </style>
 </head>
 <body>
@@ -222,17 +248,8 @@
     <img src="/logo.png" alt="Logo Quản lý tài chính gia đình" class="brand-logo">
     <div class="brand-text">
       <h1 id="familyTitle">Quản lý tài chính gia đình</h1>
-      <p>Bản dùng chung — v3.9.1 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
-      <p style="margin-top:4px; font-weight:700">Một sản phẩm của Xuân Đoàn AI · <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="color:#fff; white-space:nowrap">Zalo 0909 889 678</a> · <a href="tel:0909889678" style="color:#fff; white-space:nowrap">Gọi 0909 889 678</a></p>
+      <p style="margin-top:4px; font-weight:700">Một sản phẩm của Xuân Đoàn AI · <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="color:#fff; white-space:nowrap">Zalo 0909 889 678</a></p>
     </div>
-  </div>
-  <div id="familyBar" class="hidden" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center">
-    <span id="familyBarName" style="font-weight:700"></span>
-    <span id="familyBarCode" class="small" style="opacity:.9"></span>
-    <span id="familyBarRole" class="small" style="opacity:.9"></span>
-    <button id="adminBtnApp" type="button" class="hidden" style="min-height:36px; padding:6px 14px">Quản trị</button>
-    <button id="switchFamilyBtn" type="button" class="secondary" style="min-height:36px; padding:6px 14px">Đổi sổ / gia đình</button>
-    <button id="logoutBtn" type="button" class="secondary" style="min-height:36px; padding:6px 14px">Đăng xuất</button>
   </div>
 </header>
 
@@ -268,7 +285,7 @@
       <div class="home-feature"><span class="fic">↻</span><b>Khoản cố định hàng tháng</b><span class="muted">Tiền nhà, tiền điện… ghi 1 lần, mỗi tháng bấm 1 nút là xong.</span></div>
       <div class="home-feature"><span class="fic">◎</span><b>Mục tiêu tiết kiệm</b><span class="muted">Đặt mục tiêu tháng, app hiện % đã đạt và còn thiếu bao nhiêu.</span></div>
       <div class="home-feature"><span class="fic">⚖</span><b>Cố vấn tài chính vay vốn</b><span class="muted">Nhập khoản muốn vay, lãi suất và thu nhập — app kết luận an toàn, cân nhắc kỹ hay không an toàn, và tính vay tối đa an toàn cho nhà mình.</span></div>
-      <div class="home-feature"><span class="fic">⬇</span><b>Sao lưu &amp; cài vào điện thoại</b><span class="muted">Sao lưu JSON/CSV giữ riêng, cài app ra màn hình điện thoại mở 1 chạm.</span></div>
+      <div class="home-feature"><span class="fic">⬇</span><b>Sao lưu &amp; cài vào điện thoại</b><span class="muted">Tải file sao lưu giữ riêng, cài app ra màn hình điện thoại mở 1 chạm.</span></div>
       <div class="home-feature"><span class="fic">🔒</span><b>Dữ liệu riêng tư</b><span class="muted">Đăng nhập mới xem được sổ; người ngoài không thấy số liệu của nhà mình.</span></div>
     </div>
   </section>
@@ -290,7 +307,7 @@
           <li>Đủ mọi tính năng Pro như bản trả phí</li>
           <li>Ngân sách, khoản cố định, mục tiêu tiết kiệm, cố vấn vay vốn</li>
           <li>1 gia đình, tối đa 4 người cùng dùng</li>
-          <li>Ghi thu/chi không giới hạn, sao lưu JSON/CSV</li>
+          <li>Ghi thu/chi không giới hạn, tải file sao lưu</li>
           <li>Hết 7 ngày thì tài khoản bị khóa — mua Pro/Trọn đời là dùng lại ngay, dữ liệu còn nguyên</li>
         </ul>
         <button type="button" class="secondary" id="planFreeBtn" style="margin-top:10px; width:100%">Đăng ký dùng thử</button>
@@ -336,7 +353,7 @@
     <h2>Hỏi đáp nhanh</h2>
     <details><summary>Dùng thử 7 ngày có đủ tính năng không? Hết hạn thì sao?</summary><p>Dùng thử đủ mọi tính năng Pro như bản trả phí. Hết 7 ngày mà chưa mua thì tài khoản tạm khóa, dữ liệu vẫn giữ nguyên — mua Pro hoặc Trọn đời là dùng lại ngay, không mất gì.</p></details>
     <details><summary>Cả nhà dùng chung thế nào?</summary><p>1 người mua, cả nhà cùng dùng Pro: mời người nhà bằng mã mời, tối đa 4 người một gia đình. Mỗi người đăng nhập bằng tài khoản riêng.</p></details>
-    <details><summary>Dữ liệu của nhà mình có riêng tư không?</summary><p>Có. Phải đăng nhập mới xem được sổ, và chỉ người nhà được mời vào sổ mới thấy số liệu. Bạn cũng tự sao lưu JSON/CSV về giữ riêng được.</p></details>
+    <details><summary>Dữ liệu của nhà mình có riêng tư không?</summary><p>Có. Phải đăng nhập mới xem được sổ, và chỉ người nhà được mời vào sổ mới thấy số liệu. Bạn cũng tự tải file sao lưu về giữ riêng được.</p></details>
     <details><summary>Mua gói thế nào, có thanh toán tự động không?</summary><p>Mua thủ công qua Zalo <span style="white-space:nowrap">0909 889 678</span>: nhắn Zalo, chuyển khoản theo hướng dẫn, báo email đăng ký — anh duyệt tay trong Quản trị. Không có cổng thanh toán tự động, không cần mã kích hoạt.</p></details>
     <details><summary>Quên mật khẩu thì làm sao?</summary><p>Ở màn hình đăng nhập bấm “Quên mật khẩu?”, nhập email và số điện thoại đã đăng ký rồi nhắn Zalo. Anh gọi lại đúng số đã đăng ký để xác minh rồi cấp mật khẩu tạm, bạn đăng nhập xong tự đổi mật khẩu mới.</p></details>
   </section>
@@ -482,8 +499,8 @@
     </form>
     <div id="createdInvite" class="ok hidden" style="margin-top:12px">
       <b>Đã tạo gia đình!</b> Mã mời của gia đình (gửi cho người nhà để họ xin vào):
-      <div style="margin-top:8px" class="flex"><span id="createdInviteCode" style="font-size:22px; font-weight:800; letter-spacing:3px"></span>
-      <button id="copyInviteBtn" type="button" class="secondary">Copy mã mời</button></div>
+      <div style="margin-top:8px" class="flex"><span id="createdInviteCode" title="Bấm vào mã để sao chép" style="font-size:26px; font-weight:800; letter-spacing:4px; cursor:pointer"></span>
+      <button id="copyInviteBtn" type="button" class="secondary">Sao chép mã mời</button></div>
     </div>
     <p id="createFamilyMsg" class="muted"></p>
   </section>
@@ -528,10 +545,9 @@
 </div>
 
 <main id="appScreen" class="hidden">
-  <p id="accountLineApp" class="muted" style="margin:0 0 10px; word-break:break-all"></p>
+  <p id="accountLineApp" class="muted" style="margin:0 0 8px; font-weight:600"></p>
   <div id="phoneNoticeApp" class="card hidden" style="border:2px solid #f59e0b; background:#fffbeb">
-    <h2 style="margin-top:0">Bổ sung số điện thoại</h2>
-    <p class="muted">Tài khoản của bạn chưa có số điện thoại. Bổ sung để anh gọi được khi bạn nhắn Zalo mua gói hoặc quên mật khẩu — nhập 10 số bắt đầu bằng 0 (hoặc +84…).</p>
+    <p style="margin:0 0 8px"><b>Bổ sung số điện thoại</b> <span class="muted">— để anh gọi được khi bạn mua gói hoặc quên mật khẩu.</span></p>
     <form id="phoneFormApp" class="flex">
       <input id="phoneInputApp" type="tel" inputmode="tel" required placeholder="Ví dụ: 0909 889 678" autocomplete="tel" style="flex:1; min-width:200px">
       <button type="submit">Lưu số điện thoại</button>
@@ -539,81 +555,64 @@
     <p id="phoneMsgApp" class="muted"></p>
   </div>
   <div id="registerNoticeApp" class="card hidden" style="border:2px solid var(--green2); background:#f0fdf4">
-    <h2 style="margin-top:0" id="registerNoticeAppTitle">Đăng ký thành công — sổ của bạn đã sẵn sàng</h2>
-    <p id="registerNoticeAppText">Bạn đang dùng thử Pro miễn phí 7 ngày, đủ mọi tính năng như bản trả phí. Bấm Ghi thu / Ghi chi bên dưới để ghi khoản đầu tiên. Muốn cả nhà dùng chung thì gửi mã mời ở mục Cài đặt gia đình (tối đa 4 người).</p>
+    <p style="margin:0 0 8px"><b id="registerNoticeAppTitle">Đăng ký thành công — sổ của bạn đã sẵn sàng</b></p>
+    <p id="registerNoticeAppText" class="muted" style="margin:0 0 8px">Dùng thử Pro miễn phí 7 ngày, đủ mọi tính năng. Bấm Ghi thu / Ghi chi để ghi khoản đầu tiên. Muốn cả nhà dùng chung thì lấy mã mời ở tab Thêm.</p>
     <div class="flex"><button type="button" id="registerZaloBtnApp">Nhắn Zalo ngay</button><button type="button" id="registerNoticeAppClose" class="secondary">Để sau</button></div>
   </div>
-  <div class="flex" style="margin-bottom:14px">
+  <div class="flex" id="bigRow" style="margin-bottom:14px">
     <button type="button" id="bigThuBtn" style="flex:1; min-width:140px; min-height:56px; font-size:18px; background:#15803d">+ Ghi thu</button>
     <button type="button" id="bigChiBtn" style="flex:1; min-width:140px; min-height:56px; font-size:18px; background:#b91c1c">− Ghi chi</button>
-  </div>
-  <div style="margin-bottom:14px">
-    <button type="button" id="loanShortcutBtn" style="width:100%; min-height:52px; font-size:16px; background:#fffbeb; color:#92400e; border:2px solid #f59e0b">⚖ Cố vấn vay vốn — tính vay ngân hàng an toàn</button>
   </div>
   <div id="trialBanner" class="hidden"></div>
   <div id="viewerBanner" class="warn hidden">Bạn đang xem với quyền Người xem — chỉ đọc, không ghi được.</div>
   <!-- 1. THÊM GIAO DỊCH Ở ĐẦU TRANG -->
-  <section class="card" id="addCard">
-    <h2>Thêm giao dịch</h2>
-    <p class="muted">Ghi một khoản thu hoặc chi. Chọn loại trước, danh mục sẽ đổi theo.</p>
+  <section class="card hidden" id="addCard" data-tabpage="so">
+    <h2 id="txFormTitle">Ghi chi</h2>
     <form id="txForm">
-      <div class="row">
-        <div>
-          <label for="txType">Loại</label>
-          <select id="txType"><option value="chi">Chi tiêu</option><option value="thu">Thu nhập</option></select>
-        </div>
-        <div>
-          <label for="txCategory">Danh mục</label>
-          <select id="txCategory"></select>
-        </div>
-        <div>
-          <label for="txAmount">Số tiền (VND)</label>
-          <input id="txAmount" type="number" min="1" required placeholder="Ví dụ: 350000" inputmode="numeric">
-          <div id="amountPreview" class="muted small" style="margin-top:4px"></div>
-          <div class="flex" style="margin-top:8px">
-            <button type="button" class="secondary chip" data-amt="50000">50k</button>
-            <button type="button" class="secondary chip" data-amt="100000">100k</button>
-            <button type="button" class="secondary chip" data-amt="200000">200k</button>
-            <button type="button" class="secondary chip" data-amt="500000">500k</button>
-            <button type="button" class="secondary chip" data-amt="1000000">1tr</button>
-          </div>
-        </div>
+      <label for="txAmount">Số tiền — gõ tắt được: 500k, 1tr, 1tr5</label>
+      <input id="txAmount" type="text" inputmode="decimal" autocomplete="off" required placeholder="Ví dụ: 500k hoặc 1tr5">
+      <div id="amountPreview" aria-live="polite"></div>
+      <div class="flex amt-chips" style="margin-top:4px">
+        <button type="button" class="secondary chip" data-amt="50000">50k</button>
+        <button type="button" class="secondary chip" data-amt="100000">100k</button>
+        <button type="button" class="secondary chip" data-amt="200000">200k</button>
+        <button type="button" class="secondary chip" data-amt="500000">500k</button>
+        <button type="button" class="secondary chip" data-amt="1000000">1tr</button>
       </div>
-      <div class="row">
-        <div>
-          <label for="txDate">Ngày</label>
-          <input id="txDate" type="date" required>
+      <label>Danh mục — bấm chọn 1 chạm</label>
+      <div id="txCatChips" class="cat-chips" data-type="chi"></div>
+      <select id="txType" class="hidden" aria-hidden="true" tabindex="-1"><option value="chi">Chi tiêu</option><option value="thu">Thu nhập</option></select>
+      <select id="txCategory" class="hidden" aria-hidden="true" tabindex="-1"></select>
+      <details id="txMore">
+        <summary>Thêm chi tiết (không bắt buộc): ngày, thành viên, ghi chú</summary>
+        <div class="row">
+          <div><label for="txDate">Ngày</label><input id="txDate" type="date" required></div>
+          <div><label for="txMember">Thành viên</label><select id="txMember"></select></div>
+          <div><label for="txContent">Ghi chú</label><input id="txContent" type="text" placeholder="Ví dụ: Đi chợ, tiền học thêm..."></div>
         </div>
-        <div>
-          <label for="txMember">Thành viên</label>
-          <select id="txMember"></select>
-        </div>
-        <div>
-          <label for="txContent">Nội dung thu chi</label>
-          <input id="txContent" type="text" placeholder="Ví dụ: Đi chợ, tiền học thêm...">
-        </div>
-      </div>
+      </details>
       <div style="margin-top:14px" class="flex">
-        <button id="txSubmit" type="submit">+ Thêm giao dịch</button>
+        <button id="txSubmit" type="submit" style="flex:1; min-height:56px; font-size:18px">Lưu khoản chi</button>
         <button id="txCancelEdit" type="button" class="secondary hidden">Hủy sửa</button>
+        <button id="txCloseBtn" type="button" class="secondary">Xong</button>
       </div>
-      <p id="txMsg" class="muted"></p>
+      <p id="txMsg" class="muted" style="font-weight:600"></p>
     </form>
   </section>
 
   <!-- TỔNG QUAN NHANH: hôm nay + tháng này -->
-  <section class="card overview" id="overviewCard">
+  <section class="card overview" id="overviewCard" data-tabpage="so">
     <h2>Hôm nay &amp; tháng này</h2>
     <div class="ov-grid">
-      <div class="ov"><span class="muted">Hôm nay đã chi</span><b id="ovToday" class="amt-out">0 ₫</b></div>
-      <div class="ov"><span class="muted">Tháng này còn lại</span><b id="ovMonthLeft">0 ₫</b></div>
-      <div class="ov"><span class="muted">Tiết kiệm đạt mục tiêu</span><b id="ovSavePct">—</b><div class="bar thin" style="margin-top:6px"><div id="ovSaveBar" style="width:0%"></div></div></div>
+      <div class="ov"><span class="muted">Hôm nay chi</span><b id="ovToday" class="amt-out">0 ₫</b></div>
+      <div class="ov"><span class="muted">Tháng này còn</span><b id="ovMonthLeft">0 ₫</b></div>
+      <div class="ov"><span class="muted">Tiết kiệm</span><b id="ovSavePct">—</b><div class="bar thin" style="margin-top:6px"><div id="ovSaveBar" style="width:0%"></div></div></div>
     </div>
     <p id="ovTip" class="muted" style="margin:10px 0 0"></p>
   </section>
 
   <!-- Kỳ xem + lọc -->
-  <div class="card">
+  <div class="card" id="periodCard" data-tabpage="so">
     <div class="tabs" id="periodTabs">
       <button type="button" data-period="today">Hôm nay</button>
       <button type="button" data-period="week">Tuần này</button>
@@ -631,7 +630,7 @@
   </div>
 
   <!-- 2. SỔ GIAO DỊCH -->
-  <section class="card">
+  <section class="card" id="ledgerCard" data-tabpage="so">
     <h2>Sổ giao dịch</h2>
     <p id="ledgerSummary" class="muted"></p>
     <div class="row">
@@ -650,12 +649,12 @@
       </table>
     </div>
     <div id="ledgerCards" style="margin-top:12px"></div>
-    <p id="ledgerEmpty" class="muted empty">Chưa có giao dịch nào trong kỳ này. Ghi khoản đầu tiên ở form phía trên nhé — chỉ mất khoảng 10 giây.</p>
+    <p id="ledgerEmpty" class="muted empty">Chưa có giao dịch nào trong kỳ này. Bấm Ghi thu / Ghi chi ở trên để ghi khoản đầu tiên — chỉ mất khoảng 10 giây.</p>
     <div class="flex" style="margin-top:10px"><button id="showMoreBtn" type="button" class="secondary hidden">Xem thêm</button></div>
   </section>
 
   <!-- 3. TỔNG KẾT -->
-  <section class="card">
+  <section class="card" id="summaryCard" data-tabpage="tongket">
     <h2>Tổng kết</h2>
     <div class="kpis">
       <div class="kpi in"><span class="muted">Tổng thu (kỳ này)</span><b id="kpiIn">0 ₫</b></div>
@@ -673,14 +672,14 @@
   </section>
 
   <!-- 4. BIỂU ĐỒ -->
-  <section class="card">
+  <section class="card" id="chartCard" data-tabpage="tongket">
     <h2>Biểu đồ thu – chi 6 tháng</h2>
     <canvas id="chart" width="900" height="260" style="width:100%; height:auto; border:1px solid #e5e7eb; border-radius:10px"></canvas>
     <p id="chartNote" class="muted"></p>
   </section>
 
   <!-- 5. CƠ CẤU CHI -->
-  <section class="card">
+  <section class="card" id="structureCard" data-tabpage="tongket">
     <h2>Cơ cấu chi tiêu</h2>
     <div id="structure"></div>
     <h3 style="margin-top:16px; font-size:15px">Chi theo thành viên (tháng này)</h3>
@@ -688,19 +687,19 @@
   </section>
 
   <!-- 6. SO SÁNH -->
-  <section class="card">
+  <section class="card" id="compareCard" data-tabpage="tongket">
     <h2>So sánh với kỳ trước</h2>
     <div id="compare"></div>
   </section>
 
   <!-- 7. CẢNH BÁO -->
-  <section class="card">
+  <section class="card" id="warningsCard" data-tabpage="tongket">
     <h2>Cảnh báo &amp; lời khuyên</h2>
     <div id="warnings"></div>
   </section>
 
   <!-- 7b. CỐ VẤN TÀI CHÍNH — VAY VỐN (mới ở v3.8.9) -->
-  <section class="card" id="loanCard">
+  <section class="card" id="loanCard" data-tabpage="covan">
     <h2>Cố vấn tài chính — tính vay vốn ngân hàng</h2>
     <p class="muted">Nhập số tiền muốn vay, lãi suất, thời hạn và thu nhập của nhà mình — app tính tiền trả mỗi tháng, kết luận an toàn hay không và gợi ý cách vay trong khả năng trả. Chỉ là tham khảo: lãi suất, điều kiện và quyết định cho vay thật do ngân hàng xét theo hồ sơ và tài sản bảo đảm.</p>
     <div class="row">
@@ -709,21 +708,24 @@
       <div><label for="loanYears">Thời hạn vay (năm)</label><input id="loanYears" type="number" min="1" max="35" inputmode="numeric" placeholder="Ví dụ: 10"></div>
       <div><label for="loanMethod">Cách trả</label><select id="loanMethod"><option value="declining">Gốc đều, lãi giảm dần</option><option value="annuity">Trả đều mỗi tháng</option></select></div>
     </div>
-    <div class="row">
-      <div><label for="loanIncome">Thu nhập mỗi tháng (VND)</label><input id="loanIncome" type="number" min="0" inputmode="numeric" placeholder="Lấy từ sổ nếu có"></div>
-      <div><label for="loanEssential">Chi tiêu thiết yếu mỗi tháng (VND)</label><input id="loanEssential" type="number" min="0" inputmode="numeric" placeholder="Ăn uống, nhà, điện nước…"></div>
-      <div><label for="loanExistingDebt">Đang trả nợ khác mỗi tháng (VND)</label><input id="loanExistingDebt" type="number" min="0" inputmode="numeric" placeholder="0 nếu không có"></div>
-      <div><label for="loanSavings">Tiền dự phòng đang có (VND)</label><input id="loanSavings" type="number" min="0" inputmode="numeric" placeholder="Tiền để dành phòng khi khó"></div>
-    </div>
+    <div><label for="loanIncome">Thu nhập mỗi tháng (VND)</label><input id="loanIncome" type="number" min="0" inputmode="numeric" placeholder="Lấy từ sổ nếu có"></div>
+    <details id="loanMore">
+      <summary style="font-weight:700; font-size:15px; cursor:pointer; padding:12px 0 4px; min-height:44px">Thêm số liệu để kết luận chính xác hơn (không bắt buộc)</summary>
+      <div class="row">
+        <div><label for="loanEssential">Chi tiêu thiết yếu mỗi tháng (VND)</label><input id="loanEssential" type="number" min="0" inputmode="numeric" placeholder="Ăn uống, nhà, điện nước…"></div>
+        <div><label for="loanExistingDebt">Đang trả nợ khác mỗi tháng (VND)</label><input id="loanExistingDebt" type="number" min="0" inputmode="numeric" placeholder="0 nếu không có"></div>
+        <div><label for="loanSavings">Tiền dự phòng đang có (VND)</label><input id="loanSavings" type="number" min="0" inputmode="numeric" placeholder="Tiền để dành phòng khi khó"></div>
+      </div>
+    </details>
     <p class="muted small" id="loanPrefillNote"></p>
     <div style="margin-top:12px"><button type="button" id="loanCalcBtn" style="min-height:48px; font-size:16px">Tính khả năng vay</button></div>
     <div id="loanResult" style="margin-top:14px"></div>
   </section>
 
   <!-- 8. NGÂN SÁCH -->
-  <section class="card">
+  <section class="card" id="budgetCard" data-tabpage="tongket">
     <h2>Ngân sách theo danh mục (tháng)</h2>
-    <p class="muted">Danh mục đã dùng từ 80% hạn mức trở lên sẽ hiện cảnh báo ở mục trên.</p>
+    <p class="muted">Danh mục đã dùng từ 80% hạn mức trở lên sẽ hiện cảnh báo ở mục Cảnh báo phía trên.</p>
     <form id="budgetForm" class="flex">
       <select id="budgetCategory" style="flex:1; min-width:180px"></select>
       <input id="budgetLimit" type="number" min="0" required placeholder="Hạn mức (VND)" style="flex:1; min-width:160px">
@@ -734,7 +736,7 @@
   </section>
 
   <!-- 9. KHOẢN CỐ ĐỊNH -->
-  <section class="card">
+  <section class="card" id="recCard" data-tabpage="tongket">
     <h2>Khoản cố định hàng tháng</h2>
     <p class="muted">Lương, tiền nhà, điện nước… — ghi một lần, mỗi tháng bấm 1 nút là tự ghi đủ vào sổ, không ghi trùng.</p>
     <form id="recForm" class="flex">
@@ -753,9 +755,30 @@
     </div>
   </section>
 
+  <section class="card" id="moreCard" data-tabpage="them">
+    <h2>Tài khoản &amp; gói</h2>
+    <p id="moreAccount" style="margin:0 0 4px; font-weight:600; word-break:break-all"></p>
+    <p id="morePlan" class="muted" style="margin:0 0 12px"></p>
+    <div class="flex more-actions">
+      <button type="button" id="moreUpgradeBtn">Nâng cấp Pro</button>
+      <button type="button" id="moreInstallBtn" class="secondary">Cài app ra màn hình</button>
+      <button type="button" id="moreSwitchBtn" class="secondary">Đổi sổ / gia đình</button>
+      <button type="button" id="moreAdminBtn" class="hidden">Quản trị — Duyệt khách</button>
+      <button type="button" id="moreLogoutBtn" class="secondary">Đăng xuất</button>
+    </div>
+    <p class="muted small" style="margin-top:10px">Tạo thêm sổ hoặc tham gia sổ người nhà bằng mã mời: bấm "Đổi sổ / gia đình".</p>
+  </section>
+
   <!-- 10. CÀI ĐẶT -->
-  <section class="card">
+  <section class="card" id="settingsCard" data-tabpage="them">
     <h2>Cài đặt gia đình</h2>
+    <h3 style="font-size:15px; margin:14px 0 4px">Mời người nhà dùng chung sổ này</h3>
+    <p class="muted small">Không bắt buộc — sổ cá nhân dùng một mình vẫn đủ. Muốn cả nhà dùng chung (tối đa 4 người, Pro theo Chủ hộ) thì gửi mã mời này cho người nhà, họ đăng ký rồi nhập mã ở màn hình chọn sổ:</p>
+    <button type="button" id="inviteCodeInBook" class="invite-code" title="Bấm vào mã để sao chép">—</button>
+    <p class="muted small" style="text-align:center; margin:6px 0 10px">Bấm vào chính mã ở trên là sao chép ngay.</p>
+    <div class="flex invite-actions"><button type="button" id="copyInviteInBookBtn">Sao chép mã mời</button><button type="button" id="shareInviteBtn" class="secondary">Chia sẻ qua Zalo</button></div>
+    <p id="inviteCopyMsg" class="muted" style="font-weight:700; color:var(--green)"></p>
+    <hr>
     <div class="row">
       <div><label for="setFamilyName">Tên sổ / gia đình (đổi tên được)</label><input id="setFamilyName" type="text" placeholder="Ví dụ: Nhà anh Đoàn"></div>
       <div><label for="setGoal">Mục tiêu tiết kiệm / tháng (VND)</label><input id="setGoal" type="number" min="0" placeholder="Ví dụ: 5000000"><p id="goalLock" class="muted small hidden" style="margin-top:6px">Mục tiêu tiết kiệm chỉ có ở gói Pro — <a href="https://zalo.me/0909889678" target="_blank" rel="noopener">nhắn Zalo báo chuyển khoản</a> để mua gói.</p></div>
@@ -778,11 +801,7 @@
       </div>
     </div>
     <hr>
-    <h3 style="font-size:15px; margin:14px 0 4px">Mời người nhà dùng chung sổ này</h3>
-    <p class="muted small">Không bắt buộc — sổ cá nhân dùng một mình vẫn đủ. Muốn cả nhà dùng chung (tối đa 4 người, Pro theo Chủ hộ) thì gửi mã mời này cho người nhà, họ đăng ký rồi nhập mã ở màn hình chọn sổ:</p>
-    <div class="flex"><span id="inviteCodeInBook" style="font-size:22px; font-weight:800; letter-spacing:3px"></span><button type="button" id="copyInviteInBookBtn" class="secondary">Sao chép mã mời</button></div>
-    <hr>
-    <h3 style="font-size:15px; margin:14px 0 4px">Đổi mật khẩu của tôi</h3>
+    <details id="changePwDetails"><summary style="font-size:15px; font-weight:700; cursor:pointer; padding:12px 0 4px; min-height:44px">Đổi mật khẩu của tôi</summary>
     <p class="muted small">Đổi xong vẫn giữ đăng nhập ở máy này, các máy khác sẽ phải đăng nhập lại.</p>
     <form id="changePwForm">
       <div class="row">
@@ -792,6 +811,7 @@
       </div>
       <div style="margin-top:12px"><button type="submit">Đổi mật khẩu</button> <span id="changePwMsg" class="muted small"></span></div>
     </form>
+    </details>
     <hr>
     <h3 style="font-size:15px; margin:14px 0 4px">Thành viên gia đình</h3>
     <p class="muted small">Chủ hộ có thể đặt lại mật khẩu cho thành viên — người đó sẽ bị đăng xuất khỏi mọi máy và phải đăng nhập lại bằng mật khẩu mới, nhớ báo mật khẩu mới cho họ.</p>
@@ -799,17 +819,17 @@
   </section>
 
   <!-- 11. SAO LƯU -->
-  <section class="card">
+  <section class="card" id="backupCard" data-tabpage="them">
     <h2>Sao lưu</h2>
     <div class="backup-actions">
-      <button id="exportJsonBtn" type="button">Sao lưu JSON</button>
-      <button id="exportCsvBtn" type="button" class="secondary">Xuất CSV</button>
-      <label id="importLabel" class="btn-like secondary" tabindex="0" role="button">Nhập JSON <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
+      <button id="exportJsonBtn" type="button">Tải file sao lưu</button>
+      <button id="exportCsvBtn" type="button" class="secondary">Xuất Excel</button>
+      <label id="importLabel" class="btn-like secondary" tabindex="0" role="button">Nhập file sao lưu <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
     </div>
-    <p id="importMsg" class="muted">Dữ liệu được lưu an toàn trên web theo từng sổ. Bạn nên sao lưu JSON mỗi tuần và giữ file ở chỗ an toàn. Khi nhập lại file JSON, giao dịch sẽ được thêm vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
-    <p class="muted small" style="text-align:center; margin-top:16px">Quản lý tài chính gia đình v3.9.1 · Một sản phẩm của Xuân Đoàn AI · Zalo <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="white-space:nowrap">0909 889 678</a></p>
+    <p id="importMsg" class="muted">Dữ liệu được lưu an toàn trên web theo từng sổ. Bạn nên tải file sao lưu mỗi tuần và giữ file ở chỗ an toàn. Khi nhập lại file sao lưu, giao dịch sẽ được thêm vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
+    <p class="muted small" style="text-align:center; margin-top:16px">Quản lý tài chính gia đình v3.9.2 · Một sản phẩm của Xuân Đoàn AI · Zalo <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="white-space:nowrap">0909 889 678</a></p>
   </section>
-  <section class="card" style="text-align:center">
+  <section class="card" id="brandCard" data-tabpage="them" style="text-align:center">
     <h2>Một sản phẩm của Xuân Đoàn AI</h2>
     <p class="muted">Đội trợ lý AI của anh Bùi Xuân Đoàn — app/web ứng dụng thật cho công việc và gia đình Việt.</p>
     <p style="white-space:nowrap"><b>Zalo / điện thoại: <a href="tel:0909889678">0909 889 678</a></b></p>
@@ -818,6 +838,12 @@
 </main>
 
 <button id="fabAdd" type="button" class="hidden" aria-label="Thêm giao dịch nhanh">+</button>
+<nav id="appNav" class="hidden" aria-label="Điều hướng trong sổ"><div class="nav-in">
+  <button type="button" data-apptab="so" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Sổ</button>
+  <button type="button" data-apptab="tongket"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="20" x2="6" y2="12"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="18" y1="20" x2="18" y2="8"/></svg>Tổng kết</button>
+  <button type="button" data-apptab="covan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7l7-4 7 4"/><path d="M3 13l2-6 2 6a3.5 3.5 0 0 1-4 0z"/><path d="M17 13l2-6 2 6a3.5 3.5 0 0 1-4 0z"/><path d="M8 21h8"/></svg>Cố vấn</button>
+  <button type="button" data-apptab="them"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg>Thêm</button>
+</div></nav>
 <!-- HỘP CÀI APP RA MÀN HÌNH ĐIỆN THOẠI (mới ở v3.7): nội dung do JS vẽ
      theo từng loại máy — Android có hộp cài gốc của trình duyệt, iPhone
      hướng dẫn từng bước (Chia sẻ → Thêm vào Màn hình chính → Thêm),
@@ -893,6 +919,8 @@ function updateInstallUI() {
   // Cài xong thì MỌI nút cài tự mất hẳn (chuẩn A Đại), không chỉ dải nhắc.
   const famBtn = $("familyInstallBtn");
   if (famBtn) famBtn.classList.toggle("hidden", isStandalone() || installDone() || !currentUser);
+  const moreBtn = $("moreInstallBtn");
+  if (moreBtn) moreBtn.classList.toggle("hidden", isStandalone() || installDone() || !currentUser);
   const homeBtn = $("homeInstallBtn");
   if (homeBtn) homeBtn.classList.toggle("hidden", isStandalone() || installDone());
 }
@@ -1040,9 +1068,13 @@ function planLabel(p) { return p === "lifetime" ? "Trọn đời" : p === "pro" 
 /* Dòng tài khoản đang đăng nhập (mới ở v3.8.7): hiện email + gói ngay dưới
    lời chào để ai cũng biết mình đang vào đúng tài khoản nào. */
 function renderAccountLine() {
-  const els = [$("accountLine"), $("accountLineApp")].filter(Boolean);
-  if (!els.length) return;
-  if (!currentUser || !currentUser.email) { els.forEach((el) => { el.textContent = ""; }); return; }
+  const fam = $("accountLine");
+  const app = $("accountLineApp");
+  if (!currentUser || !currentUser.email) {
+    if (fam) fam.textContent = ""; if (app) app.textContent = "";
+    const ma = $("moreAccount"); if (ma) ma.textContent = "";
+    return;
+  }
   let goi;
   if (isAdmin || myPlan.plan === "lifetime") goi = "Trọn đời" + (isAdmin ? " · Quản trị" : "");
   else if (myPlan.is_pro) {
@@ -1051,8 +1083,20 @@ function renderAccountLine() {
     goi = (myPlan.is_trial ? "Dùng thử Pro còn " : "Pro còn ") + days + " ngày" + until;
   } else goi = "Đã hết hạn dùng thử";
   if (myPlan.family_pro && !isAdmin) goi += " · cả gia đình cùng dùng";
-  const text = currentUser.email + (currentUser.phone ? " · " + currentUser.phone : "") + " · " + goi;
-  els.forEach((el) => { el.textContent = text; });
+  if (fam) fam.textContent = currentUser.email + (currentUser.phone ? " · " + currentUser.phone : "") + " · " + goi;
+  if (app) app.textContent = goi;
+  const ma = $("moreAccount");
+  if (ma) ma.textContent = (currentUser.display_name ? currentUser.display_name + " · " : "") + currentUser.email + (currentUser.phone ? " · " + currentUser.phone : " · chưa có số điện thoại");
+  const mp = $("morePlan");
+  if (mp) mp.textContent = "Gói hiện tại: " + goi + (myPlan.plan === "lifetime" || isAdmin ? "" : ". Mua gói: nhắn Zalo 0909 889 678 báo chuyển khoản kèm email đăng ký, anh duyệt là dùng tiếp ngay.");
+  const up = $("moreUpgradeBtn");
+  if (up) {
+    const isTrial = myPlan.is_trial === true;
+    up.textContent = (myPlan.plan === "pro" && !isTrial) ? "Nâng cấp Trọn đời" : "Nâng cấp Pro";
+    up.classList.toggle("hidden", myPlan.plan === "lifetime" || isAdmin);
+  }
+  const adm = $("moreAdminBtn");
+  if (adm) adm.classList.toggle("hidden", !isAdmin);
 }
 async function loadAdminUsers() {
   const box = $("adminCard"); if (!box || !isAdmin) return;
@@ -1118,8 +1162,11 @@ function renderPlanUI() {
   const bar = $("trialBanner"); if (!bar) return;
   const zaloBtn = (label) => `<a href="https://zalo.me/0909889678" target="_blank" rel="noopener"><button type="button" class="secondary" style="min-height:36px; padding:6px 14px">${label}</button></a>`;
   if (myPlan.plan === "lifetime") {
-    bar.className = "trial";
-    bar.innerHTML = `<div class="flex"><span>${myPlan.family_pro ? "Gói Trọn đời — cả gia đình cùng dùng (Chủ hộ đã mua)." : "Gói Trọn đời — đang dùng đủ tính năng Pro."}</span></div>`;
+    bar.className = "hidden"; bar.innerHTML = "";
+  } else if (myPlan.is_pro && (myPlan.family_pro || myPlan.trial_days_left > 2)) {
+    /* Con nhieu ngay dung thu/Pro: khong chiem man So bang hop mua goi,
+       trang thai ngan da co o dau so, mua o tab Them. */
+    bar.className = "hidden"; bar.innerHTML = "";
   } else if (myPlan.is_pro) {
     const days = myPlan.trial_days_left;
     const until = myPlan.pro_until ? fmtDate(myPlan.pro_until) : "";
@@ -1133,7 +1180,7 @@ function renderPlanUI() {
     const oldUntil = myPlan.pro_until ? fmtDate(myPlan.pro_until) : "";
     bar.innerHTML = `<div class="flex"><span>${hadTrial ? "Đã hết thời gian dùng thử" + (oldUntil ? " (hết ngày " + oldUntil + ")" : "") + " — tài khoản đang bị khóa." : "Tài khoản đang bị khóa."} Chuyển khoản rồi nhắn Zalo cho Xuân Đoàn AI để báo chuyển khoản, anh duyệt là dùng lại được ngay.</span>${zaloBtn("Nhắn Zalo báo chuyển khoản")}</div>`;
   }
-  bar.classList.remove("hidden");
+  if (bar.innerHTML) bar.classList.remove("hidden");
   const locked = !myPlan.is_pro;
   ["budgetLock", "recLock"].forEach((id) => { const el = $(id); if (el) el.classList.toggle("hidden", !locked); });
   const gl = $("goalLock"); if (gl) gl.classList.toggle("hidden", !locked);
@@ -1173,7 +1220,70 @@ const fmtDate = (iso) => { if (!iso) return ""; const d = new Date(String(iso) +
 const fmtShort = (n) => { const v = Math.abs(Number(n) || 0); if (v >= 1e9) return (v / 1e9).toFixed(1).replace(/\.0$/, "") + " tỉ"; if (v >= 1e6) return (v / 1e6).toFixed(1).replace(/\.0$/, "") + "tr"; if (v >= 1e3) return Math.round(v / 1e3) + "k"; return String(Math.round(v)); };
 const CAT_COLORS = ["#166534", "#dc2626", "#d97706", "#2563eb", "#7c3aed", "#db2777", "#0891b2", "#65a30d", "#ea580c", "#4f46e5", "#be185d", "#0f766e"];
 const catColor = (name) => { let h = 0; const s = String(name || ""); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return CAT_COLORS[h % CAT_COLORS.length]; };
-function paintTxType() { const b = document.getElementById("txSubmit"); if (b) b.classList.toggle("chi", document.getElementById("txType").value === "chi"); }
+function paintTxType() {
+  const type = document.getElementById("txType").value;
+  const b = document.getElementById("txSubmit");
+  if (b) { b.classList.toggle("chi", type === "chi"); if (!editingTxId) b.textContent = type === "chi" ? "Lưu khoản chi" : "Lưu khoản thu"; }
+  const t = document.getElementById("txFormTitle"); if (t && !editingTxId) t.textContent = type === "chi" ? "Ghi chi" : "Ghi thu";
+  const chips = document.getElementById("txCatChips"); if (chips) chips.dataset.type = type;
+}
+/* Go tat so tien (v3.9.2): 500k, 1tr, 1tr5, 2.5tr, 2,5tr, 500.000, 1ty...
+   Tra ve so VND (so nguyen) hoac null neu khong hieu. */
+function parseAmountVN(raw) {
+  let t = String(raw ?? "").trim().toLowerCase().replace(/\s+/g, "").replace(/(vnd|vnđ|đ)$/, "");
+  if (!t) return null;
+  if (/^\d{1,3}(\.\d{3})+$/.test(t)) return Number(t.replace(/\./g, ""));
+  const m = t.match(/^(\d+(?:[.,]\d+)?)(k|nghìn|nghin|tr|triệu|trieu|ty|tỷ|tỉ)?(\d+)?$/);
+  if (!m) return null;
+  const base = Number(m[1].replace(",", "."));
+  const unit = m[2] || "";
+  const tail = m[3] || "";
+  if (!unit && tail) return null;
+  const mult = !unit ? 1 : (unit === "k" || unit.startsWith("ngh")) ? 1e3 : unit.startsWith("tr") ? 1e6 : 1e9;
+  let val = base * mult;
+  if (tail && mult >= 1e6) val += (Number(tail) / Math.pow(10, tail.length)) * mult;
+  else if (tail) return null;
+  if (!isFinite(val) || val <= 0) return null;
+  return Math.round(val);
+}
+function updateAmountPreview() {
+  const v = parseAmountVN($("txAmount").value);
+  $("amountPreview").textContent = v ? "= " + fmt(v) : ($("txAmount").value.trim() ? "Chưa hiểu số này — gõ ví dụ 500k, 1tr5 hoặc 1500000" : "");
+  return v;
+}
+/* Tab trong so (v3.9.2): So / Tong ket / Co van / Them — bam muc nao hien
+   dung phan do, khong cuon dai qua moi thu. */
+let appTab = "so";
+function showAppTab(tab) {
+  appTab = tab;
+  document.querySelectorAll("[data-tabpage]").forEach((el) => {
+    if (el.id === "addCard") return; /* form ghi thu/chi tu dong/mo rieng */
+    el.classList.toggle("hidden", el.dataset.tabpage !== tab);
+  });
+  if (tab !== "so") { const ac = $("addCard"); if (ac && !editingTxId) ac.classList.add("hidden"); }
+  ["bigRow", "registerNoticeApp", "phoneNoticeApp", "trialBanner", "viewerBanner"].forEach((id) => {
+    const el = $(id); if (el) el.style.display = tab === "so" ? "" : "none";
+  });
+  document.querySelectorAll("#appNav button[data-apptab]").forEach((b) => b.classList.toggle("active", b.dataset.apptab === tab));
+  const fab = $("fabAdd");
+  if (fab) fab.classList.toggle("hidden", tab !== "so" || $("appScreen").classList.contains("hidden"));
+  window.scrollTo({ top: 0 });
+  if (tab === "tongket") drawChart(state.transactions.slice());
+}
+function openTxForm(type) {
+  if (type) { $("txType").value = type; fillCategorySelects(); }
+  paintTxType();
+  showAppTab("so");
+  $("addCard").classList.remove("hidden");
+  $("addCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(() => { const a = $("txAmount"); if (a) { a.focus({ preventScroll: true }); a.select(); } }, 350);
+}
+function closeTxForm() {
+  editingTxId = null;
+  $("txSubmit").textContent = $("txType").value === "chi" ? "Lưu khoản chi" : "Lưu khoản thu";
+  $("txCancelEdit").classList.add("hidden");
+  $("addCard").classList.add("hidden");
+}
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const todayISO = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -1196,7 +1306,21 @@ function downloadBlob(filename, blob) {
 }
 function fillCategorySelects() {
   const type = $("txType").value;
-  $("txCategory").innerHTML = state.categories[type].map((c) => `<option>${esc(c)}</option>`).join("");
+  const prevCat = $("txCategory").value;
+  const freq = {};
+  (state.transactions || []).forEach((t) => { if (t.type === type) freq[t.category] = (freq[t.category] || 0) + 1; });
+  const cats = state.categories[type].slice().sort((a, b) => (freq[b] || 0) - (freq[a] || 0));
+  $("txCategory").innerHTML = cats.map((c) => `<option>${esc(c)}</option>`).join("");
+  if (cats.includes(prevCat)) $("txCategory").value = prevCat;
+  const chips = $("txCatChips");
+  if (chips) {
+    chips.dataset.type = type;
+    chips.innerHTML = cats.map((c) => `<button type="button" class="cat-chip${c === $("txCategory").value ? " sel" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+    chips.querySelectorAll("button[data-cat]").forEach((b) => b.addEventListener("click", () => {
+      $("txCategory").value = b.dataset.cat;
+      chips.querySelectorAll("button[data-cat]").forEach((x) => x.classList.toggle("sel", x === b));
+    }));
+  }
   $("budgetCategory").innerHTML = state.categories.chi.map((c) => `<option>${esc(c)}</option>`).join("");
   $("recCategory").innerHTML = state.categories[$("recType").value].map((c) => `<option>${esc(c)}</option>`).join("");
   const all = [...state.categories.thu, ...state.categories.chi];
@@ -1323,7 +1447,7 @@ function sampleTransactions() {
 }
 /* Nut Sua/Nhan ban/Xoa dung chung cho ca bang (may tinh) va the (dien thoai). */
 function txButtons(t, vw) {
-  return `<button type="button" class="secondary" data-edit="${t.id}"${vw}>Sửa</button> <button type="button" class="secondary" data-dup="${t.id}"${vw}>Nhân bản</button> <button type="button" class="danger" data-del="${t.id}"${vw}>Xóa</button>`;
+  return `<button type="button" class="secondary" data-edit="${t.id}"${vw}>Sửa</button> <button type="button" class="secondary" data-dup="${t.id}"${vw}>Ghi lại</button> <button type="button" class="danger" data-del="${t.id}"${vw}>Xóa</button>`;
 }
 function txCard(t, vw) {
   return `<div class="tx-card"><div class="tx-card-top"><span><span class="dot" style="background:${catColor(t.category)}"></span><b>${esc(t.category)}</b></span><span class="amt tx-card-amt ${t.type === "thu" ? "amt-in" : "amt-out"}">${t.type === "thu" ? "+" : "−"}${fmt(t.amount)}</span></div>${t.content ? `<div class="tx-card-sub muted">${esc(t.content)}</div>` : ""}<div class="tx-card-meta muted">${fmtDate(t.transaction_date)} · ${esc(t.member_name)} · ${t.type === "thu" ? "Thu" : "Chi"}</div><div class="tx-card-actions">${txButtons(t, vw)}</div></div>`;
@@ -1340,20 +1464,26 @@ function bindTxActions(root) {
     const t = state.transactions.find((x) => x.id === b.dataset.dup); if (!t) return;
     try {
       await apiReq("/families/" + encodeURIComponent(fid()) + "/transactions", { method: "POST", body: JSON.stringify({ type: t.type, category: t.category, amount: t.amount, transaction_date: todayISO(), member_name: t.member_name, content: t.content || "" }) });
-      await loadState(); toast("Đã nhân bản — giao dịch mới ghi ngày hôm nay, bạn sửa lại số tiền nếu cần.");
+      await loadState(); toast("Đã ghi lại khoản này vào hôm nay — bạn sửa số tiền nếu cần.");
     } catch (err) { toast(err.message); }
   }));
   root.querySelectorAll("button[data-edit]").forEach((b) => b.addEventListener("click", () => {
     const t = state.transactions.find((x) => x.id === b.dataset.edit); if (!t) return;
     editingTxId = t.id; $("txType").value = t.type; fillCategorySelects(); $("txCategory").value = t.category;
-    $("txAmount").value = t.amount; $("amountPreview").textContent = fmt(t.amount);
+    document.querySelectorAll("#txCatChips button[data-cat]").forEach((x) => x.classList.toggle("sel", x.dataset.cat === t.category));
+    $("txAmount").value = t.amount; updateAmountPreview();
     $("txDate").value = t.transaction_date; $("txMember").value = t.member_name; $("txContent").value = t.content || "";
+    $("txMore").open = true;
+    $("txFormTitle").textContent = "Sửa giao dịch";
     $("txSubmit").textContent = "Cập nhật giao dịch"; $("txCancelEdit").classList.remove("hidden");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    paintTxType();
+    showAppTab("so");
+    $("addCard").classList.remove("hidden");
+    $("addCard").scrollIntoView({ behavior: "smooth", block: "start" });
   }));
 }
 function renderAll() {
-  $("familyTitle").textContent = "Quản lý tài chính gia đình" + (state.settings.familyName && state.settings.familyName !== "Gia đình mình" ? " — " + state.settings.familyName : "");
+  $("familyTitle").textContent = state.settings.familyName || "Quản lý tài chính gia đình";
   const range = periodRange();
   if (!range) { $("periodLabel").textContent = "Bạn chọn đủ Từ ngày và Đến ngày để xem kỳ tùy chọn."; }
   else $("periodLabel").textContent = range.label;
@@ -1374,7 +1504,7 @@ function renderAll() {
     const pct = Math.max(0, Math.min(100, bal / goal * 100));
     $("goalBar").style.width = pct + "%"; $("goalBar").className = bal >= goal ? "" : (pct >= 80 ? "near" : "");
     $("goalText").textContent = period === "month" ? "Đã tiết kiệm " + fmt(Math.max(0, bal)) + " / " + fmt(goal) + " (" + pct.toFixed(0) + "%) trong tháng này." : "Mục tiêu tiết kiệm tính theo tháng — bạn chọn kỳ Tháng này để xem tiến độ.";
-  } else { $("goalBar").style.width = "0%"; $("goalText").textContent = "Chưa đặt mục tiêu tiết kiệm tháng — bạn đặt ở mục Cài đặt gia đình."; }
+  } else { $("goalBar").style.width = "0%"; $("goalText").textContent = "Chưa đặt mục tiêu tiết kiệm tháng — bạn đặt ở tab Thêm → Cài đặt gia đình."; }
   // Tổng quan nhanh: hôm nay + tháng này (luôn tính theo tháng hiện tại, không theo kỳ đang chọn).
   const _now = new Date(); const _ym = _now.getFullYear() + "-" + String(_now.getMonth() + 1).padStart(2, "0");
   const _todayStr = todayISO();
@@ -1397,7 +1527,7 @@ function renderAll() {
     $("ovSavePct").textContent = ((_balM / _tinM) * 100).toFixed(1) + "%";
     $("ovSaveBar").style.width = Math.max(0, Math.min(100, _balM / _tinM * 100)) + "%";
   } else { $("ovSavePct").textContent = "—"; $("ovSaveBar").style.width = "0%"; }
-  $("ovTip").textContent = txs.length === 0 ? "Chưa có giao dịch nào — ghi khoản đầu tiên ở form phía trên nhé, chỉ mất khoảng 10 giây."
+  $("ovTip").textContent = txs.length === 0 ? "Chưa có giao dịch nào — bấm Ghi thu / Ghi chi ở trên để ghi khoản đầu tiên, chỉ mất khoảng 10 giây."
     : ("Tháng này còn " + _daysLeft + " ngày nữa là hết tháng. Trung bình đang chi " + fmt(_avgDay) + "/ngày" + (_avgDay > 0 ? ", giữ tốc độ này thì cả tháng chi khoảng " + fmt(_avgDay * _daysInMonth) + "." : ".") + (_goalM > 0 && _balM < _goalM ? " Còn thiếu " + fmt(_goalM - Math.max(0, _balM)) + " nữa mới đạt mục tiêu tiết kiệm tháng." : ""));
   $("ledgerSummary").textContent = range ? ("Hiển thị " + inPeriod.length + " giao dịch trong kỳ đang xem · Thu " + fmt(tin) + " · Chi " + fmt(tout)) : "";
   const q = ($("searchInput").value || "").toLowerCase();
@@ -1433,9 +1563,9 @@ function renderAll() {
   warnings.sort((a, b) => b.pct - a.pct);
   let warnHtml = "";
   if (warnings.length) warnHtml += warnings.map((w) => `<div class="${w.pct >= 100 ? "danger-box" : "warn"}"><b>${esc(w.cat)}: ${w.pct.toFixed(0)}% hạn mức</b> — đã dùng ${fmt(w.used)} / ${fmt(w.limit)} trong tháng này.${w.pct >= 100 ? " Đã vượt ngân sách, cần cắt giảm ngay." : " Sắp chạm hạn mức, nên hạn chế chi thêm ở mục này."}</div>`).join("");
-  if (tin > 0 && (tin - tout) / tin < 0.1) warnHtml += `<div class="warn"><b>Tỷ lệ tiết kiệm thấp</b> — kỳ này chỉ tiết kiệm được ${((tin - tout) / tin * 100).toFixed(1)}% thu nhập. Anh xem lại 2–3 danh mục chi lớn nhất ở cơ cấu chi tiêu.</div>`;
+  if (tin > 0 && (tin - tout) / tin < 0.1) warnHtml += `<div class="warn"><b>Tỷ lệ tiết kiệm thấp</b> — kỳ này chỉ tiết kiệm được ${((tin - tout) / tin * 100).toFixed(1)}% thu nhập. Bạn xem lại 2–3 danh mục chi lớn nhất ở cơ cấu chi tiêu.</div>`;
   const prevOut = sum(prev, "chi");
-  if (prevOut > 0 && tout > prevOut * 1.3) warnHtml += `<div class="warn"><b>Chi tăng đột biến</b> — chi kỳ này cao hơn kỳ trước ${(((tout - prevOut) / prevOut) * 100).toFixed(0)}%. Anh kiểm tra lại các khoản chi lớn mới phát sinh.</div>`;
+  if (prevOut > 0 && tout > prevOut * 1.3) warnHtml += `<div class="warn"><b>Chi tăng đột biến</b> — chi kỳ này cao hơn kỳ trước ${(((tout - prevOut) / prevOut) * 100).toFixed(0)}%. Bạn kiểm tra lại các khoản chi lớn mới phát sinh.</div>`;
   if (goal > 0 && period === "month" && tin > 0 && bal < goal * 0.5) warnHtml += `<div class="warn"><b>Chưa đạt nửa mục tiêu tiết kiệm tháng</b> — mới tiết kiệm ${fmt(Math.max(0, bal))} / ${fmt(goal)}.</div>`;
   if (!warnHtml) warnHtml = `<div class="ok">Không có cảnh báo nghiêm trọng trong kỳ này. Tiếp tục giữ chi tiêu trong hạn mức.</div>`;
   $("warnings").innerHTML = warnHtml;
@@ -1472,7 +1602,7 @@ function renderAll() {
   // Sao lưu nhắc
   const last = state.settings.lastBackup ? new Date(state.settings.lastBackup) : null;
   const days = last ? Math.floor((Date.now() - last.getTime()) / 86400000) : null;
-  $("backupNote").textContent = state.transactions.length === 0 ? "" : (days === null ? "Chưa sao lưu lần nào — bạn bấm Sao lưu JSON ở cuối trang nhé." : (days >= 7 ? "Đã " + days + " ngày chưa sao lưu — bạn bấm Sao lưu JSON ở cuối trang nhé." : "Đã sao lưu " + days + " ngày trước (" + last.toLocaleDateString("vi-VN") + ")."));
+  $("backupNote").textContent = state.transactions.length === 0 ? "" : (days === null ? "Chưa sao lưu lần nào — bạn vào tab Thêm → Tải file sao lưu nhé." : (days >= 7 ? "Đã " + days + " ngày chưa sao lưu — bạn vào tab Thêm → Tải file sao lưu nhé." : "Đã sao lưu " + days + " ngày trước (" + last.toLocaleDateString("vi-VN") + ")."));
   renderPlanUI();
   drawChart(txs);
 }
@@ -1512,9 +1642,9 @@ function drawChart(txs) {
   $("chartNote").textContent = "Cột xanh là thu, cột đỏ là chi, theo từng tháng trong 6 tháng gần nhất.";
 }
 function validateImportData(parsed) {
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { errors: ["File JSON phải là một đối tượng có mảng transactions."] };
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { errors: ["File sao lưu không đúng định dạng của app."] };
   const list = parsed.transactions;
-  if (!Array.isArray(list)) return { errors: ["File không có mảng transactions. Đây không phải file sao lưu hợp lệ."] };
+  if (!Array.isArray(list)) return { errors: ["Đây không phải file sao lưu của app."] };
   if (list.length === 0) return { errors: ["File không có giao dịch nào để nhập."] };
   if (list.length > 5000) return { errors: ["File có quá nhiều giao dịch (tối đa 5000/lần nhập)."] };
   const rows = [], errors = [];
@@ -1750,7 +1880,7 @@ async function loadState() {
 function applyViewerRestrictions() {
   const v = isViewer();
   $("viewerBanner").classList.toggle("hidden", !v);
-  ["txSubmit", "txCancelEdit", "saveSettingsBtn", "addMemberBtn", "addCatBtn", "applyRecBtn", "createSampleBtn", "deleteAllBtn"].forEach((id) => { const el = $(id); if (el) el.disabled = v; });
+  ["txSubmit", "txCancelEdit", "txCloseBtn", "bigThuBtn", "bigChiBtn", "saveSettingsBtn", "addMemberBtn", "addCatBtn", "applyRecBtn", "createSampleBtn", "deleteAllBtn"].forEach((id) => { const el = $(id); if (el) el.disabled = v; });
   ["txForm", "budgetForm", "recForm"].forEach((fid2) => { const f = $(fid2); if (f) f.querySelectorAll("input,select,button").forEach((el) => { el.disabled = v; }); });
   ["setFamilyName", "setGoal", "setOpening", "newMemberName", "newCatName", "newCatType"].forEach((id) => { const el = $(id); if (el) el.disabled = v; });
   const imp = $("importLabel"); if (imp) { imp.style.pointerEvents = v ? "none" : ""; imp.style.opacity = v ? ".55" : ""; }
@@ -1761,9 +1891,10 @@ function showScreen(name) {
   $("familyScreen").classList.toggle("hidden", name !== "family");
   $("appScreen").classList.toggle("hidden", name !== "app");
   const lock = $("lockScreen"); if (lock) lock.classList.toggle("hidden", name !== "locked");
-  $("familyBar").classList.toggle("hidden", name !== "app");
-  /* Nut "+" noi chi hien khi dang o trong so (an tren may tinh nho CSS). */
-  $("fabAdd").classList.toggle("hidden", name !== "app");
+  $("appNav").classList.toggle("hidden", name !== "app");
+  if (name !== "app") $("familyTitle").textContent = "Quản lý tài chính gia đình";
+  /* Nut "+" noi chi hien o tab So trong so (an tren may tinh nho CSS). */
+  $("fabAdd").classList.toggle("hidden", name !== "app" || appTab !== "so");
   /* Cài app ra màn hình (mới ở v3.7): dải nhắc/nút cài chỉ hiện khi chưa cài. */
   updateInstallUI();
 }
@@ -1853,7 +1984,7 @@ async function loadFamilies() {
 }
 async function renderFamilyList() {
   const list = $("familyList");
-  if (!familiesCache.length) { list.innerHTML = "<p class='muted empty'>Anh chưa tham gia gia đình nào — tạo gia đình mới hoặc nhập mã mời bên dưới.</p>"; return; }
+  if (!familiesCache.length) { list.innerHTML = "<p class='muted empty'>Bạn chưa tham gia gia đình nào — tạo gia đình mới hoặc nhập mã mời bên dưới.</p>"; return; }
   list.innerHTML = familiesCache.map((f) => `
     <div style="border:1px solid #dbe4db; border-radius:12px; padding:12px; margin:10px 0">
       <div class="flex" style="justify-content:space-between">
@@ -1892,12 +2023,14 @@ async function renderFamilyList() {
 }
 async function enterFamily(f) {
   currentFamily = f;
-  editingTxId = null; showLimit = 50;
+  editingTxId = null; showLimit = 50; appTab = "so";
   showScreen("app");
+  showAppTab("so");
+  closeTxForm();
   renderPhoneNotice();
   renderAccountLine();
-  const ab = $("adminBtnApp"); if (ab) ab.classList.toggle("hidden", !isAdmin);
   const ic = $("inviteCodeInBook"); if (ic) ic.textContent = f.invite_code || "—";
+  const icm = $("inviteCopyMsg"); if (icm) icm.textContent = "";
   if (justRegistered) {
     justRegistered = false;
     const n = $("registerNoticeApp");
@@ -1911,9 +2044,7 @@ async function enterFamily(f) {
     }
     pendingPlan = null;
   }
-  $("familyBarName").textContent = f.name;
-  $("familyBarCode").textContent = "Mã mời: " + (f.invite_code || "—");
-  $("familyBarRole").textContent = "Vai trò: " + (ROLE_LABEL[f.role] || f.role || "");
+  $("familyTitle").textContent = f.name || "Quản lý tài chính gia đình";
   $("txDate").value = todayISO();
   try { await loadState(); }
   catch (err) {
@@ -1947,10 +2078,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("brandHome").addEventListener("click", goHome);
   $("brandHome").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goHome(); } });
   /* Nut "+" noi tren dien thoai: cuon len form them giao dich, focus o so tien. */
-  $("fabAdd").addEventListener("click", () => {
-    document.getElementById("addCard").scrollIntoView({ behavior: "smooth", block: "start" });
-    setTimeout(() => { const a = $("txAmount"); if (a) a.focus({ preventScroll: true }); }, 450);
-  });
+  $("fabAdd").addEventListener("click", () => openTxForm("chi"));
+  document.querySelectorAll("#appNav button[data-apptab]").forEach((b) => b.addEventListener("click", () => showAppTab(b.dataset.apptab)));
   /* PWA: dang ky service worker (chi trinh duyet ho tro). */
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
@@ -2120,7 +2249,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     } catch (err) { $("authMsg").textContent = err.message; }
   });
   // --- Màn hình gia đình ---
-  $("logoutBtn").addEventListener("click", doLogout);
+  $("moreLogoutBtn").addEventListener("click", doLogout);
   $("logoutBtn2").addEventListener("click", doLogout);
   /* Quản trị — Duyệt khách (mới ở v3.4). */
   $("familyAdminBtn").addEventListener("click", () => { const c = $("adminCard"); if (c) { c.scrollIntoView({ behavior: "smooth", block: "start" }); loadAdminUsers(); } });
@@ -2142,27 +2271,43 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   bindPhoneForm("phoneForm", "phoneInput", "phoneMsg");
   bindPhoneForm("phoneFormApp", "phoneInputApp", "phoneMsgApp");
-  const goRecord = (type) => {
-    $("txType").value = type;
-    if (typeof fillCategorySelects === "function") fillCategorySelects();
-    paintTxType();
-    $("addCard").scrollIntoView({ behavior: "smooth", block: "start" });
-    setTimeout(() => { const a = $("txAmount"); if (a) a.focus({ preventScroll: true }); }, 450);
-  };
-  $("bigThuBtn").addEventListener("click", () => goRecord("thu"));
-  $("bigChiBtn").addEventListener("click", () => goRecord("chi"));
-  $("loanShortcutBtn").addEventListener("click", () => {
-    const card = $("loanCard"); if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
-    setTimeout(() => { const inp = $("loanAmount"); if (inp) inp.focus({ preventScroll: true }); }, 600);
+  $("bigThuBtn").addEventListener("click", () => openTxForm("thu"));
+  $("bigChiBtn").addEventListener("click", () => openTxForm("chi"));
+  $("txCloseBtn").addEventListener("click", closeTxForm);
+  $("moreInstallBtn").addEventListener("click", openInstallOrPrompt);
+  $("moreUpgradeBtn").addEventListener("click", () => {
+    const isTrial = myPlan.is_trial === true;
+    showPayBox(myPlan.plan === "pro" && !isTrial ? "lifetime" : "pro");
+    /* payBox nam o man chon gia dinh: chuyen sang do de khach thay hop mua */
+    enterFamilyScreen(false).then(() => { const pb = $("payBox"); if (pb) pb.scrollIntoView({ behavior: "smooth", block: "center" }); });
   });
   $("registerZaloBtnApp").addEventListener("click", () => window.open("https://zalo.me/0909889678", "_blank", "noopener"));
   $("registerNoticeAppClose").addEventListener("click", () => $("registerNoticeApp").classList.add("hidden"));
-  $("copyInviteInBookBtn").addEventListener("click", async () => {
+  async function copyInviteCode() {
     const code = $("inviteCodeInBook").textContent.trim();
+    if (!code || code === "—") return;
     const ok = await copyText(code);
-    toast(ok ? "Đã sao chép mã mời " + code + " — gửi cho người nhà nhé." : "Mã mời của sổ là " + code);
+    const msg = ok ? "Đã sao chép mã " + code : "Chưa sao chép được — mã mời là " + code + ", bạn bôi đen mã để chép nhé.";
+    const el = $("inviteCopyMsg"); if (el) el.textContent = msg;
+    toast(msg);
+  }
+  $("copyInviteInBookBtn").addEventListener("click", copyInviteCode);
+  $("inviteCodeInBook").addEventListener("click", copyInviteCode);
+  $("shareInviteBtn").addEventListener("click", async () => {
+    const code = $("inviteCodeInBook").textContent.trim();
+    const bookName = (state.settings && state.settings.familyName) || (currentFamily && currentFamily.name) || "sổ gia đình";
+    const text = "Mời bạn dùng chung sổ \"" + bookName + "\" trên app Quản lý tài chính gia đình. Mã mời: " + code + ". Mở https://tc.thiennhanland.vn/ đăng ký tài khoản, rồi vào tab Thêm → Đổi sổ / gia đình → nhập mã ở mục Tham gia bằng mã mời nhé.";
+    if (navigator.share) {
+      try { await navigator.share({ title: "Mời dùng chung sổ tài chính gia đình", text }); return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    const ok = await copyText(text);
+    const el = $("inviteCopyMsg");
+    if (el) el.textContent = ok ? "Đã chép lời mời kèm mã " + code + " — dán vào Zalo gửi người nhà nhé." : "Lời mời: " + text;
+    toast(ok ? "Đã chép lời mời — mở Zalo, dán vào và gửi nhé." : "Chưa chép được tự động — bạn chép lời mời ở trên nhé.");
+    window.open("https://zalo.me/0909889678", "_blank", "noopener");
   });
-  $("adminBtnApp").addEventListener("click", async () => { await enterFamilyScreen(false); const c = $("adminCard"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  $("moreAdminBtn").addEventListener("click", async () => { await enterFamilyScreen(false); const c = $("adminCard"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); });
   $("loanCalcBtn").addEventListener("click", renderLoanAdvice);
   bindPhoneForm("lockPhoneForm", "lockPhoneInput", "lockPhoneMsg");
   $("adminResetCopyBtn").addEventListener("click", async () => {
@@ -2174,7 +2319,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("adminReloadBtn").addEventListener("click", loadAdminUsers);
   $("adminSearch").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); loadAdminUsers(); } });
   $("refreshFamiliesBtn").addEventListener("click", async () => { await loadFamilies(); toast("Đã tải lại danh sách."); });
-  $("switchFamilyBtn").addEventListener("click", async () => { currentFamily = null; myRole = null; await enterFamilyScreen(false); });
+  $("moreSwitchBtn").addEventListener("click", async () => { currentFamily = null; myRole = null; await enterFamilyScreen(false); });
   $("createFamilyForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = $("newFamilyName").value.trim(); if (!name) return;
@@ -2191,8 +2336,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   $("copyInviteBtn").addEventListener("click", async () => {
     const code = $("createdInviteCode").textContent;
-    try { await navigator.clipboard.writeText(code); toast("Đã copy mã mời."); }
-    catch (err) { toast("Mã mời: " + code); }
+    const ok = await copyText(code);
+    toast(ok ? "Đã sao chép mã " + code : "Mã mời: " + code);
+  });
+  $("createdInviteCode").addEventListener("click", async () => {
+    const code = $("createdInviteCode").textContent.trim(); if (!code) return;
+    const ok = await copyText(code);
+    toast(ok ? "Đã sao chép mã " + code : "Mã mời: " + code);
   });
   $("lookupCodeBtn").addEventListener("click", async () => {
     const code = $("joinCodeInput").value.trim().toUpperCase();
@@ -2219,8 +2369,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   // --- Sổ: form nhập + nút nhanh + kỳ xem + lọc ---
   $("txType").addEventListener("change", () => { fillCategorySelects(); paintTxType(); });
   $("recType").addEventListener("change", fillCategorySelects);
-  $("txAmount").addEventListener("input", () => { const v = Number($("txAmount").value); $("amountPreview").textContent = v > 0 ? fmt(v) : ""; });
-  document.querySelectorAll("button[data-amt]").forEach((b) => b.addEventListener("click", () => { $("txAmount").value = b.dataset.amt; $("amountPreview").textContent = fmt(Number(b.dataset.amt)); }));
+  $("txAmount").addEventListener("input", updateAmountPreview);
+  document.querySelectorAll("button[data-amt]").forEach((b) => b.addEventListener("click", () => { $("txAmount").value = b.dataset.amt; updateAmountPreview(); $("txAmount").focus(); }));
   $("periodTabs").querySelectorAll("button[data-period]").forEach((b) => b.addEventListener("click", () => {
     period = b.dataset.period;
     $("periodTabs").querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
@@ -2235,24 +2385,30 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("txForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!currentFamily) return;
-    const amount = Number($("txAmount").value);
-    if (!amount || amount <= 0) { $("txMsg").textContent = "Số tiền phải lớn hơn 0."; return; }
+    const amount = parseAmountVN($("txAmount").value);
+    if (!amount || amount <= 0) { $("txMsg").textContent = "Số tiền chưa đúng — gõ ví dụ 500k, 1tr5 hoặc 1500000."; $("txAmount").focus(); return; }
     const dateVal = $("txDate").value;
-    if (new Date(dateVal) > new Date(todayISO())) { if (!confirm("Ngày giao dịch là ngày tương lai (" + dateVal + "). Anh vẫn muốn ghi?")) return; }
+    if (new Date(dateVal) > new Date(todayISO())) { if (!confirm("Ngày giao dịch là ngày tương lai (" + dateVal + "). Bạn vẫn muốn ghi?")) return; }
     const payload = { type: $("txType").value, category: $("txCategory").value, amount, transaction_date: dateVal, member_name: $("txMember").value, content: $("txContent").value.trim() };
     try {
+      const wasEditing = !!editingTxId;
       if (editingTxId) {
         await apiReq("/families/" + encodeURIComponent(fid()) + "/transactions/" + encodeURIComponent(editingTxId), { method: "PUT", body: JSON.stringify(payload) });
-        editingTxId = null; $("txSubmit").textContent = "+ Thêm giao dịch"; $("txCancelEdit").classList.add("hidden"); $("txMsg").textContent = "Đã cập nhật giao dịch.";
       } else {
         await apiReq("/families/" + encodeURIComponent(fid()) + "/transactions", { method: "POST", body: JSON.stringify(payload) });
-        $("txMsg").textContent = "Đã lưu giao dịch.";
       }
       $("txAmount").value = ""; $("amountPreview").textContent = ""; $("txContent").value = ""; $("txDate").value = todayISO();
       await loadState();
+      const doneMsg = (wasEditing ? "Đã cập nhật" : "Đã lưu") + " khoản " + (payload.type === "thu" ? "thu" : "chi") + " " + fmt(payload.amount) + " — " + payload.category + ".";
+      if (wasEditing) { closeTxForm(); toast(doneMsg); }
+      else {
+        $("txMsg").textContent = doneMsg + " Ghi tiếp ở trên, hoặc bấm Xong.";
+        toast(doneMsg);
+        $("txAmount").focus({ preventScroll: true });
+      }
     } catch (err) { $("txMsg").textContent = "Lỗi: " + err.message; }
   });
-  $("txCancelEdit").addEventListener("click", () => { editingTxId = null; $("txSubmit").textContent = "+ Thêm giao dịch"; $("txCancelEdit").classList.add("hidden"); $("txAmount").value = ""; $("txContent").value = ""; });
+  $("txCancelEdit").addEventListener("click", () => { $("txAmount").value = ""; $("amountPreview").textContent = ""; $("txContent").value = ""; closeTxForm(); });
   $("budgetForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!currentFamily) return;
@@ -2264,7 +2420,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("createSampleBtn").addEventListener("click", async () => {
     if (!currentFamily) return;
     if (state.transactions.length > 0) { toast("Sổ đã có giao dịch, không tạo thêm dữ liệu mẫu để tránh trùng."); return; }
-    if (!confirm("Tạo dữ liệu mẫu để thử? Anh xóa được sau.")) return;
+    if (!confirm("Tạo dữ liệu mẫu để thử? Bạn xóa được sau.")) return;
     try {
       await apiReq("/families/" + encodeURIComponent(fid()) + "/import", { method: "POST", body: JSON.stringify({ transactions: sampleTransactions() }) });
       await apiReq("/families/" + encodeURIComponent(fid()) + "/budgets", { method: "POST", body: JSON.stringify({ category: "Ăn uống", limit: 5000000 }) });
@@ -2274,8 +2430,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   $("deleteAllBtn").addEventListener("click", async () => {
     if (!currentFamily) return;
-    if (!confirm("Xóa TẤT CẢ giao dịch? Hành động này không hoàn tác được. Anh đã sao lưu JSON chưa?")) return;
-    if (!confirm("Chắc chắn xóa hết? Anh bấm OK lần nữa để xác nhận.")) return;
+    if (!confirm("Xóa TẤT CẢ giao dịch? Hành động này không hoàn tác được. Bạn đã sao lưu JSON chưa?")) return;
+    if (!confirm("Chắc chắn xóa hết? Bạn bấm OK lần nữa để xác nhận.")) return;
     try {
       await Promise.all(state.transactions.map((t) => apiReq("/families/" + encodeURIComponent(fid()) + "/transactions/" + encodeURIComponent(t.id), { method: "DELETE" })));
       await loadState(); toast("Đã xóa tất cả giao dịch.");
@@ -2340,7 +2496,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const blob = await apiBlob("/families/" + encodeURIComponent(fid()) + "/export?format=json");
       downloadBlob("sao-luu-tai-chinh-gia-dinh-" + todayISO() + ".json", blob);
       const iso = new Date().toISOString();
-      state.settings.lastBackup = iso; markBackupDone(fid(), iso); renderAll(); toast("Đã tải file sao lưu JSON.");
+      state.settings.lastBackup = iso; markBackupDone(fid(), iso); renderAll(); toast("Đã tải file sao lưu.");
     } catch (err) { toast(err.message); }
   });
   $("exportCsvBtn").addEventListener("click", async () => {
