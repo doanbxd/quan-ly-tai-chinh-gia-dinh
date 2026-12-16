@@ -515,7 +515,10 @@
        để admin đăng nhập là thấy ngay, không cuộn xuống cuối trang): chỉ
        hiện khi tài khoản đăng nhập là admin (email trùng ADMIN_EMAIL). -->
   <section class="card hidden" id="adminCard">
-    <h2>Quản trị — Duyệt khách</h2>
+    <div class="flex" style="justify-content:space-between; align-items:center">
+      <h2 style="margin:0">Quản trị — Duyệt khách</h2>
+      <button type="button" id="adminBackBtn">← Quay lại sổ</button>
+    </div>
     <p class="muted">Khách chuyển khoản rồi nhắn Zalo kèm email + số điện thoại đăng ký thì anh tìm theo email hoặc số điện thoại ở đây rồi bấm duyệt. Duyệt Pro 1 năm: cộng 1 năm từ hôm nay, gia hạn sớm thì cộng tiếp từ hạn cũ. Duyệt Trọn đời: dùng mãi, không hết hạn. Khách quên mật khẩu thì bấm "Đặt lại mật khẩu". Muốn thu hồi thì bấm "Khóa lại".</p>
     <div class="flex">
       <input id="adminSearch" type="text" placeholder="Tìm theo email, số điện thoại, tên hoặc tên gia đình…" style="flex:1; min-width:200px">
@@ -537,6 +540,7 @@
       </table>
     </div>
     <p id="adminEmpty" class="muted empty hidden">Chưa có tài khoản nào khớp tìm kiếm.</p>
+    <div class="flex" style="margin-top:16px"><button type="button" id="adminBackBtn2">← Quay lại sổ</button></div>
   </section>
   <section class="card">
     <h2>Tạo thêm sổ / gia đình (không bắt buộc)</h2>
@@ -938,6 +942,8 @@ const ROLE_LABEL = { owner: "Chủ hộ", member: "Thành viên", viewer: "Ngư�
 let state = DEFAULT_STATE();
 let currentUser = null;
 let currentFamily = null;
+let adminOpen = true; /* mục Quản trị đang mở hay đã thu (v3.9.10) */
+let adminVisited = false; /* đã bấm nút Quản trị đưa tới mục này chưa */
 let familiesCache = [];
 let myRole = null;
 let approvedMembers = [];
@@ -1164,6 +1170,11 @@ function renderAccountLine() {
   }
   const adm = $("moreAdminBtn");
   if (adm) adm.classList.toggle("hidden", !isAdmin);
+}
+function updateAdminBtnLabel() {
+  const b = $("familyAdminBtn"); if (!b) return;
+  b.textContent = (adminOpen && adminVisited) ? "Đóng quản trị" : "Quản trị";
+  b.setAttribute("aria-expanded", adminOpen ? "true" : "false");
 }
 async function loadAdminUsers() {
   const box = $("adminCard"); if (!box || !isAdmin) return;
@@ -2282,9 +2293,10 @@ async function enterFamilyScreen(autoEnter) {
   /* Mục Quản trị (mới ở v3.4): chỉ hiện khi tài khoản đăng nhập là admin. */
   const adminCard = $("adminCard");
   if (adminCard) {
-    adminCard.classList.toggle("hidden", !isAdmin);
-    if (isAdmin) loadAdminUsers();
+    adminCard.classList.toggle("hidden", !isAdmin || !adminOpen);
+    if (isAdmin && adminOpen) loadAdminUsers();
   }
+  updateAdminBtnLabel();
   const adminBtn = $("familyAdminBtn");
   if (adminBtn) adminBtn.classList.toggle("hidden", !isAdmin);
   renderAccountLine();
@@ -2616,7 +2628,32 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("moreLogoutBtn").addEventListener("click", doLogout);
   $("logoutBtn2").addEventListener("click", doLogout);
   /* Quản trị — Duyệt khách (mới ở v3.4). */
-  $("familyAdminBtn").addEventListener("click", () => { const c = $("adminCard"); if (c) { c.scrollIntoView({ behavior: "smooth", block: "start" }); loadAdminUsers(); } });
+  function openAdminCard() {
+    adminOpen = true; adminVisited = true;
+    const c = $("adminCard"); if (!c) return;
+    c.classList.remove("hidden");
+    updateAdminBtnLabel();
+    c.scrollIntoView({ behavior: "smooth", block: "start" });
+    loadAdminUsers();
+  }
+  function closeAdminCard() {
+    adminOpen = false; adminVisited = false;
+    const c = $("adminCard"); if (c) c.classList.add("hidden");
+    updateAdminBtnLabel();
+  }
+  async function backFromAdmin() {
+    closeAdminCard();
+    const target = currentFamily || (familiesCache.length === 1 ? familiesCache[0] : null);
+    if (target) { await enterFamily(target); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    else { const g = $("familyGreeting"); if (g) g.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  }
+  /* Nút Quản trị ở thẻ chào: bấm đưa tới mục quản trị, bấm lần nữa thu lại. */
+  $("familyAdminBtn").addEventListener("click", () => {
+    if (adminOpen && adminVisited) { closeAdminCard(); const g = $("familyGreeting"); if (g) g.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    else openAdminCard();
+  });
+  $("adminBackBtn").addEventListener("click", backFromAdmin);
+  $("adminBackBtn2").addEventListener("click", backFromAdmin);
   function bindPhoneForm(formId, inputId, msgId) {
     const form = $(formId); if (!form) return;
     form.addEventListener("submit", async (e) => {
@@ -2670,7 +2707,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     toast(ok ? "Đã chép lời mời — mở Zalo, dán vào và gửi nhé." : "Chưa chép được tự động — bạn chép lời mời ở trên nhé.");
     window.open("https://zalo.me/0909889678", "_blank", "noopener");
   });
-  $("moreAdminBtn").addEventListener("click", async () => { await enterFamilyScreen(false); const c = $("adminCard"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  $("moreAdminBtn").addEventListener("click", async () => { adminOpen = true; await enterFamilyScreen(false); openAdminCard(); });
   $("loanCalcBtn").addEventListener("click", renderLoanAdvice);
   bindPhoneForm("lockPhoneForm", "lockPhoneInput", "lockPhoneMsg");
   $("adminResetCopyBtn").addEventListener("click", async () => {
