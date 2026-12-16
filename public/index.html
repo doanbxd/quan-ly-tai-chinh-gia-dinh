@@ -23,31 +23,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Quản lý tài chính gia đình — v3.9.0 (dùng chung)</title>
-<!--
-  Quản lý tài chính gia đình v3.3 — 2026-12-07
-  Bản DÙNG CHUNG, đa gia đình, có đăng nhập, dữ liệu qua API /api/
-  (phiên cookie httpOnly). Giao diện + logic hiển thị giữ nguyên v1.1,
-  chỉ tầng dữ liệu đổi từ localStorage sang API.
-  localStorage chỉ còn dùng cho nhắc sao lưu theo từng gia đình
-  (key "qltc_v3_backup_<familyId>").
-  Chạy cùng backend Cloudflare Pages Functions (functions/api/).
-  v3.3: logo mới ký tự ₫ to đậm + trang chủ giới thiệu ngay màn hình đăng nhập
-  + dùng thử Pro miễn phí (gói dùng thử/Pro/Trọn đời, xem README).
-/* v3.9.0 (16/12/2026): trang chủ giới thiệu bán hàng trước đăng nhập (hình thật dữ liệu mẫu, cố vấn vay vốn, cách dùng/cách mua 3 bước, hỏi đáp, thanh nút đáy điện thoại).
-   v3.8.5 (16/12/2026, anh Đoàn chốt): dùng thử 7 ngày thay 30 ngày, đủ mọi
-   tính năng Pro như bản trả phí; tài khoản đã đăng ký trước vẫn giữ hạn cũ. */
-/* v3.8.4: ảnh xem trước OG dựng lại với tên miền mới tc.thiennhanland.vn (trước đây og.png vẫn ghi qltcgd.pages.dev).
-   v3.8.3: hình minh họa iPhone trong hướng dẫn cài đặt đổi sang tc.thiennhanland.vn (trước đây ghi qltcgd.pages.dev).
-   v3.8.1: hình xem trước OG — og.png 1200×630 + đủ thẻ og:title/og:description/og:image/og:url + twitter:card (luật mới: mọi web/app phải luôn có hình xem trước).
-   v3.8: gói theo gia đình — 1 người mua, cả nhà (tối đa 4 người) cùng
-   dùng Pro; Chủ hộ Pro thì cả nhà qua, hết thì mỗi người theo gói riêng.
-   Trước đó v3.7: đưa app ra màn hình điện thoại — dải nhắc Cài đặt app ở màn hình
-  chọn gia đình + nút Cài app + nút ở trang chủ; Android hiện hộp cài gốc,
-  iPhone hướng dẫn 3 bước bằng hình; ẩn hẳn khi đã cài.
-  v3.2: PWA (manifest + service worker, cài ra màn hình điện thoại),
-  sổ giao dịch dạng thẻ trên điện thoại (≤640px).
--->
+<title>Quản lý tài chính gia đình — v3.9.1 (dùng chung)</title>
+<!-- Quản lý tài chính gia đình v3.9.1 — Một sản phẩm của Xuân Đoàn AI. Nhật ký phiên bản giữ trong README (nội bộ), không hiện cho khách. -->
 <style>
   :root { --green:#14532d; --green2:#166534; --green-bright:#166534; --bg:#f1f5f1; --card:#fff; --muted:#64748b; --red:#b91c1c; --red-bright:#dc2626; --amber:#92400e; --amber-bright:#d97706; --border:#dbe4db; --ink:#1e293b; }
   * { box-sizing:border-box; }
@@ -71,6 +48,10 @@
   input:focus, select:focus { outline:2px solid #86efac; border-color:var(--green2); }
   button { background:var(--green2); color:#fff; border:0; padding:11px 18px; border-radius:999px; font-weight:700; cursor:pointer; font-size:15px; min-height:44px; }
   button.secondary { background:#e2e8e0; color:var(--ink); }
+  .btn-like { display:inline-flex; align-items:center; justify-content:center; background:var(--green2); color:#fff; border:0; padding:11px 18px; border-radius:999px; font-weight:700; cursor:pointer; font-size:15px; min-height:44px; box-sizing:border-box; text-align:center; }
+  .btn-like.secondary { background:#e2e8e0; color:var(--ink); }
+  .backup-actions { display:flex; flex-wrap:wrap; gap:8px; }
+  .backup-actions > * { flex:1 1 100px; font-size:14px; padding:11px 6px; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; margin:0; }
   button.danger { background:var(--red); }
   button:disabled { opacity:.55; cursor:not-allowed; }
   #txSubmit.chi { background:var(--red); }
@@ -241,7 +222,7 @@
     <img src="/logo.png" alt="Logo Quản lý tài chính gia đình" class="brand-logo">
     <div class="brand-text">
       <h1 id="familyTitle">Quản lý tài chính gia đình</h1>
-      <p>Bản dùng chung — v3.9.0 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
+      <p>Bản dùng chung — v3.9.1 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
       <p style="margin-top:4px; font-weight:700">Một sản phẩm của Xuân Đoàn AI · <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="color:#fff; white-space:nowrap">Zalo 0909 889 678</a> · <a href="tel:0909889678" style="color:#fff; white-space:nowrap">Gọi 0909 889 678</a></p>
     </div>
   </div>
@@ -684,7 +665,7 @@
     <div id="sampleBox" style="margin-top:14px" class="flex">
       <button id="createSampleBtn" type="button" class="secondary">Tạo dữ liệu mẫu để thử</button>
       <button id="deleteAllBtn" type="button" class="danger">Xóa tất cả giao dịch</button>
-      <span class="muted small">Gia đình mới bắt đầu trống. Dữ liệu mẫu chỉ tạo khi anh bấm nút, và xóa được.</span>
+      <span class="muted small">Gia đình mới bắt đầu trống. Dữ liệu mẫu chỉ tạo khi bạn bấm nút, và xóa được.</span>
     </div>
   </section>
 
@@ -817,13 +798,13 @@
   <!-- 11. SAO LƯU -->
   <section class="card">
     <h2>Sao lưu</h2>
-    <div class="flex">
+    <div class="backup-actions">
       <button id="exportJsonBtn" type="button">Sao lưu JSON</button>
       <button id="exportCsvBtn" type="button" class="secondary">Xuất CSV</button>
-      <label id="importLabel" class="secondary" style="padding:11px 18px; border-radius:999px; cursor:pointer; font-weight:700">Nhập JSON <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
+      <label id="importLabel" class="btn-like secondary" tabindex="0" role="button">Nhập JSON <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
     </div>
-    <p id="importMsg" class="muted">Dữ liệu lưu trên web theo từng gia đình. Anh sao lưu JSON mỗi tuần, giữ file ở chỗ an toàn. Nhập lại file JSON sẽ thêm giao dịch vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
-    <p class="muted small">Phiên bản v3.9.0 · 2026-12-16 · Trang chủ giới thiệu bán hàng trước đăng nhập: hình thật trong app (dữ liệu mẫu), tính năng gồm cố vấn vay vốn, cách dùng 3 bước, giá 3 gói, cách mua 3 bước qua Zalo, hỏi đáp, thanh nút Dùng thử/Đăng nhập cố định dưới đáy điện thoại. Trước đó v3.8.9 · 2026-12-16 · Đăng ký xong vào thẳng sổ cá nhân dùng ngay (không bắt tạo gia đình, mời người nhà thêm sau bằng mã mời), nút Ghi thu/Ghi chi to ngay đầu sổ, thương hiệu Xuân Đoàn AI + Zalo 0909 889 678 luôn hiện, thêm cố vấn vay vốn (tính trả nợ, khả năng trả theo thu nhập, vay tối đa an toàn, thử sức chịu đựng). Trước đó v3.8.8 · 2026-12-16 · Đăng ký bắt buộc kèm số điện thoại (tài khoản cũ được nhắc bổ sung, không khóa), Quản trị hiện + tìm theo số điện thoại, quên mật khẩu nhập email + số điện thoại rồi nhắn Zalo chờ gọi lại xác minh cấp mật khẩu tạm tự sinh. Trước đó v3.8.7 · 2026-12-16 · Quản trị luôn Trọn đời (không bị mời mua Pro), mục Quản trị đưa lên ngay dưới thẻ chào kèm nút Quản trị, hiện email + gói đang đăng nhập dưới lời chào. Trước đó v3.8.6 · 2026-12-16 · Nút cài ra màn hình điện thoại chuẩn như các app khác: bấm là hiện hộp cài gốc (Android), cài xong mọi nút cài tự mất, mở trong Zalo/Facebook thì hướng dẫn mở bằng Chrome/Safari trước. Trước đó v3.8.5 · 2026-12-16 · Dùng thử 7 ngày, đủ mọi tính năng Pro như bản trả phí (tài khoản đăng ký trước vẫn giữ hạn cũ). Trước đó v3.8.4 · 2026-12-08 · Ảnh xem trước OG dựng lại với tên miền mới tc.thiennhanland.vn (trước đây og.png vẫn ghi qltcgd.pages.dev). Trước đó v3.8.3 · 2026-12-08 · Hình minh họa iPhone trong hướng dẫn cài đặt đổi sang tc.thiennhanland.vn (trước đây ghi qltcgd.pages.dev). Trước đó v3.8.2 · 2026-12-08 · Thẻ xem trước OG chuyển sang tên miền riêng tc.thiennhanland.vn (og:url + og:image + twitter:image). Trước đó v3.8.1 · 2026-12-07 · Hình xem trước OG (og.png 1200×630 + thẻ og/twitter). Trước đó v3.8 · 2026-12-07 · Gói theo gia đình: 1 người mua, cả nhà (tối đa 4 người) cùng dùng Pro — Chủ hộ Pro thì cả nhà qua, hết thì mỗi người theo gói riêng; giới hạn 4 người/gia đình (duyệt đơn + tham gia bằng mã mời đều chặn khi đủ 4), hiện số thành viên x/4. Trước đó v3.7: Đưa app ra màn hình điện thoại (dải nhắc Cài đặt app ở màn hình chọn gia đình + nút Cài app + nút ở trang chủ; Android hiện hộp cài gốc của trình duyệt, iPhone hướng dẫn 3 bước bằng hình, ẩn hẳn khi đã cài; bấm "Để sau" thì 7 ngày sau mới nhắc lại). Trước đó v3.6: Khóa hẳn khi hết 30 ngày dùng thử (không còn bản Miễn phí dùng mãi; màn hình khóa + nút Nhắn Zalo; nút "Khóa lại" ở Quản trị) + nút mắt hiện/ẩn mật khẩu ở form đăng nhập/đăng ký/đổi mật khẩu + 3 gói giá xếp lại (Trọn đời ở giữa, gắn "Khuyên dùng"). Trước đó v3.5: hoàn thiện luồng mua gói thủ công (chọn gói hiện hộp trả tiền qua Zalo, mục Quản trị duyệt khách, cột Trạng thái) + Logo mới đồng xu vàng đế cẩm thạch + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí 30 ngày (dùng thử/Pro/Trọn đời). Trước đó v3.2: PWA (cài ra màn hình điện thoại, dùng offline vỏ app) + sổ dạng thẻ trên điện thoại. Trước đó v3.1: quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
+    <p id="importMsg" class="muted">Dữ liệu được lưu an toàn trên web theo từng sổ. Bạn nên sao lưu JSON mỗi tuần và giữ file ở chỗ an toàn. Khi nhập lại file JSON, giao dịch sẽ được thêm vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
+    <p class="muted small" style="text-align:center; margin-top:16px">Quản lý tài chính gia đình v3.9.1 · Một sản phẩm của Xuân Đoàn AI · Zalo <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="white-space:nowrap">0909 889 678</a></p>
   </section>
   <section class="card" style="text-align:center">
     <h2>Một sản phẩm của Xuân Đoàn AI</h2>
@@ -1356,7 +1337,7 @@ function bindTxActions(root) {
     const t = state.transactions.find((x) => x.id === b.dataset.dup); if (!t) return;
     try {
       await apiReq("/families/" + encodeURIComponent(fid()) + "/transactions", { method: "POST", body: JSON.stringify({ type: t.type, category: t.category, amount: t.amount, transaction_date: todayISO(), member_name: t.member_name, content: t.content || "" }) });
-      await loadState(); toast("Đã nhân bản — giao dịch mới ghi ngày hôm nay, anh sửa lại số tiền nếu cần.");
+      await loadState(); toast("Đã nhân bản — giao dịch mới ghi ngày hôm nay, bạn sửa lại số tiền nếu cần.");
     } catch (err) { toast(err.message); }
   }));
   root.querySelectorAll("button[data-edit]").forEach((b) => b.addEventListener("click", () => {
@@ -1371,7 +1352,7 @@ function bindTxActions(root) {
 function renderAll() {
   $("familyTitle").textContent = "Quản lý tài chính gia đình" + (state.settings.familyName && state.settings.familyName !== "Gia đình mình" ? " — " + state.settings.familyName : "");
   const range = periodRange();
-  if (!range) { $("periodLabel").textContent = "Anh chọn đủ Từ ngày và Đến ngày để xem kỳ tùy chọn."; }
+  if (!range) { $("periodLabel").textContent = "Bạn chọn đủ Từ ngày và Đến ngày để xem kỳ tùy chọn."; }
   else $("periodLabel").textContent = range.label;
   const txs = state.transactions.slice().sort((a, b) => (a.transaction_date < b.transaction_date ? 1 : -1));
   const inPeriod = range ? txs.filter((t) => inRange(t.transaction_date, range.start, range.end)) : [];
@@ -1389,8 +1370,8 @@ function renderAll() {
   if (goal > 0) {
     const pct = Math.max(0, Math.min(100, bal / goal * 100));
     $("goalBar").style.width = pct + "%"; $("goalBar").className = bal >= goal ? "" : (pct >= 80 ? "near" : "");
-    $("goalText").textContent = period === "month" ? "Đã tiết kiệm " + fmt(Math.max(0, bal)) + " / " + fmt(goal) + " (" + pct.toFixed(0) + "%) trong tháng này." : "Mục tiêu tiết kiệm tính theo tháng — anh chọn kỳ Tháng này để xem tiến độ.";
-  } else { $("goalBar").style.width = "0%"; $("goalText").textContent = "Chưa đặt mục tiêu tiết kiệm tháng — anh đặt ở mục Cài đặt gia đình."; }
+    $("goalText").textContent = period === "month" ? "Đã tiết kiệm " + fmt(Math.max(0, bal)) + " / " + fmt(goal) + " (" + pct.toFixed(0) + "%) trong tháng này." : "Mục tiêu tiết kiệm tính theo tháng — bạn chọn kỳ Tháng này để xem tiến độ.";
+  } else { $("goalBar").style.width = "0%"; $("goalText").textContent = "Chưa đặt mục tiêu tiết kiệm tháng — bạn đặt ở mục Cài đặt gia đình."; }
   // Tổng quan nhanh: hôm nay + tháng này (luôn tính theo tháng hiện tại, không theo kỳ đang chọn).
   const _now = new Date(); const _ym = _now.getFullYear() + "-" + String(_now.getMonth() + 1).padStart(2, "0");
   const _todayStr = todayISO();
@@ -1435,10 +1416,10 @@ function renderAll() {
   const monthOut = txs.filter((t) => t.type === "chi" && inRange(t.transaction_date, mStart, mEnd));
   const byCat = {}; monthOut.forEach((t) => { byCat[t.category] = (byCat[t.category] || 0) + Number(t.amount); });
   const totalMonthOut = Object.values(byCat).reduce((a, b) => a + b, 0);
-  $("structure").innerHTML = totalMonthOut === 0 ? "<p class='muted empty'>Chưa có chi tiêu trong tháng này — biểu đồ sẽ hiện ra khi anh ghi khoản chi đầu tiên.</p>" :
+  $("structure").innerHTML = totalMonthOut === 0 ? "<p class='muted empty'>Chưa có chi tiêu trong tháng này — biểu đồ sẽ hiện ra khi bạn ghi khoản chi đầu tiên.</p>" :
     Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => { const pct = v / totalMonthOut * 100; return `<div style="margin:8px 0"><div class="flex" style="justify-content:space-between"><span><span class="dot" style="background:${catColor(c)}"></span>${esc(c)}</span><b>${fmt(v)} (${pct.toFixed(1)}%)</b></div><div class="bar"><div style="width:${pct}%;background:${catColor(c)}"></div></div></div>`; }).join("");
   const byMem = {}; monthOut.forEach((t) => { byMem[t.member_name] = (byMem[t.member_name] || 0) + Number(t.amount); });
-  $("byMember").innerHTML = Object.keys(byMem).length === 0 ? "<p class='muted empty'>Chưa có chi tiêu trong tháng này — biểu đồ sẽ hiện ra khi anh ghi khoản chi đầu tiên.</p>" :
+  $("byMember").innerHTML = Object.keys(byMem).length === 0 ? "<p class='muted empty'>Chưa có chi tiêu trong tháng này — biểu đồ sẽ hiện ra khi bạn ghi khoản chi đầu tiên.</p>" :
     Object.entries(byMem).sort((a, b) => b[1] - a[1]).map(([m, v]) => `<div style="margin:6px 0"><div class="flex" style="justify-content:space-between"><span>${esc(m)}</span><b>${fmt(v)}</b></div></div>`).join("");
   // Cảnh báo
   const warnings = [];
@@ -1462,7 +1443,7 @@ function renderAll() {
   { const prevByCat = {}; prev.filter((t) => t.type === "chi").forEach((t) => { prevByCat[t.category] = (prevByCat[t.category] || 0) + Number(t.amount); });
     const curByCat = {}; inPeriod.filter((t) => t.type === "chi").forEach((t) => { curByCat[t.category] = (curByCat[t.category] || 0) + Number(t.amount); });
     Object.keys(curByCat).forEach((c) => { const d = curByCat[c] - (prevByCat[c] || 0); if (!biggest || d > biggest.diff) biggest = { cat: c, diff: d }; }); }
-  $("compare").innerHTML = !range || period === "all" ? "<p class='muted'>Chế độ Tất cả không có kỳ trước để so sánh. Anh chọn Hôm nay / Tuần / Tháng / Năm để xem so sánh.</p>" :
+  $("compare").innerHTML = !range || period === "all" ? "<p class='muted'>Chế độ Tất cả không có kỳ trước để so sánh. Bạn chọn Hôm nay / Tuần / Tháng / Năm để xem so sánh.</p>" :
     `<p>Thu: ${fmt(tin)} (kỳ trước ${fmt(prevIn)}, thay đổi ${diff(tin, prevIn)})<br>Chi: ${fmt(tout)} (kỳ trước ${fmt(prevOut)}, thay đổi ${diff(tout, prevOut)})</p>` +
     (biggest && biggest.diff > 0 ? `<p>Danh mục tăng mạnh nhất: <b>${esc(biggest.cat)}</b>, tăng thêm ${fmt(biggest.diff)} so với kỳ trước.</p>` : "<p>Không có danh mục chi nào tăng mạnh so với kỳ trước.</p>");
   // Ngân sách
@@ -1488,7 +1469,7 @@ function renderAll() {
   // Sao lưu nhắc
   const last = state.settings.lastBackup ? new Date(state.settings.lastBackup) : null;
   const days = last ? Math.floor((Date.now() - last.getTime()) / 86400000) : null;
-  $("backupNote").textContent = state.transactions.length === 0 ? "" : (days === null ? "Chưa sao lưu lần nào — anh bấm Sao lưu JSON ở cuối trang." : (days >= 7 ? "Đã " + days + " ngày chưa sao lưu — anh bấm Sao lưu JSON ở cuối trang." : "Đã sao lưu " + days + " ngày trước (" + last.toLocaleDateString("vi-VN") + ")."));
+  $("backupNote").textContent = state.transactions.length === 0 ? "" : (days === null ? "Chưa sao lưu lần nào — bạn bấm Sao lưu JSON ở cuối trang nhé." : (days >= 7 ? "Đã " + days + " ngày chưa sao lưu — bạn bấm Sao lưu JSON ở cuối trang nhé." : "Đã sao lưu " + days + " ngày trước (" + last.toLocaleDateString("vi-VN") + ")."));
   renderPlanUI();
   drawChart(txs);
 }
