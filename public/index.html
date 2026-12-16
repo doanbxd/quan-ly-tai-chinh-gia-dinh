@@ -23,8 +23,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Quản lý tài chính gia đình — v3.9.2 (dùng chung)</title>
-<!-- Quản lý tài chính gia đình v3.9.2 — Một sản phẩm của Xuân Đoàn AI. Nhật ký phiên bản giữ trong README (nội bộ), không hiện cho khách. -->
+<title>Quản lý tài chính gia đình — v3.9.3 (dùng chung)</title>
+<!-- Quản lý tài chính gia đình v3.9.3 — Một sản phẩm của Xuân Đoàn AI. Nhật ký phiên bản giữ trong README (nội bộ), không hiện cho khách. -->
 <style>
   :root { --green:#14532d; --green2:#166534; --green-bright:#166534; --bg:#f1f5f1; --card:#fff; --muted:#475569; --red:#b91c1c; --red-bright:#dc2626; --amber:#92400e; --amber-bright:#d97706; --border:#dbe4db; --ink:#1e293b; }
   * { box-sizing:border-box; }
@@ -134,12 +134,17 @@
     .tx-card-actions button { flex:1; padding:8px 4px; font-size:13px; min-height:38px; margin:0; }
     .chip { flex:1 1 0; padding:7px 4px; text-align:center; }
     #toast { bottom:88px; }
-    #txSubmit { width:100%; }
     .card { padding:16px; }
   }
-  /* Nút "+" nổi góc dưới-phải, chỉ hiện trên điện thoại khi đang ở trong sổ. */
-  #fabAdd { position:fixed; right:16px; bottom:calc(84px + env(safe-area-inset-bottom)); width:56px; height:56px; min-height:56px; padding:0; border-radius:50%; font-size:30px; line-height:1; z-index:40; box-shadow:0 4px 14px rgba(20,83,45,.35); }
-  @media (min-width:641px) { #fabAdd { display:none !important; } }
+  /* Form ghi thu/chi (v3.9.3): nút chính 1 dòng, ô ngày + nút nhanh gọn. */
+  .tx-actions { display:flex; gap:8px; flex-wrap:nowrap; align-items:stretch; margin-top:14px; }
+  .tx-actions #txSubmit { flex:1 1 auto; min-width:0; white-space:nowrap; }
+  .tx-actions .secondary { flex:0 0 auto; white-space:nowrap; padding:11px 14px; }
+  .tx-date-row { display:flex; gap:8px; align-items:stretch; }
+  .tx-date-row input[type="date"] { flex:1 1 auto; min-width:0; font-weight:700; padding:11px 8px; font-size:15px; }
+  .tx-date-row button { flex:0 0 auto; padding:11px 10px; font-size:14px; }
+  .tx-date-row button.active { background:var(--green2); color:#fff; }
+  #txDateText { color:var(--green); }
   /* Trang chủ giới thiệu (mới ở v3.3): chỉ hiện khi chưa đăng nhập
      (nằm trong #authScreen, đăng nhập xong là ẩn cùng màn hình đó). */
   .home-hero { text-align:center; padding:28px 18px 22px; }
@@ -234,7 +239,7 @@
   .cat-chip { background:#eef4ee; color:var(--ink); border:2px solid #cbd5c9; min-height:46px; padding:9px 14px; font-size:15px; }
   .cat-chip.sel { background:var(--green2); border-color:var(--green2); color:#fff; }
   .cat-chips[data-type="chi"] .cat-chip.sel { background:var(--red); border-color:var(--red); }
-  .amt-chips button { min-height:44px; font-size:15px; }
+  .cat-chip.add-cat { background:#fff; border-style:dashed; color:var(--green); font-weight:800; }
   #txMore summary { font-weight:700; font-size:15px; cursor:pointer; padding:12px 0 4px; min-height:44px; }
   /* Ma moi to ro, bam vao la sao chep */
   .invite-code { display:block; width:100%; text-align:center; font-size:34px; font-weight:800; letter-spacing:6px; color:var(--green); background:#f0fdf4; border:2px dashed var(--green2); border-radius:14px; padding:14px 6px 14px 12px; cursor:pointer; min-height:64px; }
@@ -567,32 +572,38 @@
   <div id="viewerBanner" class="warn hidden">Bạn đang xem với quyền Người xem — chỉ đọc, không ghi được.</div>
   <!-- 1. THÊM GIAO DỊCH Ở ĐẦU TRANG -->
   <section class="card hidden" id="addCard" data-tabpage="so">
-    <h2 id="txFormTitle">Ghi chi</h2>
+    <h2 id="txFormTitle">Ghi khoản chi</h2>
     <form id="txForm">
-      <label for="txAmount">Số tiền — gõ tắt được: 500k, 1tr, 1tr5</label>
+      <label for="txAmount">Số tiền</label>
       <input id="txAmount" type="text" inputmode="decimal" autocomplete="off" required placeholder="Ví dụ: 500k hoặc 1tr5">
       <div id="amountPreview" aria-live="polite"></div>
-      <div class="flex amt-chips" style="margin-top:4px">
-        <button type="button" class="secondary chip" data-amt="50000">50k</button>
-        <button type="button" class="secondary chip" data-amt="100000">100k</button>
-        <button type="button" class="secondary chip" data-amt="200000">200k</button>
-        <button type="button" class="secondary chip" data-amt="500000">500k</button>
-        <button type="button" class="secondary chip" data-amt="1000000">1tr</button>
+      <label for="txDate">Ngày: <b id="txDateText"></b></label>
+      <div class="tx-date-row">
+        <input id="txDate" type="date" required aria-label="Chọn ngày ghi">
+        <button type="button" class="secondary" id="txDateToday">Hôm nay</button>
+        <button type="button" class="secondary" id="txDateYesterday">Hôm qua</button>
       </div>
-      <label>Danh mục — bấm chọn 1 chạm</label>
+      <label>Danh mục</label>
       <div id="txCatChips" class="cat-chips" data-type="chi"></div>
+      <div id="addCatInFormBox" class="hidden" style="margin-top:10px">
+        <div class="flex">
+          <input id="newCatInFormName" type="text" maxlength="40" placeholder="Tên danh mục mới, ví dụ: Học phí con" style="flex:1; min-width:180px" aria-label="Tên danh mục mới">
+          <button type="button" id="addCatInFormConfirm">Thêm</button>
+          <button type="button" class="secondary" id="addCatInFormCancel">Hủy</button>
+        </div>
+        <p id="addCatInFormMsg" class="muted" style="margin:6px 0 0"></p>
+      </div>
       <select id="txType" class="hidden" aria-hidden="true" tabindex="-1"><option value="chi">Chi tiêu</option><option value="thu">Thu nhập</option></select>
       <select id="txCategory" class="hidden" aria-hidden="true" tabindex="-1"></select>
       <details id="txMore">
-        <summary>Thêm chi tiết (không bắt buộc): ngày, thành viên, ghi chú</summary>
+        <summary>Thêm chi tiết (không bắt buộc): thành viên, ghi chú</summary>
         <div class="row">
-          <div><label for="txDate">Ngày</label><input id="txDate" type="date" required></div>
           <div><label for="txMember">Thành viên</label><select id="txMember"></select></div>
           <div><label for="txContent">Ghi chú</label><input id="txContent" type="text" placeholder="Ví dụ: Đi chợ, tiền học thêm..."></div>
         </div>
       </details>
-      <div style="margin-top:14px" class="flex">
-        <button id="txSubmit" type="submit" style="flex:1; min-height:56px; font-size:18px">Lưu khoản chi</button>
+      <div class="tx-actions">
+        <button id="txSubmit" type="submit" style="min-height:56px; font-size:18px">Lưu khoản chi</button>
         <button id="txCancelEdit" type="button" class="secondary hidden">Hủy sửa</button>
         <button id="txCloseBtn" type="button" class="secondary">Xong</button>
       </div>
@@ -796,7 +807,7 @@
       <div>
         <label for="newCatName">Thêm danh mục chi / thu</label>
         <div class="flex"><select id="newCatType" style="width:100px"><option value="chi">Chi</option><option value="thu">Thu</option></select><input id="newCatName" type="text" placeholder="Ví dụ: Học phí"><button id="addCatBtn" type="button" class="secondary">Thêm</button></div>
-        <p class="muted small">Danh mục mặc định không xóa được, danh mục tự thêm thì xóa được ở đây sau khi thêm.</p>
+        <p class="muted small">Danh mục tự thêm dùng chung cả sổ, sửa tên/xóa được ở đây (đổi tên thì giao dịch cũ đổi theo; xóa thì giao dịch cũ giữ nguyên tên). Danh mục mặc định không sửa/xóa được. Thêm nhanh ngay trong form ghi thu/chi bằng nút “+ Thêm danh mục”.</p>
         <div id="customCatList" style="margin-top:8px"></div>
       </div>
     </div>
@@ -827,7 +838,7 @@
       <label id="importLabel" class="btn-like secondary" tabindex="0" role="button">Nhập file sao lưu <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
     </div>
     <p id="importMsg" class="muted">Dữ liệu được lưu an toàn trên web theo từng sổ. Bạn nên tải file sao lưu mỗi tuần và giữ file ở chỗ an toàn. Khi nhập lại file sao lưu, giao dịch sẽ được thêm vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
-    <p class="muted small" style="text-align:center; margin-top:16px">Quản lý tài chính gia đình v3.9.2 · Một sản phẩm của Xuân Đoàn AI · Zalo <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="white-space:nowrap">0909 889 678</a></p>
+    <p class="muted small" style="text-align:center; margin-top:16px">Quản lý tài chính gia đình v3.9.3 · Một sản phẩm của Xuân Đoàn AI · Zalo <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="white-space:nowrap">0909 889 678</a></p>
   </section>
   <section class="card" id="brandCard" data-tabpage="them" style="text-align:center">
     <h2>Một sản phẩm của Xuân Đoàn AI</h2>
@@ -837,7 +848,6 @@
   </section>
 </main>
 
-<button id="fabAdd" type="button" class="hidden" aria-label="Thêm giao dịch nhanh">+</button>
 <nav id="appNav" class="hidden" aria-label="Điều hướng trong sổ"><div class="nav-in">
   <button type="button" data-apptab="so" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Sổ</button>
   <button type="button" data-apptab="tongket"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="20" x2="6" y2="12"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="18" y1="20" x2="18" y2="8"/></svg>Tổng kết</button>
@@ -1220,12 +1230,74 @@ const fmtDate = (iso) => { if (!iso) return ""; const d = new Date(String(iso) +
 const fmtShort = (n) => { const v = Math.abs(Number(n) || 0); if (v >= 1e9) return (v / 1e9).toFixed(1).replace(/\.0$/, "") + " tỉ"; if (v >= 1e6) return (v / 1e6).toFixed(1).replace(/\.0$/, "") + "tr"; if (v >= 1e3) return Math.round(v / 1e3) + "k"; return String(Math.round(v)); };
 const CAT_COLORS = ["#166534", "#dc2626", "#d97706", "#2563eb", "#7c3aed", "#db2777", "#0891b2", "#65a30d", "#ea580c", "#4f46e5", "#be185d", "#0f766e"];
 const catColor = (name) => { let h = 0; const s = String(name || ""); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return CAT_COLORS[h % CAT_COLORS.length]; };
+/* May trang thai form ghi/sua (v3.9.3): chi 2 trang thai ro rang.
+   - Ghi moi: editingTxId=null, tieu de "Ghi khoan thu/chi", nut
+     "Lưu khoản thu/chi" + "Xong", khong co "Huy sua".
+   - Sua: chi vao khi bam Sua o 1 giao dich cu the, tieu de ghi ro
+     khoan dang sua, nut "Lưu thay đổi" + "Hủy sửa", khong co "Xong".
+   Moi lan chuyen trang thai deu xoa dong bao cu de khong con canh
+   "Da luu khoan thu" dung duoi form "Sua giao dich" nhu anh 20:53. */
+let editingTxSnapshot = null;
+function isoOffset(days) {
+  const d = new Date(); d.setDate(d.getDate() + days);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function updateTxDateUI() {
+  const v = document.getElementById("txDate").value;
+  const label = document.getElementById("txDateText");
+  if (label) label.textContent = v ? fmtDate(v) + (v === isoOffset(0) ? " (hôm nay)" : v === isoOffset(-1) ? " (hôm qua)" : "") : "chưa chọn";
+  const bt = document.getElementById("txDateToday"), by = document.getElementById("txDateYesterday");
+  if (bt) bt.classList.toggle("active", v === isoOffset(0));
+  if (by) by.classList.toggle("active", v === isoOffset(-1));
+}
+function setTxDate(iso) { document.getElementById("txDate").value = iso; updateTxDateUI(); }
+function syncCatChips() {
+  const cat = document.getElementById("txCategory").value;
+  document.querySelectorAll("#txCatChips button[data-cat]").forEach((x) => x.classList.toggle("sel", x.dataset.cat === cat));
+}
 function paintTxType() {
   const type = document.getElementById("txType").value;
+  const editing = !!editingTxId && !!editingTxSnapshot;
   const b = document.getElementById("txSubmit");
-  if (b) { b.classList.toggle("chi", type === "chi"); if (!editingTxId) b.textContent = type === "chi" ? "Lưu khoản chi" : "Lưu khoản thu"; }
-  const t = document.getElementById("txFormTitle"); if (t && !editingTxId) t.textContent = type === "chi" ? "Ghi chi" : "Ghi thu";
+  if (b) {
+    b.classList.toggle("chi", type === "chi");
+    b.textContent = editing ? "Lưu thay đổi" : type === "chi" ? "Lưu khoản chi" : "Lưu khoản thu";
+  }
+  const t = document.getElementById("txFormTitle");
+  if (t) {
+    t.textContent = editing
+      ? "Sửa khoản " + (editingTxSnapshot.type === "thu" ? "thu" : "chi") + " — " + editingTxSnapshot.category + " " + fmt(editingTxSnapshot.amount) + " ngày " + fmtDate(editingTxSnapshot.transaction_date)
+      : type === "chi" ? "Ghi khoản chi" : "Ghi khoản thu";
+  }
+  const cancel = document.getElementById("txCancelEdit"), close = document.getElementById("txCloseBtn");
+  if (cancel) cancel.classList.toggle("hidden", !editing);
+  if (close) close.classList.toggle("hidden", editing);
   const chips = document.getElementById("txCatChips"); if (chips) chips.dataset.type = type;
+  updateTxDateUI();
+}
+/* Ve ghi moi sach: xoa so tien/ghi chu/dong bao cu, dung loai + danh muc
+   duoc chi dinh (khong chi dinh thi danh muc hay dung nhat cua loai do),
+   ngay mac dinh hom nay. keepMsg: dong bao "Da luu..." sau khi luu xong. */
+function resetTxForm(opts) {
+  const o = opts || {};
+  editingTxId = null; editingTxSnapshot = null;
+  const type = o.type || document.getElementById("txType").value || "chi";
+  document.getElementById("txType").value = type;
+  if (!o.category) document.getElementById("txCategory").value = "";
+  fillCategorySelects();
+  if (o.category && (state.categories[type] || []).includes(o.category)) {
+    document.getElementById("txCategory").value = o.category;
+  }
+  syncCatChips();
+  document.getElementById("txAmount").value = "";
+  document.getElementById("amountPreview").textContent = "";
+  document.getElementById("txContent").value = "";
+  document.getElementById("txMore").open = false;
+  const addBox = document.getElementById("addCatInFormBox");
+  if (addBox) addBox.classList.add("hidden");
+  setTxDate(o.date || isoOffset(0));
+  document.getElementById("txMsg").textContent = o.keepMsg || "";
+  paintTxType();
 }
 /* Go tat so tien (v3.9.2): 500k, 1tr, 1tr5, 2.5tr, 2,5tr, 500.000, 1ty...
    Tra ve so VND (so nguyen) hoac null neu khong hieu. */
@@ -1265,23 +1337,36 @@ function showAppTab(tab) {
     const el = $(id); if (el) el.style.display = tab === "so" ? "" : "none";
   });
   document.querySelectorAll("#appNav button[data-apptab]").forEach((b) => b.classList.toggle("active", b.dataset.apptab === tab));
-  const fab = $("fabAdd");
-  if (fab) fab.classList.toggle("hidden", tab !== "so" || $("appScreen").classList.contains("hidden"));
   window.scrollTo({ top: 0 });
   if (tab === "tongket") drawChart(state.transactions.slice());
 }
 function openTxForm(type) {
-  if (type) { $("txType").value = type; fillCategorySelects(); }
-  paintTxType();
+  const want = type || $("txType").value || "chi";
+  if (editingTxId) {
+    /* Dang sua ma bam Ghi thu/Ghi chi = ghi khoan MOI, thoat han trang
+       thai sua (truoc day editingTxId con nguyen, bam Luu la sua de
+       khoan cu). Form sach, so tien trong. */
+    resetTxForm({ type: want });
+  } else if ($("addCard").classList.contains("hidden")) {
+    /* Mo form ghi moi: sach, giu danh muc lan truoc neu cung loai. */
+    resetTxForm({ type: want, category: $("txType").value === want ? $("txCategory").value : "" });
+  } else if ($("txType").value !== want) {
+    /* Form dang mo, doi loai thu<->chi: giu so tien/ngay da nhap,
+       danh muc doi theo dung loai moi, xoa dong bao cu. */
+    $("txType").value = want;
+    $("txCategory").value = "";
+    fillCategorySelects(); syncCatChips();
+    $("txMsg").textContent = "";
+    paintTxType();
+  }
   showAppTab("so");
   $("addCard").classList.remove("hidden");
   $("addCard").scrollIntoView({ behavior: "smooth", block: "start" });
   setTimeout(() => { const a = $("txAmount"); if (a) { a.focus({ preventScroll: true }); a.select(); } }, 350);
 }
 function closeTxForm() {
-  editingTxId = null;
-  $("txSubmit").textContent = $("txType").value === "chi" ? "Lưu khoản chi" : "Lưu khoản thu";
-  $("txCancelEdit").classList.add("hidden");
+  /* Xong = dong form va don sach de lan mo sau la ghi moi trong. */
+  resetTxForm({ type: $("txType").value, category: $("txCategory").value });
   $("addCard").classList.add("hidden");
 }
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1315,11 +1400,19 @@ function fillCategorySelects() {
   const chips = $("txCatChips");
   if (chips) {
     chips.dataset.type = type;
-    chips.innerHTML = cats.map((c) => `<button type="button" class="cat-chip${c === $("txCategory").value ? " sel" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+    chips.innerHTML = cats.map((c) => `<button type="button" class="cat-chip${c === $("txCategory").value ? " sel" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")
+      + `<button type="button" class="cat-chip add-cat" id="addCatInFormBtn">+ Thêm danh mục</button>`;
     chips.querySelectorAll("button[data-cat]").forEach((b) => b.addEventListener("click", () => {
       $("txCategory").value = b.dataset.cat;
       chips.querySelectorAll("button[data-cat]").forEach((x) => x.classList.toggle("sel", x === b));
     }));
+    const addBtn = $("addCatInFormBtn");
+    if (addBtn) addBtn.addEventListener("click", () => {
+      const box = $("addCatInFormBox");
+      box.classList.remove("hidden");
+      $("addCatInFormMsg").textContent = "Danh mục " + (type === "thu" ? "thu" : "chi") + " mới cho sổ này — cả nhà dùng chung.";
+      const inp = $("newCatInFormName"); inp.focus(); inp.select();
+    });
   }
   $("budgetCategory").innerHTML = state.categories.chi.map((c) => `<option>${esc(c)}</option>`).join("");
   $("recCategory").innerHTML = state.categories[$("recType").value].map((c) => `<option>${esc(c)}</option>`).join("");
@@ -1386,7 +1479,10 @@ function renderMemberManage() {
     } catch (err) { toast(err.message); }
   }));
 }
-/* Danh mục tự thêm (không nằm trong danh mục mặc định) thì xóa được ở đây. */
+/* Danh muc tu them: sua ten (dong bo giao dich/ngan sach/khoan co dinh)
+   va xoa duoc o Cai dat; danh muc mac dinh khong sua/xoa. Xoa danh muc
+   dang co giao dich: giao dich cu giu nguyen ten, chi mat chip chon moi. */
+let editingCat = null;
 function renderCustomCats() {
   const box = $("customCatList"); if (!box) return;
   const items = [];
@@ -1394,8 +1490,39 @@ function renderCustomCats() {
     (state.categories[type] || []).forEach((c) => { if (!DEFAULT_CATS[type].includes(c)) items.push({ type, name: c }); });
   });
   const vw = isViewer() ? ' disabled title="Tài khoản Người xem chỉ được xem"' : "";
-  box.innerHTML = items.length === 0 ? "" : items.map((it) => `<span style="display:inline-block; background:#e2e8e0; border-radius:999px; padding:6px 10px; margin:0 6px 6px 0">${esc(it.name)} <span class="muted small">(${it.type === "thu" ? "Thu" : "Chi"})</span> <button type="button" class="secondary" data-del-cat-type="${it.type}" data-del-cat-name="${esc(it.name)}" style="padding:2px 8px; font-size:12px"${vw}>Xóa</button></span>`).join("");
+  box.innerHTML = items.length === 0 ? "" : items.map((it) => {
+    if (editingCat && editingCat.type === it.type && editingCat.name === it.name) {
+      return `<div class="flex" style="margin:6px 0"><input id="renameCatInput" type="text" maxlength="40" value="${esc(it.name)}" style="flex:1; min-width:160px" aria-label="Tên danh mục mới"><button type="button" id="renameCatSave">Lưu tên</button><button type="button" class="secondary" id="renameCatCancel">Hủy</button></div><p id="renameCatMsg" class="muted" style="margin:4px 0"></p>`;
+    }
+    return `<span style="display:inline-block; background:#e2e8e0; border-radius:999px; padding:6px 10px; margin:0 6px 6px 0">${esc(it.name)} <span class="muted small">(${it.type === "thu" ? "Thu" : "Chi"})</span> <button type="button" class="secondary" data-edit-cat-type="${it.type}" data-edit-cat-name="${esc(it.name)}" style="padding:2px 8px; font-size:12px; min-height:32px"${vw}>Sửa</button> <button type="button" class="secondary" data-del-cat-type="${it.type}" data-del-cat-name="${esc(it.name)}" style="padding:2px 8px; font-size:12px; min-height:32px"${vw}>Xóa</button></span>`;
+  }).join("");
+  box.querySelectorAll("button[data-edit-cat-name]").forEach((b) => b.addEventListener("click", () => {
+    editingCat = { type: b.dataset.editCatType, name: b.dataset.editCatName };
+    renderCustomCats();
+    const inp = $("renameCatInput"); if (inp) { inp.focus(); inp.select(); }
+  }));
+  const cancelBtn = $("renameCatCancel");
+  if (cancelBtn) cancelBtn.addEventListener("click", () => { editingCat = null; renderCustomCats(); });
+  const saveBtn = $("renameCatSave");
+  if (saveBtn) saveBtn.addEventListener("click", async () => {
+    const old = editingCat; if (!old) return;
+    const name = $("renameCatInput").value.trim().replace(/\s+/g, " ");
+    const msg = $("renameCatMsg");
+    if (!name) { msg.textContent = "Bạn nhập tên danh mục trước nhé."; return; }
+    if (name.length > 40) { msg.textContent = "Tên danh mục tối đa 40 ký tự."; return; }
+    const dup = (state.categories[old.type] || []).find((c) => c !== old.name && c.toLowerCase() === name.toLowerCase());
+    if (dup) { msg.textContent = "Danh mục \"" + dup + "\" đã có rồi."; return; }
+    try {
+      await apiReq("/families/" + encodeURIComponent(fid()) + "/categories/" + encodeURIComponent(old.type) + "/" + encodeURIComponent(old.name), { method: "PUT", body: JSON.stringify({ name }) });
+      editingCat = null;
+      await loadState();
+      toast("Đã đổi tên danh mục thành " + name + ".");
+    } catch (err) { msg.textContent = err.message; }
+  });
   box.querySelectorAll("button[data-del-cat-name]").forEach((b) => b.addEventListener("click", async () => {
+    const used = (state.transactions || []).filter((t) => t.type === b.dataset.delCatType && t.category === b.dataset.delCatName).length;
+    const note = used ? " Sổ đang có " + used + " giao dịch dùng danh mục này — giao dịch cũ vẫn giữ nguyên tên, chỉ không chọn mới được nữa." : "";
+    if (!confirm("Xóa danh mục \"" + b.dataset.delCatName + "\"?" + note)) return;
     try { await apiReq("/families/" + encodeURIComponent(fid()) + "/categories/" + encodeURIComponent(b.dataset.delCatType) + "/" + encodeURIComponent(b.dataset.delCatName), { method: "DELETE" }); await loadState(); toast("Đã xóa danh mục."); }
     catch (err) { toast(err.message); }
   }));
@@ -1469,17 +1596,20 @@ function bindTxActions(root) {
   }));
   root.querySelectorAll("button[data-edit]").forEach((b) => b.addEventListener("click", () => {
     const t = state.transactions.find((x) => x.id === b.dataset.edit); if (!t) return;
-    editingTxId = t.id; $("txType").value = t.type; fillCategorySelects(); $("txCategory").value = t.category;
-    document.querySelectorAll("#txCatChips button[data-cat]").forEach((x) => x.classList.toggle("sel", x.dataset.cat === t.category));
+    /* Chi bam Sua o day moi vao trang thai sua; xoa dong bao cu. */
+    editingTxId = t.id;
+    editingTxSnapshot = { type: t.type, category: t.category, amount: t.amount, transaction_date: t.transaction_date };
+    $("txType").value = t.type; fillCategorySelects(); $("txCategory").value = t.category;
+    syncCatChips();
     $("txAmount").value = t.amount; updateAmountPreview();
-    $("txDate").value = t.transaction_date; $("txMember").value = t.member_name; $("txContent").value = t.content || "";
-    $("txMore").open = true;
-    $("txFormTitle").textContent = "Sửa giao dịch";
-    $("txSubmit").textContent = "Cập nhật giao dịch"; $("txCancelEdit").classList.remove("hidden");
+    setTxDate(t.transaction_date); $("txMember").value = t.member_name; $("txContent").value = t.content || "";
+    $("txMore").open = !!(t.content || "").trim();
+    $("txMsg").textContent = "";
     paintTxType();
     showAppTab("so");
     $("addCard").classList.remove("hidden");
     $("addCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => { const a = $("txAmount"); if (a) { a.focus({ preventScroll: true }); a.select(); } }, 350);
   }));
 }
 function renderAll() {
@@ -1893,8 +2023,6 @@ function showScreen(name) {
   const lock = $("lockScreen"); if (lock) lock.classList.toggle("hidden", name !== "locked");
   $("appNav").classList.toggle("hidden", name !== "app");
   if (name !== "app") $("familyTitle").textContent = "Quản lý tài chính gia đình";
-  /* Nut "+" noi chi hien o tab So trong so (an tren may tinh nho CSS). */
-  $("fabAdd").classList.toggle("hidden", name !== "app" || appTab !== "so");
   /* Cài app ra màn hình (mới ở v3.7): dải nhắc/nút cài chỉ hiện khi chưa cài. */
   updateInstallUI();
 }
@@ -2077,8 +2205,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
   $("brandHome").addEventListener("click", goHome);
   $("brandHome").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goHome(); } });
-  /* Nut "+" noi tren dien thoai: cuon len form them giao dich, focus o so tien. */
-  $("fabAdd").addEventListener("click", () => openTxForm("chi"));
   document.querySelectorAll("#appNav button[data-apptab]").forEach((b) => b.addEventListener("click", () => showAppTab(b.dataset.apptab)));
   /* PWA: dang ky service worker (chi trinh duyet ho tro). */
   if ("serviceWorker" in navigator) {
@@ -2367,10 +2493,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     } catch (err) { $("joinMsg").textContent = err.message; }
   });
   // --- Sổ: form nhập + nút nhanh + kỳ xem + lọc ---
-  $("txType").addEventListener("change", () => { fillCategorySelects(); paintTxType(); });
+  $("txType").addEventListener("change", () => { if (!editingTxId) { $("txCategory").value = ""; $("txMsg").textContent = ""; } fillCategorySelects(); syncCatChips(); paintTxType(); });
   $("recType").addEventListener("change", fillCategorySelects);
   $("txAmount").addEventListener("input", updateAmountPreview);
-  document.querySelectorAll("button[data-amt]").forEach((b) => b.addEventListener("click", () => { $("txAmount").value = b.dataset.amt; updateAmountPreview(); $("txAmount").focus(); }));
   $("periodTabs").querySelectorAll("button[data-period]").forEach((b) => b.addEventListener("click", () => {
     period = b.dataset.period;
     $("periodTabs").querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
@@ -2389,7 +2514,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!amount || amount <= 0) { $("txMsg").textContent = "Số tiền chưa đúng — gõ ví dụ 500k, 1tr5 hoặc 1500000."; $("txAmount").focus(); return; }
     const dateVal = $("txDate").value;
     if (new Date(dateVal) > new Date(todayISO())) { if (!confirm("Ngày giao dịch là ngày tương lai (" + dateVal + "). Bạn vẫn muốn ghi?")) return; }
-    const payload = { type: $("txType").value, category: $("txCategory").value, amount, transaction_date: dateVal, member_name: $("txMember").value, content: $("txContent").value.trim() };
+    /* Sua mot khoan thi loai thu/chi khoa theo khoan goc, khong bao gio
+       tu doi loai (nguyen nhan thu 500k thanh chi o anh 20:55). */
+    const txTypeFinal = editingTxId && editingTxSnapshot ? editingTxSnapshot.type : $("txType").value;
+    if (!(state.categories[txTypeFinal] || []).includes($("txCategory").value)) {
+      $("txMsg").textContent = "Danh mục chưa đúng loại " + (txTypeFinal === "thu" ? "thu" : "chi") + " — bạn chọn lại danh mục nhé.";
+      return;
+    }
+    const payload = { type: txTypeFinal, category: $("txCategory").value, amount, transaction_date: dateVal, member_name: $("txMember").value, content: $("txContent").value.trim() };
     try {
       const wasEditing = !!editingTxId;
       if (editingTxId) {
@@ -2397,18 +2529,27 @@ document.addEventListener("DOMContentLoaded", async () => {
       } else {
         await apiReq("/families/" + encodeURIComponent(fid()) + "/transactions", { method: "POST", body: JSON.stringify(payload) });
       }
-      $("txAmount").value = ""; $("amountPreview").textContent = ""; $("txContent").value = ""; $("txDate").value = todayISO();
       await loadState();
-      const doneMsg = (wasEditing ? "Đã cập nhật" : "Đã lưu") + " khoản " + (payload.type === "thu" ? "thu" : "chi") + " " + fmt(payload.amount) + " — " + payload.category + ".";
-      if (wasEditing) { closeTxForm(); toast(doneMsg); }
-      else {
-        $("txMsg").textContent = doneMsg + " Ghi tiếp ở trên, hoặc bấm Xong.";
-        toast(doneMsg);
-        $("txAmount").focus({ preventScroll: true });
-      }
+      /* Luu xong (ca ghi moi lan sua) ve GHI MOI sach: so tien trong,
+         dung loai + danh muc vua ghi de ghi tiep nhanh, giu ngay da chon
+         (ghi bu nhieu khoan cung ngay), dong bao ghi ro ngay. */
+      const doneMsg = (wasEditing ? "Đã lưu thay đổi" : "Đã lưu") + " khoản " + (payload.type === "thu" ? "thu" : "chi") + " " + fmt(payload.amount) + " — " + payload.category + " ngày " + fmtDate(payload.transaction_date) + ".";
+      resetTxForm({ type: payload.type, category: payload.category, date: payload.transaction_date, keepMsg: doneMsg + " Ghi tiếp ở trên, hoặc bấm Xong." });
+      toast(doneMsg);
+      $("txAmount").focus({ preventScroll: true });
     } catch (err) { $("txMsg").textContent = "Lỗi: " + err.message; }
   });
-  $("txCancelEdit").addEventListener("click", () => { $("txAmount").value = ""; $("amountPreview").textContent = ""; $("txContent").value = ""; closeTxForm(); });
+  $("txCancelEdit").addEventListener("click", () => {
+    const snap = editingTxSnapshot;
+    resetTxForm({
+      type: snap ? snap.type : $("txType").value,
+      keepMsg: snap ? "Đã hủy sửa — khoản " + (snap.type === "thu" ? "thu" : "chi") + " " + snap.category + " " + fmt(snap.amount) + " giữ nguyên. Đang ghi khoản mới." : ""
+    });
+    $("txAmount").focus({ preventScroll: true });
+  });
+  $("txDate").addEventListener("change", updateTxDateUI);
+  $("txDateToday").addEventListener("click", () => setTxDate(isoOffset(0)));
+  $("txDateYesterday").addEventListener("click", () => setTxDate(isoOffset(-1)));
   $("budgetForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!currentFamily) return;
@@ -2482,13 +2623,58 @@ document.addEventListener("DOMContentLoaded", async () => {
       $("newMemberName").value = ""; await loadState();
     } catch (err) { toast(err.message); }
   });
+  /* Them danh muc tu chon theo so (v3.9.3): dung chung cho nut trong
+     form ghi thu/chi va muc Cai dat, dong bo hai chieu qua loadState. */
+  function catNameError(type, raw) {
+    const name = String(raw || "").trim().replace(/\s+/g, " ");
+    if (!name) return { error: "Bạn nhập tên danh mục trước nhé." };
+    if (name.length > 40) return { error: "Tên danh mục tối đa 40 ký tự." };
+    const dup = (state.categories[type] || []).find((c) => c.toLowerCase() === name.toLowerCase());
+    if (dup) return { error: "Danh mục \"" + dup + "\" đã có rồi — bạn bấm chọn ở trên nhé." };
+    return { name };
+  }
+  async function addCategory(type, raw) {
+    const check = catNameError(type, raw);
+    if (check.error) throw new Error(check.error);
+    await apiReq("/families/" + encodeURIComponent(fid()) + "/categories", { method: "POST", body: JSON.stringify({ type, name: check.name }) });
+    return check.name;
+  }
   $("addCatBtn").addEventListener("click", async () => {
-    const name = $("newCatName").value.trim(); const type = $("newCatType").value; if (!name || !currentFamily) return;
-    if (state.categories[type].includes(name)) { toast("Danh mục này đã có rồi."); return; }
+    if (!currentFamily) return;
     try {
-      await apiReq("/families/" + encodeURIComponent(fid()) + "/categories", { method: "POST", body: JSON.stringify({ type, name }) });
+      const name = await addCategory($("newCatType").value, $("newCatName").value);
       $("newCatName").value = ""; await loadState(); toast("Đã thêm danh mục " + name + ".");
     } catch (err) { toast(err.message); }
+  });
+  $("addCatInFormCancel").addEventListener("click", () => {
+    $("addCatInFormBox").classList.add("hidden");
+    $("newCatInFormName").value = ""; $("addCatInFormMsg").textContent = "";
+    $("txAmount").focus({ preventScroll: true });
+  });
+  async function addCatInForm() {
+    if (!currentFamily) return;
+    const type = $("txType").value;
+    try {
+      const name = await addCategory(type, $("newCatInFormName").value);
+      await loadState();
+      /* Chon ngay danh muc moi, giu nguyen so tien/ngay dang nhap. */
+      $("txType").value = type;
+      fillCategorySelects();
+      $("txCategory").value = name;
+      syncCatChips(); paintTxType();
+      $("newCatInFormName").value = "";
+      $("addCatInFormBox").classList.add("hidden");
+      $("txMsg").textContent = "Đã thêm danh mục " + (type === "thu" ? "thu" : "chi") + " \"" + name + "\" và chọn sẵn — nhập số tiền rồi bấm Lưu nhé.";
+      toast("Đã thêm danh mục " + name + ".");
+      $("txAmount").focus({ preventScroll: true });
+    } catch (err) {
+      $("addCatInFormMsg").textContent = err.message;
+      $("newCatInFormName").focus(); $("newCatInFormName").select();
+    }
+  }
+  $("addCatInFormConfirm").addEventListener("click", addCatInForm);
+  $("newCatInFormName").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); addCatInForm(); }
   });
   $("exportJsonBtn").addEventListener("click", async () => {
     if (!currentFamily) return;

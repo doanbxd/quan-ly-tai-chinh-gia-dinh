@@ -248,6 +248,10 @@ async function route(env, request, url, method, seg) {
       if (!canWrite) return err("Bạn chỉ có quyền xem.", 403);
       return deleteCategory(env, familyId, seg[3], seg[4]);
     }
+    if (seg.length === 5 && method === "PUT") {
+      if (!canWrite) return err("Bạn chỉ có quyền xem.", 403);
+      return renameCategory(env, request, familyId, seg[3], seg[4]);
+    }
     return err("Không tìm thấy.", 404);
   }
 
@@ -1011,9 +1015,21 @@ async function updateTransaction(env, request, familyId, txId) {
     .bind(txId, familyId)
     .first();
   if (!existing) return err("Không tìm thấy giao dịch.", 404);
+  // Khóa loại thu/chi khi sửa (v3.9.3): sửa một khoản không tự đổi
+  // thu thành chi hay ngược lại — muốn đổi loại thì xóa rồi ghi lại
+  // đúng loại. Chặn cả bản giao diện cũ còn trong bộ nhớ đệm gửi
+  // type đã bị lật, tránh âm thầm làm sai sổ/tổng quan.
+  if (body.type !== undefined && body.type !== existing.type) {
+    return err(
+      "Không đổi được khoản " + (existing.type === "thu" ? "thu" : "chi") +
+        " thành khoản " + (body.type === "thu" ? "thu" : "chi") +
+        " khi sửa. Bạn xóa khoản này rồi ghi lại đúng loại nhé.",
+      400,
+    );
+  }
   // Cho phép sửa từng trường; trường nào không gửi thì giữ nguyên.
   const merged = {
-    type: body.type !== undefined ? body.type : existing.type,
+    type: existing.type,
     category: body.category !== undefined ? body.category : existing.category,
     amount: body.amount !== undefined ? body.amount : existing.amount,
     transaction_date:
@@ -1232,11 +1248,13 @@ async function createCategory(env, request, familyId) {
   const body = await parseJsonBody(request);
   if (body === null) return err("Dữ liệu gửi lên không đúng định dạng.", 400);
   if (body.type !== "thu" && body.type !== "chi") return err("Loại danh mục phải là thu hoặc chi.", 400);
-  const name = typeof body.name === "string" ? body.name.trim() : "";
+  const name = typeof body.name === "string" ? body.name.trim().replace(/\s+/g, " ") : "";
   if (!name) return err("Vui lòng nhập tên danh mục.", 400);
+  if (name.length > 40) return err("Tên danh mục tối đa 40 ký tự.", 400);
   const existing = await getCategories(env, familyId);
-  if (existing[body.type].includes(name)) {
-    return err("Danh mục này đã có rồi.", 400);
+  const dup = existing[body.type].find((c) => c.toLowerCase() === name.toLowerCase());
+  if (dup) {
+    return err("Danh mục \"" + dup + "\" đã có rồi.", 400);
   }
   await env.DB.prepare(
     "INSERT INTO custom_categories (family_id, type, name) VALUES (?, ?, ?)",
@@ -1258,6 +1276,51 @@ async function deleteCategory(env, familyId, type, name) {
     .run();
   if (!res.meta || res.meta.changes === 0) return err("Không tìm thấy danh mục.", 404);
   return json({ ok: true });
+}
+
+async function renameCategory(env, request, familyId, type, oldName) {
+  if (type !== "thu" && type !== "chi") return err("Loại danh mục không hợp lệ.", 400);
+  if (DEFAULT_CATEGORIES[type].includes(oldName)) {
+    return err("Danh mục mặc định không thể sửa tên.", 400);
+  }
+  const body = await parseJsonBody(request);
+  if (body === null) return err("Dữ liệu gửi lên không đúng định dạng.", 400);
+  const name = typeof body.name === "string" ? body.name.trim().replace(/\s+/g, " ") : "";
+  if (!name) return err("Vui lòng nhập tên danh mục.", 400);
+  if (name.length > 40) return err("Tên danh mục tối đa 40 ký tự.", 400);
+  const existing = await getCategories(env, familyId);
+  if (!existing[type].includes(oldName)) return err("Không tìm thấy danh mục.", 404);
+  const dup = existing[type].find(
+    (c) => c !== oldName && c.toLowerCase() === name.toLowerCase(),
+  );
+  if (dup) return err("Danh mục \"" + dup + "\" đã có rồi.", 400);
+  if (name === oldName) return json({ category: { type, name } });
+  // Đổi tên đồng bộ mọi chỗ đang dùng tên cũ trong sổ này.
+  const stmts = [
+    env.DB.prepare(
+      "UPDATE custom_categories SET name = ? WHERE family_id = ? AND type = ? AND name = ?",
+    ).bind(name, familyId, type, oldName),
+    env.DB.prepare(
+      "UPDATE transactions SET category = ? WHERE family_id = ? AND type = ? AND category = ?",
+    ).bind(name, familyId, type, oldName),
+    env.DB.prepare(
+      "UPDATE recurring_items SET category = ? WHERE family_id = ? AND type = ? AND category = ?",
+    ).bind(name, familyId, type, oldName),
+  ];
+  if (type === "chi") {
+    // Ngân sách chỉ có danh mục chi; nếu tên mới đã có ngân sách thì
+    // giữ ngân sách tên mới, bỏ dòng tên cũ còn sót.
+    stmts.push(
+      env.DB.prepare(
+        "UPDATE OR IGNORE budgets SET category = ? WHERE family_id = ? AND category = ?",
+      ).bind(name, familyId, oldName),
+      env.DB.prepare(
+        "DELETE FROM budgets WHERE family_id = ? AND category = ?",
+      ).bind(familyId, oldName),
+    );
+  }
+  await env.DB.batch(stmts);
+  return json({ category: { type, name } });
 }
 
 // ==================== Member labels ====================
