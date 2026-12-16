@@ -23,8 +23,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Quản lý tài chính gia đình — v3.9.8 (dùng chung)</title>
-<!-- Quản lý tài chính gia đình v3.9.8 — Một sản phẩm của Xuân Đoàn AI. Nhật ký phiên bản giữ trong README (nội bộ), không hiện cho khách. -->
+<title>Quản lý tài chính gia đình — v3.9.9 (dùng chung)</title>
+<!-- Quản lý tài chính gia đình v3.9.9 — Một sản phẩm của Xuân Đoàn AI. Nhật ký phiên bản giữ trong README (nội bộ), không hiện cho khách. -->
 <style>
   :root { --green:#14532d; --green2:#166534; --green-bright:#166534; --bg:#f1f5f1; --card:#fff; --muted:#111827; --red:#b91c1c; --red-bright:#dc2626; --amber:#92400e; --amber-bright:#d97706; --border:#dbe4db; --ink:#111827; }
   * { box-sizing:border-box; }
@@ -273,7 +273,7 @@
   /* Ma moi to ro, bam vao la sao chep */
   .invite-code { display:block; width:100%; text-align:center; font-size:34px; font-weight:800; letter-spacing:6px; color:var(--green); background:#f0fdf4; border:2px dashed var(--green2); border-radius:14px; padding:14px 6px 14px 12px; cursor:pointer; min-height:64px; }
   .invite-actions button { flex:1; min-width:150px; min-height:52px; font-size:16px; }
-  /* Thanh tu moi cai ra man hinh chinh (v3.9.8): co dinh duoi day, nam TREN
+  /* Thanh tu moi cai ra man hinh chinh (v3.9.9): co dinh duoi day, nam TREN
      thanh nut day trang gioi thieu/thanh dieu huong trong app, hien sau
      ~2,5 giay khi chua cai, bam De sau nho 7 ngay, da cai thi an han. */
   #installBanner { position:fixed; left:10px; right:10px; bottom:calc(82px + env(safe-area-inset-bottom)); z-index:47;
@@ -460,7 +460,7 @@
     <p id="authMsg" class="muted"></p>
   </section>
   <section class="card" style="text-align:center">
-    <h2 style="font-size:19px; line-height:1.45">Một sản phẩm của Xuân Đoàn AI<br>Hỗ trợ, tư vấn, đào tạo AI cho doanh nghiệp — tối ưu công việc thực tế</h2>
+    <h2 style="font-size:19px; line-height:1.45">Một sản phẩm của Xuân Đoàn AI<br><span style="font-size:15px; font-weight:600; font-style:italic; color:var(--green2)">Hỗ trợ, tư vấn, đào tạo AI cho doanh nghiệp — tối ưu công việc thực tế</span></h2>
     <div class="flex" style="justify-content:center"><button type="button" id="homeZaloBtn">Nhắn Zalo 0909 889 678</button><a href="tel:0909889678"><button type="button" class="secondary">Gọi điện</button></a></div>
   </section>
   <div class="home-sticky"><button type="button" id="stickyTrialBtn">Dùng thử miễn phí 7 ngày</button><button type="button" id="stickyLoginBtn" class="ghost">Đăng nhập</button></div>
@@ -886,10 +886,10 @@
       <label id="importLabel" class="btn-like secondary" tabindex="0" role="button">Nhập file sao lưu <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
     </div>
     <p id="importMsg" class="muted">Dữ liệu được lưu an toàn trên web theo từng sổ. Bạn nên tải file sao lưu mỗi tuần và giữ file ở chỗ an toàn. Khi nhập lại file sao lưu, giao dịch sẽ được thêm vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
-    <p class="muted small" style="text-align:center; margin-top:16px">Quản lý tài chính gia đình v3.9.8 · Một sản phẩm của Xuân Đoàn AI · Zalo <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="white-space:nowrap; display:inline-block; padding:12px 0; margin:-12px 0">0909 889 678</a></p>
+    <p class="muted small" style="text-align:center; margin-top:16px">Quản lý tài chính gia đình v3.9.9 · Một sản phẩm của Xuân Đoàn AI · Zalo <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="white-space:nowrap; display:inline-block; padding:12px 0; margin:-12px 0">0909 889 678</a></p>
   </section>
   <section class="card" id="brandCard" data-tabpage="them" style="text-align:center">
-    <h2 style="font-size:19px; line-height:1.45">Một sản phẩm của Xuân Đoàn AI<br>Hỗ trợ, tư vấn, đào tạo AI cho doanh nghiệp — tối ưu công việc thực tế</h2>
+    <h2 style="font-size:19px; line-height:1.45">Một sản phẩm của Xuân Đoàn AI<br><span style="font-size:15px; font-weight:600; font-style:italic; color:var(--green2)">Hỗ trợ, tư vấn, đào tạo AI cho doanh nghiệp — tối ưu công việc thực tế</span></h2>
     <div class="flex" style="justify-content:center"><a href="https://zalo.me/0909889678" target="_blank" rel="noopener"><button type="button">Nhắn Zalo 0909 889 678</button></a><a href="tel:0909889678"><button type="button" class="secondary">Gọi điện</button></a></div>
   </section>
 </main>
