@@ -23,8 +23,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Quản lý tài chính gia đình — v3.9.4 (dùng chung)</title>
-<!-- Quản lý tài chính gia đình v3.9.4 — Một sản phẩm của Xuân Đoàn AI. Nhật ký phiên bản giữ trong README (nội bộ), không hiện cho khách. -->
+<title>Quản lý tài chính gia đình — v3.9.5 (dùng chung)</title>
+<!-- Quản lý tài chính gia đình v3.9.5 — Một sản phẩm của Xuân Đoàn AI. Nhật ký phiên bản giữ trong README (nội bộ), không hiện cho khách. -->
 <style>
   :root { --green:#14532d; --green2:#166534; --green-bright:#166534; --bg:#f1f5f1; --card:#fff; --muted:#475569; --red:#b91c1c; --red-bright:#dc2626; --amber:#92400e; --amber-bright:#d97706; --border:#dbe4db; --ink:#1e293b; }
   * { box-sizing:border-box; }
@@ -136,7 +136,7 @@
     #toast { bottom:88px; }
     .card { padding:16px; }
   }
-  /* Lọc sổ giao dịch (v3.9.4): mặc định thu gọn, thấy giao dịch ngay. */
+  /* Lọc sổ giao dịch (v3.9.5): mặc định thu gọn, thấy giao dịch ngay. */
   .ledger-tools { display:flex; gap:8px; align-items:stretch; }
   .ledger-tools input { flex:1 1 auto; min-width:0; }
   .ledger-tools button { flex:0 0 auto; min-height:46px; padding:10px 16px; white-space:nowrap; }
@@ -153,6 +153,25 @@
   .tx-date-row button { flex:0 0 auto; padding:11px 10px; font-size:14px; }
   .tx-date-row button.active { background:var(--green2); color:#fff; }
   #txDateText { color:var(--green); }
+  /* Lịch chọn ngày có lịch âm (v3.9.5) */
+  .date-btn { flex:1 1 auto; min-width:0; font-weight:700; padding:11px 8px; font-size:15px; background:#fff; color:var(--text,#111827); border:1px solid var(--border,#d1d5db); border-radius:10px; text-align:center; cursor:pointer; white-space:nowrap; }
+  #calOverlay { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:999; display:flex; align-items:center; justify-content:center; padding:14px; }
+  #calOverlay.hidden { display:none; }
+  #calCard { background:#fff; border-radius:16px; padding:14px; width:100%; max-width:380px; max-height:92vh; overflow:auto; box-shadow:0 12px 40px rgba(0,0,0,.3); }
+  .cal-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .cal-head b { font-size:17px; }
+  .cal-nav { min-width:44px; min-height:44px; font-size:20px; border-radius:10px; }
+  .cal-week, .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .cal-week span { text-align:center; font-size:13px; font-weight:700; color:#374151; padding:6px 0 2px; }
+  .cal-day { border:1px solid #e5e7eb; background:#fff; color:#111827; border-radius:10px; min-height:52px; padding:4px 0 3px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; }
+  .cal-day .sd { font-size:16px; font-weight:700; line-height:1.1; }
+  .cal-day .ld { font-size:11.5px; line-height:1.1; color:#6b7280; }
+  .cal-day .ld.first { color:#b91c1c; font-weight:800; }
+  .cal-day.today { border:2px solid #f59e0b; }
+  .cal-day.sel { background:var(--green2,#15803d); border-color:var(--green2,#15803d); }
+  .cal-day.sel .sd, .cal-day.sel .ld { color:#fff; }
+  .cal-foot { display:flex; gap:8px; margin-top:12px; }
+  .cal-foot button { flex:1; min-height:46px; }
   /* Trang chủ giới thiệu (mới ở v3.3): chỉ hiện khi chưa đăng nhập
      (nằm trong #authScreen, đăng nhập xong là ẩn cùng màn hình đó). */
   .home-hero { text-align:center; padding:28px 18px 22px; }
@@ -583,11 +602,12 @@
     <h2 id="txFormTitle">Ghi khoản chi</h2>
     <form id="txForm">
       <label for="txAmount">Số tiền</label>
-      <input id="txAmount" type="text" inputmode="decimal" autocomplete="off" required placeholder="Ví dụ: 500k hoặc 1tr5">
+      <input id="txAmount" type="text" inputmode="decimal" data-money="shorthand" autocomplete="off" required placeholder="Ví dụ: 500k hoặc 1tr5">
       <div id="amountPreview" aria-live="polite"></div>
-      <label for="txDate">Ngày: <b id="txDateText"></b></label>
+      <label>Ngày</label>
       <div class="tx-date-row">
-        <input id="txDate" type="date" required aria-label="Chọn ngày ghi">
+        <input id="txDate" type="hidden" required>
+        <button type="button" class="date-btn" id="txDateBtn" aria-label="Chọn ngày ghi, có lịch âm"></button>
         <button type="button" class="secondary" id="txDateToday">Hôm nay</button>
         <button type="button" class="secondary" id="txDateYesterday">Hôm qua</button>
       </div>
@@ -641,8 +661,8 @@
       <button type="button" data-period="custom" class="secondary">Tùy chọn ngày…</button>
     </div>
     <div id="customRange" class="row hidden">
-      <div><label for="fromDate">Từ ngày</label><input id="fromDate" type="date"></div>
-      <div><label for="toDate">Đến ngày</label><input id="toDate" type="date"></div>
+      <div><label>Từ ngày</label><input id="fromDate" type="hidden"><button type="button" class="date-btn" id="fromDateBtn" style="width:100%"></button></div>
+      <div><label>Đến ngày</label><input id="toDate" type="hidden"><button type="button" class="date-btn" id="toDateBtn" style="width:100%"></button></div>
     </div>
     <p id="periodLabel" class="muted hidden" style="margin:8px 0 0"></p>
     <p id="backupNote" class="muted hidden" style="margin:8px 0 0"></p>
@@ -727,18 +747,18 @@
     <h2>Cố vấn tài chính — tính vay vốn ngân hàng</h2>
     <p class="muted">Nhập số tiền muốn vay, lãi suất, thời hạn và thu nhập của nhà mình — app tính tiền trả mỗi tháng, kết luận an toàn hay không và gợi ý cách vay trong khả năng trả. Chỉ là tham khảo: lãi suất, điều kiện và quyết định cho vay thật do ngân hàng xét theo hồ sơ và tài sản bảo đảm.</p>
     <div class="row">
-      <div><label for="loanAmount">Số tiền muốn vay (VND)</label><input id="loanAmount" type="number" min="0" inputmode="numeric" placeholder="Ví dụ: 500000000"></div>
+      <div><label for="loanAmount">Số tiền muốn vay (VND)</label><input id="loanAmount" type="text" inputmode="numeric" autocomplete="off" data-money="1" placeholder="Ví dụ: 500.000.000"></div>
       <div><label for="loanRate">Lãi suất (%/năm)</label><input id="loanRate" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Ví dụ: 9"></div>
       <div><label for="loanYears">Thời hạn vay (năm)</label><input id="loanYears" type="number" min="1" max="35" inputmode="numeric" placeholder="Ví dụ: 10"></div>
       <div><label for="loanMethod">Cách trả</label><select id="loanMethod"><option value="declining">Gốc đều, lãi giảm dần</option><option value="annuity">Trả đều mỗi tháng</option></select></div>
     </div>
-    <div><label for="loanIncome">Thu nhập mỗi tháng (VND)</label><input id="loanIncome" type="number" min="0" inputmode="numeric" placeholder="Lấy từ sổ nếu có"></div>
+    <div><label for="loanIncome">Thu nhập mỗi tháng (VND)</label><input id="loanIncome" type="text" inputmode="numeric" autocomplete="off" data-money="1" placeholder="Lấy từ sổ nếu có"></div>
     <details id="loanMore">
       <summary style="font-weight:700; font-size:15px; cursor:pointer; padding:12px 0 4px; min-height:44px">Thêm số liệu để kết luận chính xác hơn (không bắt buộc)</summary>
       <div class="row">
-        <div><label for="loanEssential">Chi tiêu thiết yếu mỗi tháng (VND)</label><input id="loanEssential" type="number" min="0" inputmode="numeric" placeholder="Ăn uống, nhà, điện nước…"></div>
-        <div><label for="loanExistingDebt">Đang trả nợ khác mỗi tháng (VND)</label><input id="loanExistingDebt" type="number" min="0" inputmode="numeric" placeholder="0 nếu không có"></div>
-        <div><label for="loanSavings">Tiền dự phòng đang có (VND)</label><input id="loanSavings" type="number" min="0" inputmode="numeric" placeholder="Tiền để dành phòng khi khó"></div>
+        <div><label for="loanEssential">Chi tiêu thiết yếu mỗi tháng (VND)</label><input id="loanEssential" type="text" inputmode="numeric" autocomplete="off" data-money="1" placeholder="Ăn uống, nhà, điện nước…"></div>
+        <div><label for="loanExistingDebt">Đang trả nợ khác mỗi tháng (VND)</label><input id="loanExistingDebt" type="text" inputmode="numeric" autocomplete="off" data-money="1" placeholder="0 nếu không có"></div>
+        <div><label for="loanSavings">Tiền dự phòng đang có (VND)</label><input id="loanSavings" type="text" inputmode="numeric" autocomplete="off" data-money="1" placeholder="Tiền để dành phòng khi khó"></div>
       </div>
     </details>
     <p class="muted small" id="loanPrefillNote"></p>
@@ -752,7 +772,7 @@
     <p class="muted">Danh mục đã dùng từ 80% hạn mức trở lên sẽ hiện cảnh báo ở mục Cảnh báo phía trên.</p>
     <form id="budgetForm" class="flex">
       <select id="budgetCategory" style="flex:1; min-width:180px"></select>
-      <input id="budgetLimit" type="number" min="0" required placeholder="Hạn mức (VND)" style="flex:1; min-width:160px">
+      <input id="budgetLimit" type="text" inputmode="numeric" autocomplete="off" data-money="1" required placeholder="Hạn mức (VND)" style="flex:1; min-width:160px">
       <button type="submit">Lưu ngân sách</button>
     </form>
     <div id="budgetLock" class="pro-lock hidden"><b>Tính năng Pro — Ngân sách</b><p class="muted" style="margin:6px 0 10px">Đặt hạn mức từng danh mục, dùng tới 80% app báo trước. Muốn dùng thì chuyển khoản rồi nhắn Zalo cho Xuân Đoàn AI để báo chuyển khoản — anh duyệt là dùng được ngay.</p><a href="https://zalo.me/0909889678" target="_blank" rel="noopener"><button type="button">Nhắn Zalo báo chuyển khoản</button></a></div>
@@ -767,7 +787,7 @@
       <select id="recType" style="min-width:110px"><option value="chi">Chi</option><option value="thu">Thu</option></select>
       <input id="recName" type="text" required placeholder="Tên khoản — ví dụ: Tiền nhà" style="flex:1; min-width:180px">
       <select id="recCategory" style="min-width:150px"></select>
-      <input id="recAmount" type="number" min="1" required placeholder="Số tiền" style="min-width:140px">
+      <input id="recAmount" type="text" inputmode="numeric" autocomplete="off" data-money="1" required placeholder="Số tiền" style="min-width:140px">
       <input id="recDay" type="number" min="1" max="28" value="1" title="Ngày ghi trong tháng" style="width:90px">
       <button type="submit">Thêm khoản cố định</button>
     </form>
@@ -805,8 +825,8 @@
     <hr>
     <div class="row">
       <div><label for="setFamilyName">Tên sổ / gia đình (đổi tên được)</label><input id="setFamilyName" type="text" placeholder="Ví dụ: Nhà anh Đoàn"></div>
-      <div><label for="setGoal">Mục tiêu tiết kiệm / tháng (VND)</label><input id="setGoal" type="number" min="0" placeholder="Ví dụ: 5000000"><p id="goalLock" class="muted small hidden" style="margin-top:6px">Mục tiêu tiết kiệm chỉ có ở gói Pro — <a href="https://zalo.me/0909889678" target="_blank" rel="noopener">nhắn Zalo báo chuyển khoản</a> để mua gói.</p></div>
-      <div><label for="setOpening">Số dư đầu kỳ (VND)</label><input id="setOpening" type="number" placeholder="Tiền đang có lúc bắt đầu dùng app"></div>
+      <div><label for="setGoal">Mục tiêu tiết kiệm / tháng (VND)</label><input id="setGoal" type="text" inputmode="numeric" autocomplete="off" data-money="1" placeholder="Ví dụ: 5.000.000"><p id="goalLock" class="muted small hidden" style="margin-top:6px">Mục tiêu tiết kiệm chỉ có ở gói Pro — <a href="https://zalo.me/0909889678" target="_blank" rel="noopener">nhắn Zalo báo chuyển khoản</a> để mua gói.</p></div>
+      <div><label for="setOpening">Số dư đầu kỳ (VND)</label><input id="setOpening" type="text" inputmode="numeric" autocomplete="off" data-money="1" placeholder="Tiền đang có lúc bắt đầu dùng app"></div>
     </div>
     <div style="margin-top:12px"><button id="saveSettingsBtn" type="button">Lưu cài đặt</button> <span id="settingsMsg" class="muted small"></span></div>
     <hr>
@@ -851,7 +871,7 @@
       <label id="importLabel" class="btn-like secondary" tabindex="0" role="button">Nhập file sao lưu <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
     </div>
     <p id="importMsg" class="muted">Dữ liệu được lưu an toàn trên web theo từng sổ. Bạn nên tải file sao lưu mỗi tuần và giữ file ở chỗ an toàn. Khi nhập lại file sao lưu, giao dịch sẽ được thêm vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
-    <p class="muted small" style="text-align:center; margin-top:16px">Quản lý tài chính gia đình v3.9.4 · Một sản phẩm của Xuân Đoàn AI · Zalo <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="white-space:nowrap">0909 889 678</a></p>
+    <p class="muted small" style="text-align:center; margin-top:16px">Quản lý tài chính gia đình v3.9.5 · Một sản phẩm của Xuân Đoàn AI · Zalo <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="white-space:nowrap">0909 889 678</a></p>
   </section>
   <section class="card" id="brandCard" data-tabpage="them" style="text-align:center">
     <h2>Một sản phẩm của Xuân Đoàn AI</h2>
@@ -1251,14 +1271,148 @@ const catColor = (name) => { let h = 0; const s = String(name || ""); for (let i
    Moi lan chuyen trang thai deu xoa dong bao cu de khong con canh
    "Da luu khoan thu" dung duoi form "Sua giao dich" nhu anh 20:53. */
 let editingTxSnapshot = null;
+
+/* ===== Lịch âm Việt Nam (v3.9.5) — thuật toán Hồ Ngọc Đức, múi giờ +7 ===== */
+function jdFromDate(dd, mm, yy) {
+  const a = Math.floor((14 - mm) / 12), y = yy + 4800 - a, m = mm + 12 * a - 3;
+  let jd = dd + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+  if (jd < 2299161) jd = dd + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - 32083;
+  return jd;
+}
+function jdToDate(jd) {
+  let a, b, c;
+  if (jd > 2299160) { a = jd + 32044; b = Math.floor((4 * a + 3) / 146097); c = a - Math.floor(b * 146097 / 4); }
+  else { b = 0; c = jd + 32082; }
+  const d = Math.floor((4 * c + 3) / 1461), e = c - Math.floor(1461 * d / 4), m = Math.floor((5 * e + 2) / 153);
+  return { day: e - Math.floor((153 * m + 2) / 5) + 1, month: m + 3 - 12 * Math.floor(m / 10), year: b * 100 + d - 4800 + Math.floor(m / 10) };
+}
+function newMoonDay(k, tz) {
+  const T = k / 1236.85, T2 = T * T, T3 = T2 * T, dr = Math.PI / 180;
+  let jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+  jd1 += 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+  const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+  const Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+  const F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+  let C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M);
+  C1 -= 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(dr * 2 * Mpr);
+  C1 -= 0.0004 * Math.sin(dr * 3 * Mpr);
+  C1 += 0.0104 * Math.sin(dr * 2 * F) - 0.0051 * Math.sin(dr * (M + Mpr));
+  C1 -= 0.0074 * Math.sin(dr * (M - Mpr)) + 0.0004 * Math.sin(dr * (2 * F + M));
+  C1 -= 0.0004 * Math.sin(dr * (2 * F - M)) - 0.0006 * Math.sin(dr * (2 * F + Mpr));
+  C1 += 0.0010 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (2 * Mpr + M));
+  let deltat;
+  if (T < -11) deltat = 0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3;
+  else deltat = -0.000278 + 0.000265 * T + 0.000262 * T2;
+  return Math.floor(jd1 + C1 - deltat + 0.5 + tz / 24);
+}
+function sunLongitude(jdn, tz) {
+  const T = (jdn - 2451545.5 - tz / 24) / 36525, T2 = T * T, dr = Math.PI / 180;
+  const M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+  const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+  let DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
+  DL += (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.000290 * Math.sin(dr * 3 * M);
+  let L = (L0 + DL) * dr;
+  L = L - Math.PI * 2 * Math.floor(L / (Math.PI * 2));
+  return Math.floor(L / Math.PI * 6);
+}
+function lunarMonth11(yy, tz) {
+  const off = jdFromDate(31, 12, yy) - 2415021;
+  const k = Math.floor(off / 29.530588853);
+  let nm = newMoonDay(k, tz);
+  if (sunLongitude(nm, tz) >= 9) nm = newMoonDay(k - 1, tz);
+  return nm;
+}
+function leapMonthOffset(a11, tz) {
+  const k = Math.floor((a11 - 2415021.076998695) / 29.530588853 + 0.5);
+  let i = 1, arc = sunLongitude(newMoonDay(k + i, tz), tz), last;
+  do { last = arc; i++; arc = sunLongitude(newMoonDay(k + i, tz), tz); } while (arc !== last && i < 14);
+  return i - 1;
+}
+function solarToLunar(dd, mm, yy) {
+  const tz = 7, dayNumber = jdFromDate(dd, mm, yy);
+  const k = Math.floor((dayNumber - 2415021.076998695) / 29.530588853);
+  let monthStart = newMoonDay(k + 1, tz);
+  if (monthStart > dayNumber) monthStart = newMoonDay(k, tz);
+  let a11 = lunarMonth11(yy, tz), b11 = a11, lunarYear;
+  if (a11 >= monthStart) { lunarYear = yy; a11 = lunarMonth11(yy - 1, tz); }
+  else { lunarYear = yy + 1; b11 = lunarMonth11(yy + 1, tz); }
+  const lunarDay = dayNumber - monthStart + 1;
+  const diff = Math.floor((monthStart - a11) / 29);
+  let lunarLeap = 0, lunarMonth = diff + 11;
+  if (b11 - a11 > 365) {
+    const leapOff = leapMonthOffset(a11, tz);
+    if (diff >= leapOff) { lunarMonth = diff + 10; if (diff === leapOff) lunarLeap = 1; }
+  }
+  if (lunarMonth > 12) lunarMonth -= 12;
+  if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
+  return { day: lunarDay, month: lunarMonth, year: lunarYear, leap: lunarLeap };
+}
+function lunarTextOfISO(iso) {
+  if (!iso) return "";
+  const [y, m, d] = iso.split("-").map(Number);
+  const l = solarToLunar(d, m, y);
+  return l.day + "/" + l.month + (l.leap ? " nhuận" : "") + " ÂL";
+}
+function dateBtnText(iso) { return iso ? fmtDate(iso) + " · " + lunarTextOfISO(iso) : "Chọn ngày"; }
+let calTargetId = null, calViewY = 0, calViewM = 0;
+function renderCalendar() {
+  $("calTitle").textContent = "Tháng " + calViewM + "/" + calViewY;
+  const first = new Date(calViewY, calViewM - 1, 1);
+  const startOffset = (first.getDay() + 6) % 7; /* T2 đầu tuần */
+  const daysInMonth = new Date(calViewY, calViewM, 0).getDate();
+  const sel = calTargetId ? $(calTargetId).value : "";
+  const today = isoOffset(0);
+  let h = "";
+  for (let i = 0; i < startOffset; i++) h += "<span></span>";
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = calViewY + "-" + String(calViewM).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+    const l = solarToLunar(d, calViewM, calViewY);
+    const ld = l.day === 1 ? "1/" + l.month + (l.leap ? " nhuận" : "") + " ÂL" : String(l.day);
+    h += `<button type="button" class="cal-day${iso === sel ? " sel" : ""}${iso === today ? " today" : ""}" data-cal-day="${iso}" aria-label="${fmtDate(iso)}, ${lunarTextOfISO(iso)}"><span class="sd">${d}</span><span class="ld${l.day === 1 ? " first" : ""}">${ld}</span></button>`;
+  }
+  $("calGrid").innerHTML = h;
+  $("calGrid").querySelectorAll("button[data-cal-day]").forEach((b) => b.addEventListener("click", () => {
+    const el = $(calTargetId); if (!el) return;
+    el.value = b.dataset.calDay;
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+    if (calTargetId === "txDate") updateTxDateUI(); else paintRangeDateBtns();
+    closeCalendar();
+  }));
+}
+function openCalendar(targetId) {
+  calTargetId = targetId;
+  const v = $(targetId).value || isoOffset(0);
+  calViewY = Number(v.slice(0, 4)); calViewM = Number(v.slice(5, 7));
+  renderCalendar();
+  $("calOverlay").classList.remove("hidden");
+}
+function closeCalendar() { $("calOverlay").classList.add("hidden"); calTargetId = null; }
+function paintRangeDateBtns() {
+  const f = $("fromDateBtn"), t = $("toDateBtn");
+  if (f) f.textContent = dateBtnText($("fromDate").value);
+  if (t) t.textContent = dateBtnText($("toDate").value);
+}
+function bindCalendar() {
+  const tb = $("txDateBtn"); if (tb) tb.addEventListener("click", () => openCalendar("txDate"));
+  const fb = $("fromDateBtn"); if (fb) fb.addEventListener("click", () => openCalendar("fromDate"));
+  const tob = $("toDateBtn"); if (tob) tob.addEventListener("click", () => openCalendar("toDate"));
+  $("calPrev").addEventListener("click", () => { calViewM--; if (calViewM < 1) { calViewM = 12; calViewY--; } renderCalendar(); });
+  $("calNext").addEventListener("click", () => { calViewM++; if (calViewM > 12) { calViewM = 1; calViewY++; } renderCalendar(); });
+  $("calClose").addEventListener("click", closeCalendar);
+  $("calToday").addEventListener("click", () => {
+    const t = isoOffset(0); calViewY = Number(t.slice(0, 4)); calViewM = Number(t.slice(5, 7)); renderCalendar();
+  });
+  $("calOverlay").addEventListener("click", (e) => { if (e.target === $("calOverlay")) closeCalendar(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCalendar(); });
+}
 function isoOffset(days) {
   const d = new Date(); d.setDate(d.getDate() + days);
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 }
 function updateTxDateUI() {
   const v = document.getElementById("txDate").value;
-  const label = document.getElementById("txDateText");
-  if (label) label.textContent = v ? fmtDate(v) + (v === isoOffset(0) ? " (hôm nay)" : v === isoOffset(-1) ? " (hôm qua)" : "") : "chưa chọn";
+  const btn = document.getElementById("txDateBtn");
+  if (btn) btn.textContent = dateBtnText(v);
   const bt = document.getElementById("txDateToday"), by = document.getElementById("txDateYesterday");
   if (bt) bt.classList.toggle("active", v === isoOffset(0));
   if (by) by.classList.toggle("active", v === isoOffset(-1));
@@ -1312,12 +1466,57 @@ function resetTxForm(opts) {
   document.getElementById("txMsg").textContent = o.keepMsg || "";
   paintTxType();
 }
+/* Dấu chấm hàng nghìn khi nhập tiền (v3.9.5): gõ 2000000 hiện 2.000.000
+   ngay trong ô, giá trị tính/lưu vẫn là số thật. Ô ghi thu/chi giữ gõ
+   tắt 500k/1tr5: có chữ thì để nguyên, toàn số thì tự chấm. */
+function fmtThousands(digits) {
+  const d = String(digits || "").replace(/^0+(?=\d)/, "");
+  return d.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+function moneyValue(id) {
+  const el = $(id); if (!el) return 0;
+  const neg = /^\s*-/.test(el.value || "");
+  const digits = String(el.value || "").replace(/\D/g, "");
+  return (neg ? -1 : 1) * (digits ? Number(digits) : 0);
+}
+function setMoneyValue(id, val) {
+  const el = $(id); if (!el) return;
+  const n = Number(val) || 0;
+  el.value = n ? (n < 0 ? "-" : "") + fmtThousands(String(Math.abs(Math.round(n)))) : "";
+}
+function attachMoneyFormat(el) {
+  if (!el || el.dataset.moneyBound) return;
+  el.dataset.moneyBound = "1";
+  const shorthand = el.dataset.money === "shorthand";
+  const allowNeg = el.id === "setOpening";
+  el.addEventListener("input", () => {
+    const raw = el.value;
+    if (shorthand && /[a-zA-ZÀ-ỹ]/.test(raw)) return; /* 500k, 1tr5: để nguyên */
+    const caret = el.selectionStart == null ? raw.length : el.selectionStart;
+    const neg = allowNeg && /^\s*-/.test(raw);
+    const digitsBefore = raw.slice(0, caret).replace(/\D/g, "").length;
+    const digits = raw.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+    const formatted = (neg && digits ? "-" : neg ? "-" : "") + fmtThousands(digits);
+    if (formatted === raw) return;
+    el.value = formatted;
+    /* Đặt con trỏ sau đúng số chữ số đã gõ, dấu chấm chèn không làm nhảy */
+    let pos = neg ? 1 : 0, seen = 0;
+    while (pos < formatted.length && seen < digitsBefore) {
+      if (/\d/.test(formatted[pos])) seen++;
+      pos++;
+    }
+    try { el.setSelectionRange(pos, pos); } catch (e) {}
+  });
+}
+function bindMoneyInputs() {
+  document.querySelectorAll("input[data-money]").forEach(attachMoneyFormat);
+}
 /* Go tat so tien (v3.9.2): 500k, 1tr, 1tr5, 2.5tr, 2,5tr, 500.000, 1ty...
    Tra ve so VND (so nguyen) hoac null neu khong hieu. */
 function parseAmountVN(raw) {
   let t = String(raw ?? "").trim().toLowerCase().replace(/\s+/g, "").replace(/(vnd|vnđ|đ)$/, "");
   if (!t) return null;
-  if (/^\d{1,3}(\.\d{3})+$/.test(t)) return Number(t.replace(/\./g, ""));
+  if (/^\d{1,3}([.,]\d{3})+$/.test(t)) return Number(t.replace(/[.,]/g, ""));
   const m = t.match(/^(\d+(?:[.,]\d+)?)(k|nghìn|nghin|tr|triệu|trieu|ty|tỷ|tỉ)?(\d+)?$/);
   if (!m) return null;
   const base = Number(m[1].replace(",", "."));
@@ -1607,7 +1806,7 @@ function bindTxActions(root) {
     editingTxSnapshot = { type: t.type, category: t.category, amount: t.amount, transaction_date: t.transaction_date };
     $("txType").value = t.type; fillCategorySelects(); $("txCategory").value = t.category;
     syncCatChips();
-    $("txAmount").value = t.amount; updateAmountPreview();
+    setMoneyValue("txAmount", t.amount); updateAmountPreview();
     setTxDate(t.transaction_date); $("txMember").value = t.member_name; $("txContent").value = t.content || "";
     $("txMore").open = !!(t.content || "").trim();
     $("txMsg").textContent = "";
@@ -1892,19 +2091,19 @@ function prefillLoanFromBook() {
   const st = bookMonthStats();
   const note = $("loanPrefillNote");
   if (!st) { if (note) note.textContent = "Sổ chưa có số liệu — anh chị nhập thu nhập và chi tiêu thiết yếu ở trên để app đối chiếu khả năng trả."; return; }
-  if (!$("loanIncome").value && st.thu > 0) $("loanIncome").value = st.thu;
-  if (!$("loanEssential").value && st.chi > 0) $("loanEssential").value = st.chi;
+  if (!$("loanIncome").value && st.thu > 0) setMoneyValue("loanIncome", st.thu);
+  if (!$("loanEssential").value && st.chi > 0) setMoneyValue("loanEssential", st.chi);
   if (note) note.textContent = "Đã lấy sẵn từ sổ tháng " + st.month.slice(5) + "/" + st.month.slice(0, 4) + ": thu " + fmt(st.thu) + ", chi " + fmt(st.chi) + " — anh chị sửa lại nếu chưa đúng.";
 }
 function renderLoanAdvice() {
-  const P = Number($("loanAmount").value) || 0;
+  const P = moneyValue("loanAmount");
   const rate = Number($("loanRate").value) || 0;
   const years = Number($("loanYears").value) || 0;
   const method = $("loanMethod").value;
-  const income = Number($("loanIncome").value) || 0;
-  const essential = Number($("loanEssential").value) || 0;
-  const existingDebt = Number($("loanExistingDebt").value) || 0;
-  const savings = Number($("loanSavings").value) || 0;
+  const income = moneyValue("loanIncome");
+  const essential = moneyValue("loanEssential");
+  const existingDebt = moneyValue("loanExistingDebt");
+  const savings = moneyValue("loanSavings");
   const box = $("loanResult");
   if (P <= 0 || years <= 0) { box.innerHTML = "<p style='color:#b91c1c'>Anh chị nhập số tiền muốn vay và thời hạn vay trước nhé.</p>"; return; }
   const c = loanCalc(P, rate, years, method);
@@ -2014,8 +2213,8 @@ async function loadState() {
   };
   rebuildMembers();
   $("setFamilyName").value = state.settings.familyName || "";
-  $("setGoal").value = state.settings.savingsGoal || "";
-  $("setOpening").value = state.settings.openingBalance || "";
+  setMoneyValue("setGoal", state.settings.savingsGoal);
+  setMoneyValue("setOpening", state.settings.openingBalance);
   fillCategorySelects(); fillMemberSelects(); renderCustomCats(); renderMemberManage(); paintTxType();
   prefillLoanFromBook();
   applyViewerRestrictions();
@@ -2509,12 +2708,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   // --- Sổ: form nhập + nút nhanh + kỳ xem + lọc ---
   $("txType").addEventListener("change", () => { if (!editingTxId) { $("txCategory").value = ""; $("txMsg").textContent = ""; } fillCategorySelects(); syncCatChips(); paintTxType(); });
   $("recType").addEventListener("change", fillCategorySelects);
+  bindMoneyInputs(); bindCalendar(); paintRangeDateBtns();
   $("txAmount").addEventListener("input", updateAmountPreview);
   $("periodTabs").querySelectorAll("button[data-period]").forEach((b) => b.addEventListener("click", () => {
     period = b.dataset.period;
     $("periodTabs").querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
     $("customRange").classList.toggle("hidden", period !== "custom");
-    if (period === "custom") { customFrom = $("fromDate").value || todayISO().slice(0, 8) + "01"; customTo = $("toDate").value || todayISO(); $("fromDate").value = customFrom; $("toDate").value = customTo; }
+    if (period === "custom") { customFrom = $("fromDate").value || todayISO().slice(0, 8) + "01"; customTo = $("toDate").value || todayISO(); $("fromDate").value = customFrom; $("toDate").value = customTo; paintRangeDateBtns(); }
     showLimit = 50; renderAll();
   }));
   $("fromDate").addEventListener("change", () => { customFrom = $("fromDate").value; renderAll(); });
@@ -2571,7 +2771,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     e.preventDefault();
     if (!currentFamily) return;
     try {
-      await apiReq("/families/" + encodeURIComponent(fid()) + "/budgets", { method: "POST", body: JSON.stringify({ category: $("budgetCategory").value, limit: Number($("budgetLimit").value) }) });
+      await apiReq("/families/" + encodeURIComponent(fid()) + "/budgets", { method: "POST", body: JSON.stringify({ category: $("budgetCategory").value, limit: moneyValue("budgetLimit") }) });
       await loadState(); toast("Đã lưu ngân sách.");
     } catch (err) { toast(err.message); }
   });
@@ -2599,7 +2799,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     e.preventDefault();
     if (!currentFamily) return;
     try {
-      await apiReq("/families/" + encodeURIComponent(fid()) + "/recurring", { method: "POST", body: JSON.stringify({ type: $("recType").value, name: $("recName").value.trim(), category: $("recCategory").value, amount: Number($("recAmount").value), day: Math.min(28, Math.max(1, Number($("recDay").value) || 1)) }) });
+      await apiReq("/families/" + encodeURIComponent(fid()) + "/recurring", { method: "POST", body: JSON.stringify({ type: $("recType").value, name: $("recName").value.trim(), category: $("recCategory").value, amount: moneyValue("recAmount"), day: Math.min(28, Math.max(1, Number($("recDay").value) || 1)) }) });
       $("recName").value = ""; $("recAmount").value = ""; await loadState(); toast("Đã thêm khoản cố định.");
     } catch (err) { toast(err.message); }
   });
@@ -2615,7 +2815,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("saveSettingsBtn").addEventListener("click", async () => {
     if (!currentFamily) return;
     try {
-      await apiReq("/families/" + encodeURIComponent(fid()) + "/settings", { method: "PUT", body: JSON.stringify({ name: $("setFamilyName").value.trim() || "Gia đình mình", savings_goal: Number($("setGoal").value) || 0, opening_balance: Number($("setOpening").value) || 0 }) });
+      await apiReq("/families/" + encodeURIComponent(fid()) + "/settings", { method: "PUT", body: JSON.stringify({ name: $("setFamilyName").value.trim() || "Gia đình mình", savings_goal: moneyValue("setGoal"), opening_balance: moneyValue("setOpening") }) });
       await loadState(); $("settingsMsg").textContent = "Đã lưu.";
     } catch (err) { $("settingsMsg").textContent = err.message; }
   });
@@ -2739,5 +2939,21 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 </script>
+<div id="calOverlay" class="hidden" role="dialog" aria-modal="true" aria-label="Chọn ngày">
+  <div id="calCard">
+    <div class="cal-head">
+      <button type="button" class="secondary cal-nav" id="calPrev" aria-label="Tháng trước">‹</button>
+      <b id="calTitle"></b>
+      <button type="button" class="secondary cal-nav" id="calNext" aria-label="Tháng sau">›</button>
+    </div>
+    <div class="cal-week"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
+    <div class="cal-grid" id="calGrid"></div>
+    <p class="muted small" style="margin:10px 0 0; text-align:center">Số nhỏ dưới mỗi ngày là ngày âm lịch</p>
+    <div class="cal-foot">
+      <button type="button" id="calToday">Hôm nay</button>
+      <button type="button" class="secondary" id="calClose">Đóng</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
