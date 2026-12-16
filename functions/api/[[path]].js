@@ -22,6 +22,9 @@ import {
   getFamily,
   isAdminEmail,
   isValidEmail,
+  normalizePhoneVN,
+  ensurePhoneColumn,
+  PHONE_REQUIRED_MSG,
   isValidDate,
   isPositiveInt,
   isNonNegInt,
@@ -59,12 +62,20 @@ export async function onRequest(context) {
 }
 
 async function route(env, request, url, method, seg) {
+  // Đảm bảo cột users.phone đã có trên DB live trước mọi API (v3.8.8).
+  await ensurePhoneColumn(env);
   // ---------- Auth (không cần đăng nhập) ----------
   if (seg[0] === "auth") {
     if (seg[1] === "register" && method === "POST") return register(env, request);
     if (seg[1] === "login" && method === "POST") return login(env, request);
     if (seg[1] === "logout" && method === "POST") return logout(env, request);
     if (seg[1] === "me" && method === "GET") return me(env, request);
+    if (seg[1] === "forgot-password" && method === "POST") return forgotPassword(env, request);
+    if (seg[1] === "phone" && method === "POST") {
+      const user = await getUserFromRequest(env, request);
+      if (!user) return err("Bạn chưa đăng nhập.", 401);
+      return updatePhone(env, request, user);
+    }
     if (seg[1] === "change-password" && method === "POST") {
       const user = await getUserFromRequest(env, request);
       if (!user) return err("Bạn chưa đăng nhập.", 401);
@@ -276,7 +287,11 @@ async function register(env, request) {
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = body.password;
   const displayName = typeof body.display_name === "string" ? body.display_name.trim() : "";
+  // Số điện thoại bắt buộc khi đăng ký (v3.8.8, anh Đoàn chốt 16/12/2026):
+  // kiểm tra phía máy chủ, chuẩn hóa +84... về 0... trước khi lưu.
+  const phone = normalizePhoneVN(body.phone);
   if (!isValidEmail(email)) return err("Email không đúng định dạng.", 400);
+  if (!phone) return err(PHONE_REQUIRED_MSG, 400);
   if (typeof password !== "string" || password.length < 6) {
     return err("Mật khẩu phải có ít nhất 6 ký tự.", 400);
   }
@@ -293,12 +308,12 @@ async function register(env, request) {
   // đủ mọi tính năng như bản trả phí (plan='pro', xem TRIAL_DAYS ở _lib.js).
   const proUntil = addDaysUTC(todayUTC(), TRIAL_DAYS);
   await env.DB.prepare(
-    "INSERT INTO users (id, email, pass_hash, display_name, created_at, plan, pro_until, trial_used) VALUES (?, ?, ?, ?, ?, 'pro', ?, 1)",
+    "INSERT INTO users (id, email, pass_hash, display_name, phone, created_at, plan, pro_until, trial_used) VALUES (?, ?, ?, ?, ?, ?, 'pro', ?, 1)",
   )
-    .bind(id, email, passHash, displayName, new Date().toISOString(), proUntil)
+    .bind(id, email, passHash, displayName, phone, new Date().toISOString(), proUntil)
     .run();
 
-  const user = { id, email, display_name: displayName };
+  const user = { id, email, display_name: displayName, phone };
   const token = await createSession(env, id);
   return json({ user }, 201, { "Set-Cookie": sessionCookieHeader(token, request) });
 }
@@ -411,6 +426,42 @@ async function me(env, request) {
   return json({ user: publicUser(user), plan, is_admin: isAdminEmail(env, user.email) });
 }
 
+/** Bổ sung/cập nhật số điện thoại cho tài khoản cũ chưa có số (v3.8.8).
+ *  Không khóa tài khoản cũ — chỉ nhắc nhập, nhập xong lưu ngay. */
+async function updatePhone(env, request, user) {
+  const body = await parseJsonBody(request);
+  if (body === null) return err("Dữ liệu gửi lên không đúng định dạng.", 400);
+  const phone = normalizePhoneVN(body.phone);
+  if (!phone) return err(PHONE_REQUIRED_MSG, 400);
+  await env.DB.prepare("UPDATE users SET phone = ? WHERE id = ?").bind(phone, user.id).run();
+  return json({ user: { ...publicUser(user), phone } });
+}
+
+/** Quên mật khẩu (v3.8.8): khách nhập email + số điện thoại đã đăng ký.
+ *  KHÔNG tự đặt lại mật khẩu chỉ vì biết số điện thoại (ai cũng biết số
+ *  người khác được) và KHÔNG lộ tài khoản có tồn tại hay không: khớp hay
+ *  không khớp đều trả cùng một thông báo chung. Việc xác minh thật do anh
+ *  gọi lại đúng số đã đăng ký rồi cấp mật khẩu tạm trong mục Quản trị. */
+async function forgotPassword(env, request) {
+  const body = await parseJsonBody(request);
+  if (body === null) return err("Dữ liệu gửi lên không đúng định dạng.", 400);
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const phone = normalizePhoneVN(body.phone);
+  if (!isValidEmail(email) || !phone) {
+    return err("Vui lòng nhập đúng email và số điện thoại đã đăng ký (10 số bắt đầu bằng 0).", 400);
+  }
+  // Kiểm tra khớp phía máy chủ nhưng không dùng kết quả để đổi thông báo
+  // trả về — tránh lộ email/số nào đã đăng ký.
+  await env.DB.prepare("SELECT id FROM users WHERE email = ? AND phone = ?")
+    .bind(email, phone)
+    .first();
+  return json({
+    ok: true,
+    message:
+      "Nếu email và số điện thoại khớp với tài khoản đã đăng ký, anh sẽ gọi lại đúng số điện thoại đó để xác minh rồi cấp mật khẩu tạm. Bạn nhắn Zalo kèm email + số điện thoại để được hỗ trợ nhé.",
+  });
+}
+
 // ==================== Quản trị (mới ở v3.4) ====================
 // Duyệt khách đã trả tiền: anh mở app → mục Quản trị → bấm duyệt.
 // Không cần chạy SQL, không có cổng thanh toán tự động.
@@ -447,6 +498,7 @@ function adminUserRow(r, isAdminRow) {
   return {
     email: r.email,
     display_name: r.display_name,
+    phone: r.phone || null,
     plan,
     plan_label: planLabelText,
     status,
@@ -461,15 +513,19 @@ function adminUserRow(r, isAdminRow) {
 async function adminListUsers(env, url) {
   const q = (url.searchParams.get("q") || "").trim().toLowerCase();
   const rows = await env.DB.prepare(
-    `SELECT u.email, u.display_name, u.plan, u.pro_until, u.trial_used, u.created_at,
+    `SELECT u.email, u.display_name, u.phone, u.plan, u.pro_until, u.trial_used, u.created_at,
             (SELECT f.name FROM families f JOIN family_members fm ON fm.family_id = f.id
              WHERE fm.user_id = u.id AND fm.role = 'owner' ORDER BY f.created_at LIMIT 1) AS family_name
      FROM users u ORDER BY u.created_at DESC LIMIT 200`,
   ).all();
   let users = (rows.results || []).map((r) => adminUserRow(r, isAdminEmail(env, r.email)));
   if (q) {
+    // Tìm được theo số điện thoại (v3.8.8): gõ 0909... hay +84909... đều ra,
+    // bỏ qua khoảng trắng/chấm/gạch khi đối chiếu số.
+    const qPhone = normalizePhoneVN(q) || q.replace(/[\s.\-()]/g, "");
     users = users.filter((u) =>
-      (u.email + " " + (u.display_name || "") + " " + (u.family_name || "")).toLowerCase().includes(q),
+      (u.email + " " + (u.display_name || "") + " " + (u.family_name || "")).toLowerCase().includes(q) ||
+      (!!u.phone && (u.phone.includes(qPhone) || ("+84" + u.phone.slice(1)).includes(qPhone))),
     );
   }
   return json({ users });
@@ -485,23 +541,44 @@ function isTrialRow(r) {
 /** Quản trị đặt lại mật khẩu cho khách quên mật khẩu (mới ở v3.8.5) —
  *  trước đây Chủ hộ quên mật khẩu thì không ai đặt lại được. Đặt xong xóa
  *  mọi phiên cũ của tài khoản đó, khách đăng nhập bằng mật khẩu mới. */
+/** Mật khẩu tạm dễ đọc qua điện thoại/dễ chép (v3.8.8): dạng Nha-482913 —
+ *  chữ quen + 6 số, không có ký tự dễ nhầm. Khách đăng nhập xong tự đổi
+ *  mật khẩu trong app (mục Đổi mật khẩu của tôi). */
+function genTempPassword() {
+  const words = ["Nha", "So", "Tien", "Vui", "An", "Loc", "Phuc", "Khoe"];
+  const buf = new Uint32Array(2);
+  crypto.getRandomValues(buf);
+  const word = words[buf[0] % words.length];
+  const num = String(100000 + (buf[1] % 900000));
+  return word + "-" + num;
+}
+
 async function adminResetPassword(env, request) {
   const body = await parseJsonBody(request);
   if (body === null) return err("Dữ liệu gửi lên không đúng định dạng.", 400);
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  const newPassword = body.new_password;
   if (!isValidEmail(email)) return err("Email không đúng định dạng.", 400);
-  if (typeof newPassword !== "string" || newPassword.length < 6) {
+  // v3.8.8: anh không phải tự nghĩ mật khẩu — máy chủ tự sinh mật khẩu tạm
+  // dễ đọc/dễ chép (nếu anh tự gõ new_password thì vẫn dùng mật khẩu đó).
+  let newPassword = body.new_password;
+  let generated = false;
+  if (typeof newPassword !== "string" || !newPassword) {
+    newPassword = genTempPassword();
+    generated = true;
+  } else if (newPassword.length < 6) {
     return err("Mật khẩu mới phải có ít nhất 6 ký tự.", 400);
   }
-  const row = await env.DB.prepare("SELECT id, email, display_name FROM users WHERE email = ?")
+  const row = await env.DB.prepare("SELECT id, email, display_name, phone FROM users WHERE email = ?")
     .bind(email).first();
   if (!row) return err("Không tìm thấy tài khoản với email này.", 404);
   const passHash = await hashPassword(newPassword);
   await env.DB.prepare("UPDATE users SET pass_hash = ? WHERE id = ?").bind(passHash, row.id).run();
   await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(row.id).run();
   await clearFailedLogin(env, email);
-  return json({ user: { email: row.email, display_name: row.display_name } });
+  return json({
+    user: { email: row.email, display_name: row.display_name, phone: row.phone || null },
+    temp_password: generated ? newPassword : null,
+  });
 }
 
 async function adminActivate(env, request) {

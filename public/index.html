@@ -23,7 +23,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Quản lý tài chính gia đình — v3.8.7 (dùng chung)</title>
+<title>Quản lý tài chính gia đình — v3.8.8 (dùng chung)</title>
 <!--
   Quản lý tài chính gia đình v3.3 — 2026-12-07
   Bản DÙNG CHUNG, đa gia đình, có đăng nhập, dữ liệu qua API /api/
@@ -120,6 +120,13 @@
   @media (max-width:700px) {
     .ov-grid { grid-template-columns:1fr; }
     th:nth-child(4), td:nth-child(4) { display:none; }
+    /* Bảng Quản trị trên điện thoại (v3.8.8): ẩn cột Đăng ký ngày, nút duyệt
+       xếp dọc trong cột cuối để không phải vuốt ngang mới bấm được. */
+    #adminTable th:nth-child(5), #adminTable td:nth-child(5) { display:none; }
+    #adminTable th:nth-child(2), #adminTable td:nth-child(2) { display:none; }
+    #adminTable td:first-child { word-break:break-all; }
+    #adminTable td:last-child { white-space:normal !important; min-width:132px; }
+    #adminTable td:last-child button { display:block; width:100%; margin:3px 0; }
     table { font-size:13px; }
     th, td { padding:7px 4px; }
     main { padding:12px 10px 48px; }
@@ -207,7 +214,7 @@
     <img src="/logo.png" alt="Logo Quản lý tài chính gia đình" class="brand-logo">
     <div class="brand-text">
       <h1 id="familyTitle">Quản lý tài chính gia đình</h1>
-      <p>Bản dùng chung — v3.8.7 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
+      <p>Bản dùng chung — v3.8.8 · Dữ liệu lưu trên web · Đăng nhập để dùng</p>
     </div>
   </div>
   <div id="familyBar" class="hidden" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center">
@@ -247,13 +254,32 @@
       <div class="pw-wrap"><input id="loginPassword" type="password" required autocomplete="current-password"><button type="button" class="pw-toggle" data-pw-for="loginPassword" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
       <div style="margin-top:14px"><button type="submit">Đăng nhập</button></div>
       <p><a href="#" id="forgotLink">Quên mật khẩu?</a></p>
-      <p id="forgotNote" class="muted hidden">Quên mật khẩu thì nhờ Chủ hộ của gia đình đặt lại giúp: Chủ hộ đăng nhập → vào sổ gia đình → mục Cài đặt gia đình → Thành viên gia đình → bấm "Đặt lại mật khẩu" ở tên người đó. Nếu bạn là Chủ hộ hoặc không liên hệ được Chủ hộ, nhắn Zalo 0909 889 678 kèm email đăng ký để được đặt lại mật khẩu.</p>
+      <div id="forgotBox" class="hidden" style="border:2px solid var(--green2); background:#f0fdf4; border-radius:14px; padding:14px; margin-top:12px">
+        <h3 style="margin-top:0">Quên mật khẩu?</h3>
+        <p class="muted">Nhập email và số điện thoại bạn đã đăng ký. Anh sẽ gọi lại đúng số điện thoại đã đăng ký để xác minh rồi cấp mật khẩu tạm — đăng nhập xong bạn tự đổi mật khẩu mới trong app.</p>
+        <label for="forgotEmail">Email đã đăng ký</label>
+        <input id="forgotEmail" type="email" placeholder="vidu@email.com" autocomplete="email">
+        <label for="forgotPhone">Số điện thoại đã đăng ký</label>
+        <input id="forgotPhone" type="tel" inputmode="tel" placeholder="Ví dụ: 0909 889 678" autocomplete="tel">
+        <div style="margin-top:12px"><button type="button" id="forgotSubmitBtn">Kiểm tra thông tin</button></div>
+        <p id="forgotMsg" class="muted"></p>
+        <div id="forgotZalo" class="hidden">
+          <p class="muted">Lời nhắn soạn sẵn (bấm nút dưới là chép lời nhắn rồi mở Zalo, bạn dán vào và gửi):</p>
+          <p id="forgotZaloText" style="background:#fff; border:1px solid #dbe4db; border-radius:10px; padding:10px; word-break:break-word"></p>
+          <div class="flex"><button type="button" id="forgotZaloBtn">Chép lời nhắn + Nhắn Zalo</button><button type="button" id="forgotCopyBtn" class="secondary">Chỉ sao chép lời nhắn</button></div>
+        </div>
+        <p class="muted" style="margin-top:12px">Cách khác: nhờ Chủ hộ của gia đình đặt lại giúp — Chủ hộ đăng nhập → vào sổ gia đình → mục Cài đặt gia đình → Thành viên gia đình → bấm "Đặt lại mật khẩu" ở tên bạn.</p>
+      </div>
     </form>
     <form id="registerForm" class="hidden">
       <label for="regName">Tên hiển thị</label>
       <input id="regName" type="text" required placeholder="Ví dụ: Anh Đoàn" autocomplete="name">
       <label for="regEmail">Email</label>
       <input id="regEmail" type="email" required placeholder="vidu@email.com" autocomplete="email">
+      <label for="regPhone">Số điện thoại (bắt buộc)</label>
+      <input id="regPhone" type="tel" inputmode="tel" required placeholder="Ví dụ: 0909 889 678" autocomplete="tel">
+      <p class="muted small" style="margin-top:4px">Số này dùng để đối chiếu khi bạn nhắn Zalo mua gói hoặc quên mật khẩu. Nhập 10 số bắt đầu bằng 0 (hoặc +84…).</p>
+      <p id="regPhoneError" class="hidden" style="color:#b91c1c; margin-top:4px"></p>
       <label for="regPassword">Mật khẩu (từ 6 ký tự)</label>
       <div class="pw-wrap"><input id="regPassword" type="password" required minlength="6" autocomplete="new-password"><button type="button" class="pw-toggle" data-pw-for="regPassword" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
       <div style="margin-top:14px"><button type="submit">Đăng ký</button></div>
@@ -347,7 +373,20 @@
   <div id="payBox" class="card hidden" style="border:2px solid var(--green2); background:#f0fdf4">
     <h3 style="margin-top:0" id="payBoxTitle">Mua gói Pro — 99.000đ/năm</h3>
     <p id="payBoxText">Cách mua: 1) Bấm nút nhắn Zalo bên dưới. 2) Chuyển khoản theo thông tin được gửi qua Zalo. 3) Báo lại email bạn đã đăng ký app và gói muốn mua — được kích hoạt ngay sau khi xác nhận tiền, dữ liệu giữ nguyên. 1 người mua, cả gia đình (tối đa 4 người) cùng dùng Pro.</p>
-    <div class="flex"><button type="button" id="payZaloBtn">Nhắn Zalo để báo chuyển khoản</button><button type="button" id="payCloseBtn" class="secondary">Để sau</button></div>
+    <p class="muted">Lời nhắn soạn sẵn kèm email + số điện thoại đã đăng ký (bấm nút dưới là chép lời nhắn rồi mở Zalo, bạn dán vào và gửi):</p>
+    <p id="payZaloText" style="background:#fff; border:1px solid #dbe4db; border-radius:10px; padding:10px; word-break:break-word"></p>
+    <div class="flex"><button type="button" id="payZaloBtn">Chép lời nhắn + Nhắn Zalo báo chuyển khoản</button><button type="button" id="payCopyBtn" class="secondary">Chỉ sao chép lời nhắn</button><button type="button" id="payCloseBtn" class="secondary">Để sau</button></div>
+  </div>
+  <!-- Hộp nhắc bổ sung số điện thoại (mới ở v3.8.8): tài khoản cũ chưa có
+       số thì hiện hộp này khi đăng nhập, nhập lưu ngay, không khóa tài khoản. -->
+  <div id="phoneNotice" class="card hidden" style="border:2px solid #f59e0b; background:#fffbeb">
+    <h2 style="margin-top:0">Bổ sung số điện thoại</h2>
+    <p class="muted">Tài khoản của bạn chưa có số điện thoại. Bổ sung để đối chiếu khi nhắn Zalo mua gói hoặc quên mật khẩu — nhập 10 số bắt đầu bằng 0 (hoặc +84…).</p>
+    <form id="phoneForm" class="flex">
+      <input id="phoneInput" type="tel" inputmode="tel" required placeholder="Ví dụ: 0909 889 678" autocomplete="tel" style="flex:1; min-width:200px">
+      <button type="submit">Lưu số điện thoại</button>
+    </form>
+    <p id="phoneMsg" class="muted"></p>
   </div>
   <section class="card">
     <div class="flex" style="justify-content:space-between">
@@ -365,15 +404,22 @@
        hiện khi tài khoản đăng nhập là admin (email trùng ADMIN_EMAIL). -->
   <section class="card hidden" id="adminCard">
     <h2>Quản trị — Duyệt khách</h2>
-    <p class="muted">Khách chuyển khoản rồi nhắn Zalo kèm email đăng ký thì anh tìm email của họ ở đây rồi bấm duyệt. Duyệt Pro 1 năm: cộng 1 năm từ hôm nay, gia hạn sớm thì cộng tiếp từ hạn cũ. Duyệt Trọn đời: dùng mãi, không hết hạn. Khách quên mật khẩu thì bấm "Đặt lại mật khẩu". Muốn thu hồi thì bấm "Khóa lại".</p>
+    <p class="muted">Khách chuyển khoản rồi nhắn Zalo kèm email + số điện thoại đăng ký thì anh tìm theo email hoặc số điện thoại ở đây rồi bấm duyệt. Duyệt Pro 1 năm: cộng 1 năm từ hôm nay, gia hạn sớm thì cộng tiếp từ hạn cũ. Duyệt Trọn đời: dùng mãi, không hết hạn. Khách quên mật khẩu thì bấm "Đặt lại mật khẩu". Muốn thu hồi thì bấm "Khóa lại".</p>
     <div class="flex">
-      <input id="adminSearch" type="text" placeholder="Tìm theo email, tên hoặc tên gia đình…" style="flex:1; min-width:200px">
+      <input id="adminSearch" type="text" placeholder="Tìm theo email, số điện thoại, tên hoặc tên gia đình…" style="flex:1; min-width:200px">
       <button id="adminSearchBtn" type="button">Tìm</button>
       <button id="adminReloadBtn" type="button" class="secondary">Tải lại</button>
     </div>
     <p id="adminMsg" class="muted"></p>
+    <div id="adminResetResult" class="hidden" style="border:2px solid var(--green2); background:#f0fdf4; border-radius:14px; padding:14px; margin-top:12px">
+      <h3 style="margin-top:0">Mật khẩu tạm đã tạo</h3>
+      <p id="adminResetText" class="muted"></p>
+      <p style="font-size:24px; font-weight:800; letter-spacing:1px; margin:8px 0" id="adminResetPassword"></p>
+      <p class="muted">Gửi mật khẩu tạm này qua Zalo hoặc đọc qua điện thoại cho khách. Khách đăng nhập bằng mật khẩu tạm rồi tự đổi mật khẩu mới trong app. Các máy đang đăng nhập của khách đã bị đăng xuất.</p>
+      <div class="flex"><button type="button" id="adminResetCopyBtn">Sao chép mật khẩu tạm</button><button type="button" id="adminResetCloseBtn" class="secondary">Đóng</button></div>
+    </div>
     <div style="overflow-x:auto; margin-top:12px">
-      <table>
+      <table id="adminTable">
         <thead><tr><th>Tài khoản</th><th>Gói hiện tại</th><th>Trạng thái</th><th>Hạn Pro</th><th>Đăng ký ngày</th><th></th></tr></thead>
         <tbody id="adminListBody"></tbody>
       </table>
@@ -421,6 +467,15 @@
     <div class="flex" style="justify-content:center"><button type="button" id="lockZaloBtn">Nhắn Zalo báo chuyển khoản</button><button type="button" id="lockRefreshBtn" class="secondary">Tôi đã chuyển khoản — kiểm tra lại</button></div>
     <p style="margin-top:12px"><button type="button" id="lockLogoutBtn" class="secondary">Đăng xuất</button></p>
     <p id="lockMsg" class="muted"></p>
+  </section>
+  <section class="card hidden" id="lockPhoneNotice" style="border:2px solid #f59e0b; background:#fffbeb">
+    <h2 style="margin-top:0">Bổ sung số điện thoại</h2>
+    <p class="muted">Tài khoản của bạn chưa có số điện thoại. Bổ sung để đối chiếu khi nhắn Zalo mua gói hoặc quên mật khẩu.</p>
+    <form id="lockPhoneForm" class="flex">
+      <input id="lockPhoneInput" type="tel" inputmode="tel" required placeholder="Ví dụ: 0909 889 678" autocomplete="tel" style="flex:1; min-width:200px">
+      <button type="submit">Lưu số điện thoại</button>
+    </form>
+    <p id="lockPhoneMsg" class="muted"></p>
   </section>
 </div>
 
@@ -657,7 +712,7 @@
       <label id="importLabel" class="secondary" style="padding:11px 18px; border-radius:999px; cursor:pointer; font-weight:700">Nhập JSON <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
     </div>
     <p id="importMsg" class="muted">Dữ liệu lưu trên web theo từng gia đình. Anh sao lưu JSON mỗi tuần, giữ file ở chỗ an toàn. Nhập lại file JSON sẽ thêm giao dịch vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
-    <p class="muted small">Phiên bản v3.8.7 · 2026-12-16 · Quản trị luôn Trọn đời (không bị mời mua Pro), mục Quản trị đưa lên ngay dưới thẻ chào kèm nút Quản trị, hiện email + gói đang đăng nhập dưới lời chào. Trước đó v3.8.6 · 2026-12-16 · Nút cài ra màn hình điện thoại chuẩn như các app khác: bấm là hiện hộp cài gốc (Android), cài xong mọi nút cài tự mất, mở trong Zalo/Facebook thì hướng dẫn mở bằng Chrome/Safari trước. Trước đó v3.8.5 · 2026-12-16 · Dùng thử 7 ngày, đủ mọi tính năng Pro như bản trả phí (tài khoản đăng ký trước vẫn giữ hạn cũ). Trước đó v3.8.4 · 2026-12-08 · Ảnh xem trước OG dựng lại với tên miền mới tc.thiennhanland.vn (trước đây og.png vẫn ghi qltcgd.pages.dev). Trước đó v3.8.3 · 2026-12-08 · Hình minh họa iPhone trong hướng dẫn cài đặt đổi sang tc.thiennhanland.vn (trước đây ghi qltcgd.pages.dev). Trước đó v3.8.2 · 2026-12-08 · Thẻ xem trước OG chuyển sang tên miền riêng tc.thiennhanland.vn (og:url + og:image + twitter:image). Trước đó v3.8.1 · 2026-12-07 · Hình xem trước OG (og.png 1200×630 + thẻ og/twitter). Trước đó v3.8 · 2026-12-07 · Gói theo gia đình: 1 người mua, cả nhà (tối đa 4 người) cùng dùng Pro — Chủ hộ Pro thì cả nhà qua, hết thì mỗi người theo gói riêng; giới hạn 4 người/gia đình (duyệt đơn + tham gia bằng mã mời đều chặn khi đủ 4), hiện số thành viên x/4. Trước đó v3.7: Đưa app ra màn hình điện thoại (dải nhắc Cài đặt app ở màn hình chọn gia đình + nút Cài app + nút ở trang chủ; Android hiện hộp cài gốc của trình duyệt, iPhone hướng dẫn 3 bước bằng hình, ẩn hẳn khi đã cài; bấm "Để sau" thì 7 ngày sau mới nhắc lại). Trước đó v3.6: Khóa hẳn khi hết 30 ngày dùng thử (không còn bản Miễn phí dùng mãi; màn hình khóa + nút Nhắn Zalo; nút "Khóa lại" ở Quản trị) + nút mắt hiện/ẩn mật khẩu ở form đăng nhập/đăng ký/đổi mật khẩu + 3 gói giá xếp lại (Trọn đời ở giữa, gắn "Khuyên dùng"). Trước đó v3.5: hoàn thiện luồng mua gói thủ công (chọn gói hiện hộp trả tiền qua Zalo, mục Quản trị duyệt khách, cột Trạng thái) + Logo mới đồng xu vàng đế cẩm thạch + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí 30 ngày (dùng thử/Pro/Trọn đời). Trước đó v3.2: PWA (cài ra màn hình điện thoại, dùng offline vỏ app) + sổ dạng thẻ trên điện thoại. Trước đó v3.1: quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
+    <p class="muted small">Phiên bản v3.8.8 · 2026-12-16 · Đăng ký bắt buộc kèm số điện thoại (tài khoản cũ được nhắc bổ sung, không khóa), Quản trị hiện + tìm theo số điện thoại, quên mật khẩu nhập email + số điện thoại rồi nhắn Zalo chờ gọi lại xác minh cấp mật khẩu tạm tự sinh. Trước đó v3.8.7 · 2026-12-16 · Quản trị luôn Trọn đời (không bị mời mua Pro), mục Quản trị đưa lên ngay dưới thẻ chào kèm nút Quản trị, hiện email + gói đang đăng nhập dưới lời chào. Trước đó v3.8.6 · 2026-12-16 · Nút cài ra màn hình điện thoại chuẩn như các app khác: bấm là hiện hộp cài gốc (Android), cài xong mọi nút cài tự mất, mở trong Zalo/Facebook thì hướng dẫn mở bằng Chrome/Safari trước. Trước đó v3.8.5 · 2026-12-16 · Dùng thử 7 ngày, đủ mọi tính năng Pro như bản trả phí (tài khoản đăng ký trước vẫn giữ hạn cũ). Trước đó v3.8.4 · 2026-12-08 · Ảnh xem trước OG dựng lại với tên miền mới tc.thiennhanland.vn (trước đây og.png vẫn ghi qltcgd.pages.dev). Trước đó v3.8.3 · 2026-12-08 · Hình minh họa iPhone trong hướng dẫn cài đặt đổi sang tc.thiennhanland.vn (trước đây ghi qltcgd.pages.dev). Trước đó v3.8.2 · 2026-12-08 · Thẻ xem trước OG chuyển sang tên miền riêng tc.thiennhanland.vn (og:url + og:image + twitter:image). Trước đó v3.8.1 · 2026-12-07 · Hình xem trước OG (og.png 1200×630 + thẻ og/twitter). Trước đó v3.8 · 2026-12-07 · Gói theo gia đình: 1 người mua, cả nhà (tối đa 4 người) cùng dùng Pro — Chủ hộ Pro thì cả nhà qua, hết thì mỗi người theo gói riêng; giới hạn 4 người/gia đình (duyệt đơn + tham gia bằng mã mời đều chặn khi đủ 4), hiện số thành viên x/4. Trước đó v3.7: Đưa app ra màn hình điện thoại (dải nhắc Cài đặt app ở màn hình chọn gia đình + nút Cài app + nút ở trang chủ; Android hiện hộp cài gốc của trình duyệt, iPhone hướng dẫn 3 bước bằng hình, ẩn hẳn khi đã cài; bấm "Để sau" thì 7 ngày sau mới nhắc lại). Trước đó v3.6: Khóa hẳn khi hết 30 ngày dùng thử (không còn bản Miễn phí dùng mãi; màn hình khóa + nút Nhắn Zalo; nút "Khóa lại" ở Quản trị) + nút mắt hiện/ẩn mật khẩu ở form đăng nhập/đăng ký/đổi mật khẩu + 3 gói giá xếp lại (Trọn đời ở giữa, gắn "Khuyên dùng"). Trước đó v3.5: hoàn thiện luồng mua gói thủ công (chọn gói hiện hộp trả tiền qua Zalo, mục Quản trị duyệt khách, cột Trạng thái) + Logo mới đồng xu vàng đế cẩm thạch + trang chủ giới thiệu ở màn hình đăng nhập + dùng thử Pro miễn phí 30 ngày (dùng thử/Pro/Trọn đời). Trước đó v3.2: PWA (cài ra màn hình điện thoại, dùng offline vỏ app) + sổ dạng thẻ trên điện thoại. Trước đó v3.1: quản lý mật khẩu (đổi mật khẩu, Chủ hộ đặt lại mật khẩu thành viên, khóa tạm sau 5 lần đăng nhập sai). Giao diện giữ nguyên v1.1: thẻ tổng quan hôm nay/tháng này, ngày dạng 06/12/2026, số tiền thu/chi có dấu +/− và màu riêng, danh mục có chấm màu. Dữ liệu qua API, đăng nhập để dùng.</p>
   </section>
 </main>
 
@@ -844,7 +899,39 @@ async function refreshMyPlan() {
     const me = await apiReq("/auth/me");
     if (me && me.plan) myPlan = me.plan;
     if (me && typeof me.is_admin === "boolean") isAdmin = me.is_admin;
+    if (me && me.user) currentUser = me.user;
   } catch (e) { /* chưa đăng nhập thì cứ giữ Free */ }
+}
+/* Số điện thoại Việt Nam (mới ở v3.8.8): cùng luật với máy chủ — chấp nhận
+   0xxxxxxxxx, +84xxxxxxxxx, 84xxxxxxxxx, chuẩn hóa về 0xxxxxxxxx. */
+function normalizePhoneVN(input) {
+  const compact = String(input || "").trim().replace(/[\s.\-()]/g, "");
+  let digits = null;
+  if (/^\+84\d{9}$/.test(compact)) digits = "0" + compact.slice(3);
+  else if (/^84\d{9}$/.test(compact)) digits = "0" + compact.slice(2);
+  else if (/^0\d{9}$/.test(compact)) digits = compact;
+  if (!digits || digits[1] === "0") return null;
+  return digits;
+}
+const PHONE_ERR = "Số điện thoại chưa đúng — nhập 10 số bắt đầu bằng 0, ví dụ 0909 889 678 (hoặc +84 909 889 678).";
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    ta.remove();
+    return ok;
+  }
+}
+/* Hộp nhắc bổ sung số cho tài khoản cũ (v3.8.8): hiện ở màn hình chọn gia
+   đình và cả màn hình khóa, có số rồi thì ẩn hẳn. Không khóa tài khoản cũ. */
+function renderPhoneNotice() {
+  const missing = !!(currentUser && !currentUser.phone);
+  const a = $("phoneNotice"); if (a) a.classList.toggle("hidden", !missing);
+  const b = $("lockPhoneNotice"); if (b) b.classList.toggle("hidden", !missing);
 }
 /* Quản trị — Duyệt khách (mới ở v3.4). */
 function planLabel(p) { return p === "lifetime" ? "Trọn đời" : p === "pro" ? "Pro" : "Đã khóa"; }
@@ -861,7 +948,7 @@ function renderAccountLine() {
     goi = (myPlan.is_trial ? "Dùng thử Pro còn " : "Pro còn ") + days + " ngày" + until;
   } else goi = "Đã hết hạn dùng thử";
   if (myPlan.family_pro && !isAdmin) goi += " · cả gia đình cùng dùng";
-  el.textContent = currentUser.email + " · " + goi;
+  el.textContent = currentUser.email + (currentUser.phone ? " · " + currentUser.phone : "") + " · " + goi;
 }
 async function loadAdminUsers() {
   const box = $("adminCard"); if (!box || !isAdmin) return;
@@ -880,7 +967,7 @@ function renderAdminUsers(users) {
     const until = u.pro_until ? fmtDate(u.pro_until) : "—";
     const created = u.created_at ? fmtDate(String(u.created_at).slice(0, 10)) : "—";
     return `<tr>
-      <td><b>${esc(u.email)}</b><br><span class="muted">${esc(u.display_name || "")}${u.family_name ? " · " + esc(u.family_name) : ""}</span></td>
+      <td><b>${esc(u.email)}</b><br><span class="muted">${esc(u.display_name || "")}${u.family_name ? " · " + esc(u.family_name) : ""}</span><br>${u.phone ? `<a href="tel:${esc(u.phone)}"><b>${esc(u.phone)}</b></a>` : `<span class="muted">Chưa có số điện thoại</span>`}</td>
       <td>${esc(u.plan_label || planLabel(u.plan))}</td>
       <td>${esc(u.status || "")}</td>
       <td>${until}</td>
@@ -896,11 +983,16 @@ function renderAdminUsers(users) {
     const act = b.dataset.adminAct, email = b.dataset.adminEmail;
     try {
       if (act === "reset_password") {
-        const pw = prompt("Đặt mật khẩu mới cho " + email + " (ít nhất 6 ký tự). Xong báo mật khẩu này cho khách qua Zalo:");
-        if (!pw) return;
-        if (pw.length < 6) { toast("Mật khẩu mới phải có ít nhất 6 ký tự."); return; }
-        await apiReq("/admin/reset-password", { method: "POST", body: JSON.stringify({ email, new_password: pw }) });
-        toast("Đã đặt lại mật khẩu cho " + email + " — báo mật khẩu mới cho khách, các phiên đăng nhập cũ đã bị đăng xuất.");
+        if (!confirm("Tạo mật khẩu tạm mới cho " + email + "? Khách sẽ bị đăng xuất khỏi mọi máy và đăng nhập lại bằng mật khẩu tạm.")) return;
+        const res = await apiReq("/admin/reset-password", { method: "POST", body: JSON.stringify({ email }) });
+        const box = $("adminResetResult");
+        if (box && res.temp_password) {
+          $("adminResetText").textContent = "Tài khoản: " + email + ((res.user && res.user.phone) ? " · Số điện thoại: " + res.user.phone : " · Chưa có số điện thoại");
+          $("adminResetPassword").textContent = res.temp_password;
+          box.classList.remove("hidden");
+          box.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        toast("Đã tạo mật khẩu tạm cho " + email + ".");
         return;
       }
       const label = act === "pro_1y" ? "Duyệt Pro 1 năm" : act === "lifetime" ? "Duyệt Trọn đời" : "Khóa lại";
@@ -1413,6 +1505,7 @@ async function enterFamilyScreen() {
      Quản trị viên không bao giờ bị khóa. */
   if (myPlan.locked && !isAdmin) { showLockScreen(); return; }
   showScreen("family");
+  renderPhoneNotice();
   await loadFamilies();
   /* Mục Quản trị (mới ở v3.4): chỉ hiện khi tài khoản đăng nhập là admin. */
   const adminCard = $("adminCard");
@@ -1455,6 +1548,7 @@ async function enterFamilyScreen() {
    được sổ ngay, không cần đăng nhập lại. */
 function showLockScreen() {
   showScreen("locked");
+  renderPhoneNotice();
   const until = myPlan.pro_until ? fmtDate(myPlan.pro_until) : "";
   const el = $("lockExpiredDate");
   if (el) el.textContent = until ? " (hết ngày " + until + ")" : "";
@@ -1601,7 +1695,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const box = $("payBox"); if (!box) return;
     const isLifetime = pkg === "lifetime";
     $("payBoxTitle").textContent = isLifetime ? "Mua gói Trọn đời — 499.000đ" : "Mua gói Pro — 99.000đ/năm";
-    $("payBoxText").textContent = "Cách mua gói " + (isLifetime ? "Trọn đời" : "Pro") + ": 1) Bấm nút nhắn Zalo bên dưới. 2) Chuyển khoản theo thông tin được gửi qua Zalo. 3) Báo lại email bạn đã đăng ký app và gói muốn mua — được kích hoạt ngay sau khi xác nhận tiền, dữ liệu giữ nguyên. 1 người mua, cả gia đình (tối đa 4 người) cùng dùng Pro.";
+    $("payBoxText").textContent = "Cách mua gói " + (isLifetime ? "Trọn đời" : "Pro") + ": 1) Bấm nút nhắn Zalo bên dưới. 2) Chuyển khoản theo thông tin được gửi qua Zalo. 3) Báo lại email + số điện thoại bạn đã đăng ký app và gói muốn mua — được kích hoạt ngay sau khi xác nhận tiền, dữ liệu giữ nguyên. 1 người mua, cả gia đình (tối đa 4 người) cùng dùng Pro.";
+    const email = currentUser && currentUser.email ? currentUser.email : "";
+    const phone = currentUser && currentUser.phone ? currentUser.phone : "";
+    $("payZaloText").textContent = "Em chào anh, em muốn mua gói " + (isLifetime ? "Trọn đời (499.000đ)" : "Pro (99.000đ/năm)") + " của app Quản lý tài chính gia đình." + (email ? " Email đăng ký: " + email + "." : "") + (phone ? " Số điện thoại đăng ký: " + phone + "." : "") + " Anh hướng dẫn em chuyển khoản nhé.";
     box.classList.remove("hidden");
     box.scrollIntoView({ behavior: "smooth", block: "center" });
   }
@@ -1609,7 +1706,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     card.addEventListener("click", () => choosePlan(card.dataset.plan));
     card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choosePlan(card.dataset.plan); } });
   });
-  $("payZaloBtn").addEventListener("click", () => window.open("https://zalo.me/0909889678", "_blank", "noopener"));
+  $("payZaloBtn").addEventListener("click", async () => {
+    const ok = await copyText($("payZaloText").textContent);
+    toast(ok ? "Đã chép lời nhắn — mở Zalo, dán vào và gửi nhé." : "Chưa chép được tự động — bạn chép lời nhắn ở trên rồi gửi qua Zalo nhé.");
+    window.open("https://zalo.me/0909889678", "_blank", "noopener");
+  });
+  $("payCopyBtn").addEventListener("click", async () => {
+    const ok = await copyText($("payZaloText").textContent);
+    toast(ok ? "Đã sao chép lời nhắn." : "Chưa sao chép được — bạn bôi đen lời nhắn ở trên để chép nhé.");
+  });
   $("payCloseBtn").addEventListener("click", () => $("payBox").classList.add("hidden"));
   $("familyUpgradeBtn").addEventListener("click", () => {
     const isTrial = myPlan.is_trial === true;
@@ -1652,7 +1757,36 @@ document.addEventListener("DOMContentLoaded", async () => {
   // --- Màn hình đăng nhập / đăng ký ---
   $("tabLogin").addEventListener("click", () => switchAuthTab("login"));
   $("tabRegister").addEventListener("click", () => switchAuthTab("register"));
-  $("forgotLink").addEventListener("click", (e) => { e.preventDefault(); $("forgotNote").classList.remove("hidden"); });
+  $("forgotLink").addEventListener("click", (e) => {
+    e.preventDefault();
+    $("forgotBox").classList.remove("hidden");
+    if (!$("forgotEmail").value && $("loginEmail").value) $("forgotEmail").value = $("loginEmail").value;
+    $("forgotBox").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  $("forgotSubmitBtn").addEventListener("click", async () => {
+    const email = $("forgotEmail").value.trim().toLowerCase();
+    const phone = normalizePhoneVN($("forgotPhone").value);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $("forgotMsg").textContent = "Vui lòng nhập đúng email đã đăng ký."; return; }
+    if (!phone) { $("forgotMsg").textContent = PHONE_ERR; return; }
+    $("forgotMsg").textContent = "Đang kiểm tra…";
+    try {
+      const data = await apiReq("/auth/forgot-password", { method: "POST", body: JSON.stringify({ email, phone }) });
+      /* Thông báo chung cho mọi trường hợp — không lộ tài khoản có tồn tại
+         hay không, không tự đặt lại mật khẩu chỉ vì biết số điện thoại. */
+      $("forgotMsg").textContent = data.message || "Bạn nhắn Zalo kèm email + số điện thoại để được hỗ trợ nhé.";
+      $("forgotZaloText").textContent = "Em chào anh, em quên mật khẩu app Quản lý tài chính gia đình. Email đăng ký: " + email + ". Số điện thoại đăng ký: " + phone + ". Anh gọi lại số này để xác minh rồi cấp mật khẩu tạm giúp em nhé.";
+      $("forgotZalo").classList.remove("hidden");
+    } catch (err) { $("forgotMsg").textContent = err.message; }
+  });
+  $("forgotZaloBtn").addEventListener("click", async () => {
+    const ok = await copyText($("forgotZaloText").textContent);
+    toast(ok ? "Đã chép lời nhắn — mở Zalo, dán vào và gửi nhé." : "Chưa chép được tự động — bạn chép lời nhắn ở trên rồi gửi qua Zalo nhé.");
+    window.open("https://zalo.me/0909889678", "_blank", "noopener");
+  });
+  $("forgotCopyBtn").addEventListener("click", async () => {
+    const ok = await copyText($("forgotZaloText").textContent);
+    toast(ok ? "Đã sao chép lời nhắn." : "Chưa sao chép được — bạn bôi đen lời nhắn ở trên để chép nhé.");
+  });
   $("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     $("authMsg").textContent = "Đang đăng nhập…";
@@ -1663,13 +1797,23 @@ document.addEventListener("DOMContentLoaded", async () => {
       await enterFamilyScreen();
     } catch (err) { $("authMsg").textContent = err.message; }
   });
+  $("regPhone").addEventListener("input", () => { $("regPhoneError").classList.add("hidden"); if ($("authMsg").textContent === PHONE_ERR) $("authMsg").textContent = ""; });
   $("registerForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const pw = $("regPassword").value;
+    const phone = normalizePhoneVN($("regPhone").value);
+    if (!phone) {
+      const errEl = $("regPhoneError");
+      errEl.textContent = PHONE_ERR;
+      errEl.classList.remove("hidden");
+      $("authMsg").textContent = PHONE_ERR;
+      $("regPhone").focus();
+      return;
+    }
     if (pw.length < 6) { $("authMsg").textContent = "Mật khẩu phải từ 6 ký tự trở lên."; return; }
     $("authMsg").textContent = "Đang tạo tài khoản…";
     try {
-      const data = await apiReq("/auth/register", { method: "POST", body: JSON.stringify({ email: $("regEmail").value.trim(), password: pw, display_name: $("regName").value.trim() }) });
+      const data = await apiReq("/auth/register", { method: "POST", body: JSON.stringify({ email: $("regEmail").value.trim(), password: pw, display_name: $("regName").value.trim(), phone }) });
       currentUser = data.user; $("authMsg").textContent = "";
       justRegistered = true; /* hiện hộp báo nhắn Zalo 1 lần ở màn hình sau */
       await refreshMyPlan();
@@ -1681,6 +1825,29 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("logoutBtn2").addEventListener("click", doLogout);
   /* Quản trị — Duyệt khách (mới ở v3.4). */
   $("familyAdminBtn").addEventListener("click", () => { const c = $("adminCard"); if (c) { c.scrollIntoView({ behavior: "smooth", block: "start" }); loadAdminUsers(); } });
+  function bindPhoneForm(formId, inputId, msgId) {
+    const form = $(formId); if (!form) return;
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const phone = normalizePhoneVN($(inputId).value);
+      if (!phone) { $(msgId).textContent = PHONE_ERR; return; }
+      $(msgId).textContent = "Đang lưu…";
+      try {
+        const data = await apiReq("/auth/phone", { method: "POST", body: JSON.stringify({ phone }) });
+        if (data.user) currentUser = data.user;
+        renderPhoneNotice();
+        renderAccountLine();
+        toast("Đã lưu số điện thoại " + phone + ".");
+      } catch (err) { $(msgId).textContent = err.message; }
+    });
+  }
+  bindPhoneForm("phoneForm", "phoneInput", "phoneMsg");
+  bindPhoneForm("lockPhoneForm", "lockPhoneInput", "lockPhoneMsg");
+  $("adminResetCopyBtn").addEventListener("click", async () => {
+    const ok = await copyText($("adminResetPassword").textContent);
+    toast(ok ? "Đã sao chép mật khẩu tạm." : "Chưa sao chép được — anh bôi đen mật khẩu tạm ở trên để chép nhé.");
+  });
+  $("adminResetCloseBtn").addEventListener("click", () => $("adminResetResult").classList.add("hidden"));
   $("adminSearchBtn").addEventListener("click", loadAdminUsers);
   $("adminReloadBtn").addEventListener("click", loadAdminUsers);
   $("adminSearch").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); loadAdminUsers(); } });

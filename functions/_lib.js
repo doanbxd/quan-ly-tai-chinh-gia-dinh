@@ -88,7 +88,7 @@ export async function getUserFromRequest(env, request) {
     return null;
   }
   const user = await env.DB.prepare(
-    "SELECT id, email, display_name FROM users WHERE id = ?",
+    "SELECT id, email, display_name, phone FROM users WHERE id = ?",
   )
     .bind(row.user_id)
     .first();
@@ -484,8 +484,53 @@ export function genInviteCode() {
 }
 
 export function publicUser(user) {
-  return { id: user.id, email: user.email, display_name: user.display_name };
+  return { id: user.id, email: user.email, display_name: user.display_name, phone: user.phone || null };
 }
+
+/** Chuẩn hóa số điện thoại Việt Nam (mới ở v3.8.8): chấp nhận dạng
+ *  0xxxxxxxxx (10 số), +84xxxxxxxxx hoặc 84xxxxxxxxx, có thể kèm khoảng
+ *  trắng/chấm/gạch ngang. Trả về dạng 0xxxxxxxxx, sai định dạng thì null. */
+export function normalizePhoneVN(input) {
+  if (typeof input !== "string") return null;
+  const compact = input.trim().replace(/[\s.\-()]/g, "");
+  let digits = null;
+  if (/^\+84\d{9}$/.test(compact)) digits = "0" + compact.slice(3);
+  else if (/^84\d{9}$/.test(compact)) digits = "0" + compact.slice(2);
+  else if (/^0\d{9}$/.test(compact)) digits = compact;
+  if (!digits || digits[1] === "0") return null;
+  return digits;
+}
+/** Tự áp migration 0004_phone.sql qua binding D1 (v3.8.8): token deploy
+ *  không có quyền D1 và máy anh có lúc tắt, nên app tự kiểm tra cột phone
+ *  khi chạy — chưa có thì thêm cột + ghi sổ d1_migrations (để sau này chạy
+ *  `wrangler d1 migrations apply --remote` sẽ bỏ qua, không lỗi trùng cột).
+ *  Chỉ chạy 1 lần mỗi isolate; hai isolate chạy cùng lúc thì bên thua lỗi
+ *  "duplicate column" sẽ kiểm tra lại và đi tiếp. */
+let phoneColumnReady = null;
+export function ensurePhoneColumn(env) {
+  if (!phoneColumnReady) {
+    phoneColumnReady = (async () => {
+      const info = await env.DB.prepare("PRAGMA table_info(users)").all();
+      const cols = (info.results || []).map((r) => r.name);
+      if (!cols.includes("phone")) {
+        try {
+          await env.DB.prepare("ALTER TABLE users ADD COLUMN phone TEXT").run();
+        } catch (e) {
+          const again = await env.DB.prepare("PRAGMA table_info(users)").all();
+          if (!(again.results || []).some((r) => r.name === "phone")) throw e;
+        }
+      }
+      try {
+        await env.DB.prepare(
+          "INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0004_phone.sql')",
+        ).run();
+      } catch (e) { /* DB chưa có bảng d1_migrations thì thôi, cột đã có là đủ */ }
+    })().catch((e) => { phoneColumnReady = null; throw e; });
+  }
+  return phoneColumnReady;
+}
+export const PHONE_REQUIRED_MSG =
+  "Vui lòng nhập số điện thoại đúng định dạng Việt Nam (10 số bắt đầu bằng 0, ví dụ 0909 889 678).";
 
 export function publicTransaction(row) {
   return {
