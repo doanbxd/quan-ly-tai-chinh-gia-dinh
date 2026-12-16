@@ -23,8 +23,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Quản lý tài chính gia đình — v3.9.7 (dùng chung)</title>
-<!-- Quản lý tài chính gia đình v3.9.7 — Một sản phẩm của Xuân Đoàn AI. Nhật ký phiên bản giữ trong README (nội bộ), không hiện cho khách. -->
+<title>Quản lý tài chính gia đình — v3.9.8 (dùng chung)</title>
+<!-- Quản lý tài chính gia đình v3.9.8 — Một sản phẩm của Xuân Đoàn AI. Nhật ký phiên bản giữ trong README (nội bộ), không hiện cho khách. -->
 <style>
   :root { --green:#14532d; --green2:#166534; --green-bright:#166534; --bg:#f1f5f1; --card:#fff; --muted:#111827; --red:#b91c1c; --red-bright:#dc2626; --amber:#92400e; --amber-bright:#d97706; --border:#dbe4db; --ink:#111827; }
   * { box-sizing:border-box; }
@@ -77,7 +77,7 @@
   table th:nth-child(5), table td:nth-child(5) { text-align:right; }
   table th:nth-child(6), table td:nth-child(6) { text-align:right; }
   th, td { text-align:left; padding:8px 6px; border-bottom:1px solid #e5e7eb; vertical-align:top; }
-  td button { padding:6px 10px; font-size:13px; min-height:32px; margin:1px 2px 1px 0; }
+  td button { padding:8px 12px; font-size:14px; min-height:40px; margin:2px 2px 2px 0; }
   .amt { white-space:nowrap; font-weight:700; }
   .amt-in { color:var(--green-bright); }
   .amt-out { color:var(--red-bright); }
@@ -92,10 +92,10 @@
   .ok { border-left:5px solid var(--green2); background:#f0fdf4; padding:10px 12px; border-radius:8px; margin:8px 0; }
   .empty { background:#f8faf8; border:1px dashed #cbd5c9; border-radius:10px; padding:14px; }
   #toast { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(84px + env(safe-area-inset-bottom)); background:#111827; color:#fff; padding:10px 16px; border-radius:999px; display:none; z-index:50; max-width:92vw; text-align:center; }
-  #toast button { padding:4px 12px; margin-left:8px; font-size:13px; min-height:28px; }
+  #toast button { padding:8px 14px; margin-left:8px; font-size:14px; min-height:40px; }
   .hidden { display:none !important; }
   .flex { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  .small { font-size:12px; }
+  .small { font-size:14px; }
   .overview { border:2px solid #bbf7d0; background:linear-gradient(180deg,#f0fdf4,#fff); }
   .ov-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:8px; }
   .ov { background:#fff; border:1px solid var(--border); border-radius:12px; padding:14px; }
@@ -103,7 +103,7 @@
   @media (max-width:700px) {
     .ov-grid { grid-template-columns:repeat(3,1fr); gap:8px; }
     .ov { padding:10px 8px; }
-    .ov .muted { font-size:12px; }
+    .ov .muted { font-size:13px; }
     .ov b { font-size:16px; }
     th:nth-child(4), td:nth-child(4) { display:none; }
     /* Bảng Quản trị trên điện thoại (v3.8.8): ẩn cột Đăng ký ngày, nút duyệt
@@ -165,7 +165,7 @@
   .cal-week span { text-align:center; font-size:13px; font-weight:700; color:#111827; padding:6px 0 2px; }
   .cal-day { border:1px solid #e5e7eb; background:#fff; color:#111827; border-radius:10px; min-height:52px; padding:4px 0 3px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; }
   .cal-day .sd { font-size:16px; font-weight:700; line-height:1.1; }
-  .cal-day .ld { font-size:11.5px; line-height:1.1; color:#111827;font-weight:600; }
+  .cal-day .ld { font-size:12.5px; line-height:1.1; color:#111827;font-weight:600; }
   .cal-day .ld.first { color:#b91c1c; font-weight:800; }
   .cal-day.today { border:2px solid #f59e0b; }
   .cal-day.sel { background:var(--green2,#15803d); border-color:var(--green2,#15803d); }
@@ -191,7 +191,7 @@
   @media (max-width:700px) { .home-pricing { grid-template-columns:1fr; } }
   .home-plan { border:1px solid var(--border); border-radius:14px; padding:16px; background:#fff; position:relative; }
   .home-plan.pro { border:2px solid var(--green2); background:#f0fdf4; }
-  .home-plan .tag { position:absolute; top:-12px; right:12px; background:var(--green2); color:#fff; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; }
+  .home-plan .tag { position:absolute; top:-12px; right:12px; background:var(--green2); color:#fff; font-size:13px; font-weight:700; padding:4px 10px; border-radius:999px; }
   .home-plan .price { font-size:24px; font-weight:800; color:var(--green2); margin:6px 0; }
   .home-plan ul { margin:8px 0 0; padding-left:18px; font-size:14px; }
   .home-plan li { margin:4px 0; }
@@ -205,7 +205,7 @@
   /* Nút mắt hiện/ẩn mật khẩu (mới ở v3.6): nằm trong ô nhập, không che chữ. */
   .pw-wrap { position:relative; }
   .pw-wrap input { padding-right:46px; }
-  .pw-toggle { position:absolute; right:6px; top:50%; transform:translateY(-50%); width:auto; min-height:0; background:none; border:none; padding:6px; cursor:pointer; color:#111827; line-height:0; }
+  .pw-toggle { position:absolute; right:2px; top:50%; transform:translateY(-50%); width:44px; height:44px; min-height:44px; background:none; border:none; padding:12px; cursor:pointer; color:#111827; line-height:0; }
   .pw-toggle svg { width:20px; height:20px; display:block; }
   .pw-toggle .eye-off { display:none; }
   .pw-toggle.showing .eye-off { display:block; }
@@ -238,7 +238,7 @@
   .home-step .n { display:inline-flex; width:30px; height:30px; border-radius:50%; background:var(--green2); color:#fff; font-weight:800; align-items:center; justify-content:center; margin-bottom:8px; }
   .home-step b { display:block; margin-bottom:4px; font-size:16px; }
   .home-faq details { border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin-bottom:10px; background:#fff; }
-  .home-faq summary { font-weight:700; font-size:16px; cursor:pointer; }
+  .home-faq summary { font-weight:700; font-size:16px; cursor:pointer; padding:11px 0; min-height:44px; box-sizing:border-box; }
   .home-faq p { margin:8px 0 0; font-size:15px; }
   .home-sticky { display:none; }
   @media (max-width:700px) {
@@ -269,9 +269,32 @@
   .cat-chips[data-type="chi"] .cat-chip.sel { background:var(--red); border-color:var(--red); }
   .cat-chip.add-cat { background:#fff; border-style:dashed; color:var(--green); font-weight:800; }
   #txMore summary { font-weight:700; font-size:15px; cursor:pointer; padding:12px 0 4px; min-height:44px; }
+  details > summary { padding:11px 0; min-height:44px; box-sizing:border-box; cursor:pointer; }
   /* Ma moi to ro, bam vao la sao chep */
   .invite-code { display:block; width:100%; text-align:center; font-size:34px; font-weight:800; letter-spacing:6px; color:var(--green); background:#f0fdf4; border:2px dashed var(--green2); border-radius:14px; padding:14px 6px 14px 12px; cursor:pointer; min-height:64px; }
   .invite-actions button { flex:1; min-width:150px; min-height:52px; font-size:16px; }
+  /* Thanh tu moi cai ra man hinh chinh (v3.9.8): co dinh duoi day, nam TREN
+     thanh nut day trang gioi thieu/thanh dieu huong trong app, hien sau
+     ~2,5 giay khi chua cai, bam De sau nho 7 ngay, da cai thi an han. */
+  #installBanner { position:fixed; left:10px; right:10px; bottom:calc(82px + env(safe-area-inset-bottom)); z-index:47;
+    background:#f0fdf4; border:2px solid var(--green2); border-radius:16px; box-shadow:0 8px 28px rgba(20,83,45,.28);
+    padding:12px 14px; margin:0; }
+  #installBanner .install-banner { display:flex; gap:12px; align-items:center; }
+  #installBanner img { width:44px; height:44px; border-radius:10px; flex:none; }
+  #installBanner .ib-text { flex:1; min-width:0; font-size:15px; line-height:1.35; }
+  #installBanner .flex { flex:none; }
+  #installBanner button { min-height:48px; padding:10px 16px; font-size:15px; }
+  @media (max-width:700px) {
+    #installBanner .install-banner { flex-wrap:wrap; }
+    #installBanner .flex { flex:1 1 100%; }
+    #installBanner .flex button { flex:1; }
+    body.install-bar-on #authScreen { padding-bottom:250px !important; }
+    body.install-bar-on #appScreen { padding-bottom:250px; }
+    body.install-bar-on #familyScreen { padding-bottom:190px !important; }
+  }
+  @media (min-width:701px) {
+    #installBanner { left:auto; right:18px; bottom:18px; width:400px; }
+  }
   .more-actions button { flex:1 1 150px; min-height:52px; font-size:16px; }
 </style>
 </head>
@@ -281,7 +304,7 @@
     <img src="/logo.png" alt="Logo Quản lý tài chính gia đình" class="brand-logo">
     <div class="brand-text">
       <h1 id="familyTitle">Quản lý tài chính gia đình</h1>
-      <p style="margin-top:4px; font-weight:700">Một sản phẩm của Xuân Đoàn AI · <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="color:#fff; white-space:nowrap">Zalo 0909 889 678</a></p>
+      <p style="margin-top:4px; font-weight:700">Một sản phẩm của Xuân Đoàn AI · <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="color:#fff; white-space:nowrap; display:inline-block; padding:13px 0; margin:-13px 0">Zalo 0909 889 678</a></p>
     </div>
   </div>
 </header>
@@ -403,7 +426,7 @@
       <label for="loginPassword">Mật khẩu</label>
       <div class="pw-wrap"><input id="loginPassword" type="password" required autocomplete="current-password"><button type="button" class="pw-toggle" data-pw-for="loginPassword" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
       <div style="margin-top:14px"><button type="submit">Đăng nhập</button></div>
-      <p><a href="#" id="forgotLink">Quên mật khẩu?</a></p>
+      <p style="margin:6px 0"><a href="#" id="forgotLink" style="display:inline-block; padding:11px 0; min-height:44px; box-sizing:border-box; font-weight:700">Quên mật khẩu?</a></p>
       <div id="forgotBox" class="hidden" style="border:2px solid var(--green2); background:#f0fdf4; border-radius:14px; padding:14px; margin-top:12px">
         <h3 style="margin-top:0">Quên mật khẩu?</h3>
         <p class="muted">Nhập email và số điện thoại bạn đã đăng ký. Anh sẽ gọi lại đúng số điện thoại đã đăng ký để xác minh rồi cấp mật khẩu tạm — đăng nhập xong bạn tự đổi mật khẩu mới trong app.</p>
@@ -431,13 +454,13 @@
       <p class="muted small" style="margin-top:4px">Số này dùng để đối chiếu khi bạn nhắn Zalo mua gói hoặc quên mật khẩu. Nhập 10 số bắt đầu bằng 0 (hoặc +84…).</p>
       <p id="regPhoneError" class="hidden" style="color:#b91c1c; margin-top:4px"></p>
       <label for="regPassword">Mật khẩu (từ 6 ký tự)</label>
-      <div class="pw-wrap"><input id="regPassword" type="password" required minlength="6" autocomplete="new-password"><button type="button" class="pw-toggle" data-pw-for="regPassword" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
+      <div class="pw-wrap"><input id="regPassword" type="password" required autocomplete="new-password"><button type="button" class="pw-toggle" data-pw-for="regPassword" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
       <div style="margin-top:14px"><button type="submit">Đăng ký</button></div>
     </form>
     <p id="authMsg" class="muted"></p>
   </section>
   <section class="card" style="text-align:center">
-    <h2>Một sản phẩm của Xuân Đoàn AI</h2>
+    <h2 style="font-size:19px; line-height:1.45">Một sản phẩm của Xuân Đoàn AI<br>Hỗ trợ, tư vấn, đào tạo AI cho doanh nghiệp — tối ưu công việc thực tế</h2>
     <div class="flex" style="justify-content:center"><button type="button" id="homeZaloBtn">Nhắn Zalo 0909 889 678</button><a href="tel:0909889678"><button type="button" class="secondary">Gọi điện</button></a></div>
   </section>
   <div class="home-sticky"><button type="button" id="stickyTrialBtn">Dùng thử miễn phí 7 ngày</button><button type="button" id="stickyLoginBtn" class="ghost">Đăng nhập</button></div>
@@ -449,13 +472,6 @@
        màn hình chọn gia đình. Ẩn hẳn khi app đã được cài (chạy ở chế độ
        standalone), khi đã cài xong, hoặc khi người dùng đã bấm "Để sau"
        (7 ngày sau mới nhắc lại). -->
-  <div id="installBanner" class="card hidden" style="border:2px solid var(--green2); background:#f0fdf4">
-    <div class="install-banner">
-      <img src="/icon-192.png" alt="Icon app Quản lý tài chính gia đình">
-      <div class="ib-text"><b>Đưa app ra màn hình điện thoại</b><br><span class="muted">Mở app 1 chạm, không cần mở trình duyệt. Cài 1 lần, dùng mãi.</span></div>
-      <div class="flex"><button type="button" id="installBannerBtn">Cài đặt app</button><button type="button" id="installBannerLater" class="secondary">Để sau</button></div>
-    </div>
-  </div>
   <!-- Hộp báo sau khi đăng ký xong (mới ở v3.3): chỉ hiện 1 lần ngay sau
        khi đăng ký thành công, không hiện lại mỗi lần đăng nhập. -->
   <div id="registerNotice" class="card hidden" style="border:2px solid var(--green2); background:#f0fdf4">
@@ -587,8 +603,8 @@
   </div>
   <div id="registerNoticeApp" class="card hidden" style="border:2px solid var(--green2); background:#f0fdf4">
     <p style="margin:0 0 8px"><b id="registerNoticeAppTitle">Đăng ký thành công — sổ của bạn đã sẵn sàng</b></p>
-    <p id="registerNoticeAppText" class="muted" style="margin:0 0 8px">Dùng thử Pro miễn phí 7 ngày, đủ mọi tính năng. Bấm Ghi thu / Ghi chi để ghi khoản đầu tiên. Muốn cả nhà dùng chung thì lấy mã mời ở tab Thêm.</p>
-    <div class="flex"><button type="button" id="registerZaloBtnApp">Nhắn Zalo ngay</button><button type="button" id="registerNoticeAppClose" class="secondary">Để sau</button></div>
+    <p id="registerNoticeAppText" class="muted" style="margin:0 0 8px">Dùng thử Pro miễn phí 7 ngày, đủ mọi tính năng. Bấm Ghi thu / Ghi chi để ghi khoản đầu tiên.</p>
+    <div class="flex"><button type="button" id="registerNoticeAppClose">Đã hiểu</button></div>
   </div>
   <div class="flex" id="bigRow" style="margin-bottom:14px">
     <button type="button" id="bigThuBtn" style="flex:1; min-width:140px; min-height:56px; font-size:18px; background:#15803d">+ Ghi thu</button>
@@ -849,8 +865,8 @@
     <form id="changePwForm">
       <div class="row">
         <div><label for="pwCurrent">Mật khẩu hiện tại</label><div class="pw-wrap"><input id="pwCurrent" type="password" required autocomplete="current-password"><button type="button" class="pw-toggle" data-pw-for="pwCurrent" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div></div>
-        <div><label for="pwNew">Mật khẩu mới (từ 6 ký tự)</label><div class="pw-wrap"><input id="pwNew" type="password" required minlength="6" autocomplete="new-password"><button type="button" class="pw-toggle" data-pw-for="pwNew" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div></div>
-        <div><label for="pwNew2">Nhập lại mật khẩu mới</label><div class="pw-wrap"><input id="pwNew2" type="password" required minlength="6" autocomplete="new-password"><button type="button" class="pw-toggle" data-pw-for="pwNew2" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div></div>
+        <div><label for="pwNew">Mật khẩu mới (từ 6 ký tự)</label><div class="pw-wrap"><input id="pwNew" type="password" required autocomplete="new-password"><button type="button" class="pw-toggle" data-pw-for="pwNew" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div></div>
+        <div><label for="pwNew2">Nhập lại mật khẩu mới</label><div class="pw-wrap"><input id="pwNew2" type="password" required autocomplete="new-password"><button type="button" class="pw-toggle" data-pw-for="pwNew2" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div></div>
       </div>
       <div style="margin-top:12px"><button type="submit">Đổi mật khẩu</button> <span id="changePwMsg" class="muted small"></span></div>
     </form>
@@ -870,13 +886,20 @@
       <label id="importLabel" class="btn-like secondary" tabindex="0" role="button">Nhập file sao lưu <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
     </div>
     <p id="importMsg" class="muted">Dữ liệu được lưu an toàn trên web theo từng sổ. Bạn nên tải file sao lưu mỗi tuần và giữ file ở chỗ an toàn. Khi nhập lại file sao lưu, giao dịch sẽ được thêm vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
-    <p class="muted small" style="text-align:center; margin-top:16px">Quản lý tài chính gia đình v3.9.7 · Một sản phẩm của Xuân Đoàn AI · Zalo <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="white-space:nowrap">0909 889 678</a></p>
+    <p class="muted small" style="text-align:center; margin-top:16px">Quản lý tài chính gia đình v3.9.8 · Một sản phẩm của Xuân Đoàn AI · Zalo <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="white-space:nowrap; display:inline-block; padding:12px 0; margin:-12px 0">0909 889 678</a></p>
   </section>
   <section class="card" id="brandCard" data-tabpage="them" style="text-align:center">
-    <h2>Một sản phẩm của Xuân Đoàn AI</h2>
+    <h2 style="font-size:19px; line-height:1.45">Một sản phẩm của Xuân Đoàn AI<br>Hỗ trợ, tư vấn, đào tạo AI cho doanh nghiệp — tối ưu công việc thực tế</h2>
     <div class="flex" style="justify-content:center"><a href="https://zalo.me/0909889678" target="_blank" rel="noopener"><button type="button">Nhắn Zalo 0909 889 678</button></a><a href="tel:0909889678"><button type="button" class="secondary">Gọi điện</button></a></div>
   </section>
 </main>
+<div id="installBanner" class="hidden" role="region" aria-label="Mời cài app ra màn hình điện thoại">
+  <div class="install-banner">
+    <img src="/icon-192.png" alt="Icon app Quản lý tài chính gia đình">
+    <div class="ib-text"><b>Đưa app ra màn hình điện thoại</b><br><span>Mở app 1 chạm, không cần mở trình duyệt.</span></div>
+    <div class="flex"><button type="button" id="installBannerBtn">Cài ngay</button><button type="button" id="installBannerLater" class="secondary">Để sau</button></div>
+  </div>
+</div>
 
 <nav id="appNav" class="hidden" aria-label="Điều hướng trong sổ"><div class="nav-in">
   <button type="button" data-apptab="so" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Sổ</button>
@@ -952,10 +975,15 @@ function shouldShowInstall() {
   if (isStandalone() || installDone()) return false;
   return !(installDismissedAt && (Date.now() - installDismissedAt < 7 * 24 * 3600 * 1000));
 }
+let installBarReady = false;
+setTimeout(() => { installBarReady = true; updateInstallUI(); }, 2500);
 function updateInstallUI() {
   const show = shouldShowInstall();
   const banner = $("installBanner");
-  if (banner) banner.classList.toggle("hidden", !show || !currentUser || (myPlan.locked && !isAdmin));
+  const lockVisible = !$("lockScreen").classList.contains("hidden");
+  const barOn = show && installBarReady && !lockVisible && !(myPlan.locked && !isAdmin);
+  if (banner) banner.classList.toggle("hidden", !barOn);
+  document.body.classList.toggle("install-bar-on", barOn);
   // Cài xong thì MỌI nút cài tự mất hẳn (chuẩn A Đại), không chỉ dải nhắc.
   const famBtn = $("familyInstallBtn");
   if (famBtn) famBtn.classList.toggle("hidden", isStandalone() || installDone() || !currentUser);
@@ -1634,7 +1662,7 @@ function fillMemberSelects() {
   const vw = isViewer() ? ' disabled title="Tài khoản Người xem chỉ được xem"' : "";
   $("memberChips").innerHTML = state.members.map((m) => {
     const lab = memberLabels.find((l) => l.name === m);
-    return `<span style="display:inline-block; background:#e2e8e0; border-radius:999px; padding:6px 10px; margin:0 6px 6px 0">${esc(m)}${lab ? ` <button type="button" class="secondary" data-del-label="${lab.id}" style="padding:2px 8px; font-size:12px"${vw}>Xóa</button>` : ""}</span>`;
+    return `<span style="display:inline-block; background:#e2e8e0; border-radius:999px; padding:6px 10px; margin:0 6px 6px 0">${esc(m)}${lab ? ` <button type="button" class="secondary" data-del-label="${lab.id}" style="padding:8px 12px; font-size:14px; min-height:40px"${vw}>Xóa</button>` : ""}</span>`;
   }).join("");
   $("memberChips").querySelectorAll("button[data-del-label]").forEach((b) => b.addEventListener("click", async () => {
     if (!confirm("Xóa nhãn thành viên này?")) return;
@@ -1703,7 +1731,7 @@ function renderCustomCats() {
     if (editingCat && editingCat.type === it.type && editingCat.name === it.name) {
       return `<div class="flex" style="margin:6px 0"><input id="renameCatInput" type="text" maxlength="40" value="${esc(it.name)}" style="flex:1; min-width:160px" aria-label="Tên danh mục mới"><button type="button" id="renameCatSave">Lưu tên</button><button type="button" class="secondary" id="renameCatCancel">Hủy</button></div><p id="renameCatMsg" class="muted" style="margin:4px 0"></p>`;
     }
-    return `<span style="display:inline-block; background:#e2e8e0; border-radius:999px; padding:6px 10px; margin:0 6px 6px 0">${esc(it.name)} <span class="muted small">(${it.type === "thu" ? "Thu" : "Chi"})</span> <button type="button" class="secondary" data-edit-cat-type="${it.type}" data-edit-cat-name="${esc(it.name)}" style="padding:2px 8px; font-size:12px; min-height:32px"${vw}>Sửa</button> <button type="button" class="secondary" data-del-cat-type="${it.type}" data-del-cat-name="${esc(it.name)}" style="padding:2px 8px; font-size:12px; min-height:32px"${vw}>Xóa</button></span>`;
+    return `<span style="display:inline-block; background:#e2e8e0; border-radius:999px; padding:6px 10px; margin:0 6px 6px 0">${esc(it.name)} <span class="muted small">(${it.type === "thu" ? "Thu" : "Chi"})</span> <button type="button" class="secondary" data-edit-cat-type="${it.type}" data-edit-cat-name="${esc(it.name)}" style="padding:8px 12px; font-size:14px; min-height:40px"${vw}>Sửa</button> <button type="button" class="secondary" data-del-cat-type="${it.type}" data-del-cat-name="${esc(it.name)}" style="padding:8px 12px; font-size:14px; min-height:40px"${vw}>Xóa</button></span>`;
   }).join("");
   box.querySelectorAll("button[data-edit-cat-name]").forEach((b) => b.addEventListener("click", () => {
     editingCat = { type: b.dataset.editCatType, name: b.dataset.editCatName };
@@ -2229,6 +2257,7 @@ function applyViewerRestrictions() {
 function showScreen(name) {
   $("authScreen").classList.toggle("hidden", name !== "auth");
   $("familyScreen").classList.toggle("hidden", name !== "family");
+  if (typeof updateInstallUI === "function") updateInstallUI();
   $("appScreen").classList.toggle("hidden", name !== "app");
   const lock = $("lockScreen"); if (lock) lock.classList.toggle("hidden", name !== "locked");
   $("appNav").classList.toggle("hidden", name !== "app");
@@ -2617,7 +2646,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     /* payBox nam o man chon gia dinh: chuyen sang do de khach thay hop mua */
     enterFamilyScreen(false).then(() => { const pb = $("payBox"); if (pb) pb.scrollIntoView({ behavior: "smooth", block: "center" }); });
   });
-  $("registerZaloBtnApp").addEventListener("click", () => window.open("https://zalo.me/0909889678", "_blank", "noopener"));
   $("registerNoticeAppClose").addEventListener("click", () => $("registerNoticeApp").classList.add("hidden"));
   async function copyInviteCode() {
     const code = $("inviteCodeInBook").textContent.trim();
