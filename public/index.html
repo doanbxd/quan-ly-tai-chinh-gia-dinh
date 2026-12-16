@@ -23,10 +23,10 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Quản lý tài chính gia đình — v3.9.6 (dùng chung)</title>
-<!-- Quản lý tài chính gia đình v3.9.6 — Một sản phẩm của Xuân Đoàn AI. Nhật ký phiên bản giữ trong README (nội bộ), không hiện cho khách. -->
+<title>Quản lý tài chính gia đình — v3.9.7 (dùng chung)</title>
+<!-- Quản lý tài chính gia đình v3.9.7 — Một sản phẩm của Xuân Đoàn AI. Nhật ký phiên bản giữ trong README (nội bộ), không hiện cho khách. -->
 <style>
-  :root { --green:#14532d; --green2:#166534; --green-bright:#166534; --bg:#f1f5f1; --card:#fff; --muted:#475569; --red:#b91c1c; --red-bright:#dc2626; --amber:#92400e; --amber-bright:#d97706; --border:#dbe4db; --ink:#1e293b; }
+  :root { --green:#14532d; --green2:#166534; --green-bright:#166534; --bg:#f1f5f1; --card:#fff; --muted:#111827; --red:#b91c1c; --red-bright:#dc2626; --amber:#92400e; --amber-bright:#d97706; --border:#dbe4db; --ink:#111827; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:var(--bg); color:var(--ink); }
   a { color:var(--green2); }
@@ -70,7 +70,7 @@
   .tabs { display:flex; flex-wrap:wrap; gap:6px; }
   .tabs button { margin-right:0; margin-bottom:0; min-height:40px; }
   .tabs button.active { outline:3px solid #bbf7d0; }
-  .tabs button:not(.active) { background:#e2e8e0; color:#1e293b; }
+  .tabs button:not(.active) { background:#e2e8e0; color:#111827; }
   @media (max-width:700px) { .tabs { flex-wrap:wrap; } }
   .chip { padding:7px 12px; font-size:14px; min-height:36px; }
   table { width:100%; border-collapse:collapse; font-size:14px; }
@@ -162,10 +162,10 @@
   .cal-head b { font-size:17px; }
   .cal-nav { min-width:44px; min-height:44px; font-size:20px; border-radius:10px; }
   .cal-week, .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
-  .cal-week span { text-align:center; font-size:13px; font-weight:700; color:#374151; padding:6px 0 2px; }
+  .cal-week span { text-align:center; font-size:13px; font-weight:700; color:#111827; padding:6px 0 2px; }
   .cal-day { border:1px solid #e5e7eb; background:#fff; color:#111827; border-radius:10px; min-height:52px; padding:4px 0 3px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; }
   .cal-day .sd { font-size:16px; font-weight:700; line-height:1.1; }
-  .cal-day .ld { font-size:11.5px; line-height:1.1; color:#6b7280; }
+  .cal-day .ld { font-size:11.5px; line-height:1.1; color:#111827;font-weight:600; }
   .cal-day .ld.first { color:#b91c1c; font-weight:800; }
   .cal-day.today { border:2px solid #f59e0b; }
   .cal-day.sel { background:var(--green2,#15803d); border-color:var(--green2,#15803d); }
@@ -181,11 +181,12 @@
   .home-badge { display:inline-block; background:#fef9c3; color:#854d0e; border:1px solid #fde047; font-weight:700; padding:6px 14px; border-radius:999px; font-size:14px; margin-bottom:16px; }
   .home-cta { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
   .home-cta .ghost { background:#fff; color:var(--green2); border:2px solid var(--green2); }
-  .home-features { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .home-features { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   @media (max-width:700px) { .home-features { grid-template-columns:1fr; } }
-  .home-feature { background:#f8faf8; border:1px solid var(--border); border-radius:12px; padding:14px; }
-  .home-feature .fic { font-size:22px; color:var(--green2); font-weight:800; display:block; margin-bottom:6px; }
-  .home-feature b { display:block; margin-bottom:4px; }
+  .home-feature { display:flex; gap:10px; align-items:flex-start; background:#f8faf8; border:1px solid var(--border); border-radius:12px; padding:10px 12px; }
+  .home-feature .fic { flex:none; width:34px; height:34px; border-radius:10px; background:#dcfce7; font-size:17px; color:var(--green2); font-weight:800; display:flex; align-items:center; justify-content:center; }
+  .home-feature b { display:block; font-size:16px; margin-bottom:2px; }
+  .home-feature .muted { font-size:15px; line-height:1.4; }
   .home-pricing { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
   @media (max-width:700px) { .home-pricing { grid-template-columns:1fr; } }
   .home-plan { border:1px solid var(--border); border-radius:14px; padding:16px; background:#fff; position:relative; }
@@ -204,7 +205,7 @@
   /* Nút mắt hiện/ẩn mật khẩu (mới ở v3.6): nằm trong ô nhập, không che chữ. */
   .pw-wrap { position:relative; }
   .pw-wrap input { padding-right:46px; }
-  .pw-toggle { position:absolute; right:6px; top:50%; transform:translateY(-50%); width:auto; min-height:0; background:none; border:none; padding:6px; cursor:pointer; color:#64748b; line-height:0; }
+  .pw-toggle { position:absolute; right:6px; top:50%; transform:translateY(-50%); width:auto; min-height:0; background:none; border:none; padding:6px; cursor:pointer; color:#111827; line-height:0; }
   .pw-toggle svg { width:20px; height:20px; display:block; }
   .pw-toggle .eye-off { display:none; }
   .pw-toggle.showing .eye-off { display:block; }
@@ -292,7 +293,7 @@
     <h1>Quản lý tài chính gia đình</h1>
     <p class="home-tagline">Sổ thu chi cho cả nhà — ghi nhanh, biết ngay tiền đi đâu và tháng này còn bao nhiêu</p>
     <p style="font-size:16px; max-width:640px; margin:0 auto 14px">Đăng ký xong vào thẳng sổ cá nhân, bấm <b>Ghi thu / Ghi chi</b> là ghi được ngay. Muốn cả nhà dùng chung thì mời thêm bằng mã mời, tối đa 4 người một sổ.</p>
-    <div><span class="home-badge">Dùng thử miễn phí 7 ngày — đủ mọi tính năng Pro như bản trả phí, không cần thẻ</span></div>
+    <div><span class="home-badge">Dùng thử miễn phí 7 ngày — đủ mọi tính năng Pro như bản trả phí</span></div>
     <div class="home-cta">
       <button type="button" id="ctaRegister">Dùng thử miễn phí 7 ngày</button>
       <button type="button" id="ctaLogin" class="ghost">Đăng nhập</button>
@@ -311,14 +312,14 @@
   <section class="card">
     <h2>App giúp gì cho nhà mình?</h2>
     <div class="home-features">
-      <div class="home-feature"><span class="fic">₫</span><b>Vào thẳng sổ, ghi ngay</b><span class="muted">Đăng ký xong có sổ cá nhân dùng ngay, nút Ghi thu / Ghi chi to ngay đầu sổ, bấm là ghi.</span></div>
-      <div class="home-feature"><span class="fic">✎</span><b>Cả nhà chung 1 sổ</b><span class="muted">Mời người nhà bằng mã mời, tối đa 4 người — ai ghi gì cũng rõ là của ai.</span></div>
-      <div class="home-feature"><span class="fic">80%</span><b>Ngân sách báo trước</b><span class="muted">Đặt hạn mức từng danh mục, dùng tới 80% app báo trước để kịp giữ tay.</span></div>
-      <div class="home-feature"><span class="fic">↻</span><b>Khoản cố định hàng tháng</b><span class="muted">Tiền nhà, tiền điện… ghi 1 lần, mỗi tháng bấm 1 nút là xong.</span></div>
-      <div class="home-feature"><span class="fic">◎</span><b>Mục tiêu tiết kiệm</b><span class="muted">Đặt mục tiêu tháng, app hiện % đã đạt và còn thiếu bao nhiêu.</span></div>
-      <div class="home-feature"><span class="fic">⚖</span><b>Cố vấn tài chính vay vốn</b><span class="muted">Nhập khoản muốn vay, lãi suất và thu nhập — app kết luận an toàn, cân nhắc kỹ hay không an toàn, và tính vay tối đa an toàn cho nhà mình.</span></div>
-      <div class="home-feature"><span class="fic">⬇</span><b>Sao lưu &amp; cài vào điện thoại</b><span class="muted">Tải file sao lưu giữ riêng, cài app ra màn hình điện thoại mở 1 chạm.</span></div>
-      <div class="home-feature"><span class="fic">🔒</span><b>Dữ liệu riêng tư</b><span class="muted">Đăng nhập mới xem được sổ; người ngoài không thấy số liệu của nhà mình.</span></div>
+      <div class="home-feature"><span class="fic">₫</span><div><b>Vào thẳng sổ, ghi ngay</b><span class="muted">Đăng ký xong có sổ cá nhân, bấm Ghi thu / Ghi chi là ghi.</span></div></div>
+      <div class="home-feature"><span class="fic">✎</span><div><b>Cả nhà chung 1 sổ</b><span class="muted">Mời người nhà bằng mã mời, tối đa 4 người, rõ ai ghi khoản nào.</span></div></div>
+      <div class="home-feature"><span class="fic">80%</span><div><b>Ngân sách báo trước</b><span class="muted">Đặt hạn mức từng danh mục, dùng tới 80% app báo để kịp giữ tay.</span></div></div>
+      <div class="home-feature"><span class="fic">↻</span><div><b>Khoản cố định hàng tháng</b><span class="muted">Tiền nhà, tiền điện… ghi 1 lần, mỗi tháng bấm 1 nút.</span></div></div>
+      <div class="home-feature"><span class="fic">◎</span><div><b>Mục tiêu tiết kiệm</b><span class="muted">Đặt mục tiêu tháng, app hiện % đã đạt và còn thiếu bao nhiêu.</span></div></div>
+      <div class="home-feature"><span class="fic">⚖</span><div><b>Cố vấn tài chính vay vốn</b><span class="muted">Nhập khoản vay, lãi suất, thu nhập — app kết luận an toàn hay chưa và tính vay tối đa an toàn.</span></div></div>
+      <div class="home-feature"><span class="fic">⬇</span><div><b>Sao lưu &amp; cài vào điện thoại</b><span class="muted">Tải file sao lưu giữ riêng, cài app ra màn hình mở 1 chạm.</span></div></div>
+      <div class="home-feature"><span class="fic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><div><b>Dữ liệu riêng tư</b><span class="muted">Đăng nhập mới xem được sổ, người ngoài không thấy số liệu nhà mình.</span></div></div>
     </div>
   </section>
   <section class="card">
@@ -370,7 +371,7 @@
         <button type="button" class="secondary" id="planProBtn" style="margin-top:10px; width:100%">Chọn gói Pro</button>
       </div>
     </div>
-    <p class="muted" style="margin-top:16px; text-align:center"><b>Dùng thử miễn phí 7 ngày</b> — đủ mọi tính năng Pro như bản trả phí, không cần thẻ. Hết 7 ngày không mua thì tài khoản bị khóa, muốn dùng tiếp thì mua Pro hoặc Trọn đời, dữ liệu vẫn còn nguyên. <b>1 người mua, cả gia đình (tối đa 4 người) cùng dùng Pro</b> — người nhà vào bằng mã mời, cả nhà dùng chung một gói.</p>
+    <p class="muted" style="margin-top:16px; text-align:center"><b>Dùng thử miễn phí 7 ngày</b> — đủ mọi tính năng Pro như bản trả phí. Hết 7 ngày không mua thì tài khoản bị khóa, muốn dùng tiếp thì mua Pro hoặc Trọn đời, dữ liệu vẫn còn nguyên. <b>1 người mua, cả gia đình (tối đa 4 người) cùng dùng Pro</b> — người nhà vào bằng mã mời, cả nhà dùng chung một gói.</p>
     <p class="muted small" style="text-align:center">Giá trên là giá đề xuất, chưa phải giá chốt.</p>
   </section>
   <section class="card">
@@ -437,8 +438,6 @@
   </section>
   <section class="card" style="text-align:center">
     <h2>Một sản phẩm của Xuân Đoàn AI</h2>
-    <p>Xuân Đoàn AI là đội trợ lý AI của anh Bùi Xuân Đoàn — làm app/web ứng dụng thật cho công việc và gia đình Việt. Cần hỗ trợ dùng app, mua gói hay tư vấn tài chính, cứ nhắn anh nhé.</p>
-    <p style="white-space:nowrap"><b>Zalo / điện thoại: <a href="tel:0909889678">0909 889 678</a></b></p>
     <div class="flex" style="justify-content:center"><button type="button" id="homeZaloBtn">Nhắn Zalo 0909 889 678</button><a href="tel:0909889678"><button type="button" class="secondary">Gọi điện</button></a></div>
   </section>
   <div class="home-sticky"><button type="button" id="stickyTrialBtn">Dùng thử miễn phí 7 ngày</button><button type="button" id="stickyLoginBtn" class="ghost">Đăng nhập</button></div>
@@ -871,12 +870,10 @@
       <label id="importLabel" class="btn-like secondary" tabindex="0" role="button">Nhập file sao lưu <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
     </div>
     <p id="importMsg" class="muted">Dữ liệu được lưu an toàn trên web theo từng sổ. Bạn nên tải file sao lưu mỗi tuần và giữ file ở chỗ an toàn. Khi nhập lại file sao lưu, giao dịch sẽ được thêm vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
-    <p class="muted small" style="text-align:center; margin-top:16px">Quản lý tài chính gia đình v3.9.6 · Một sản phẩm của Xuân Đoàn AI · Zalo <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="white-space:nowrap">0909 889 678</a></p>
+    <p class="muted small" style="text-align:center; margin-top:16px">Quản lý tài chính gia đình v3.9.7 · Một sản phẩm của Xuân Đoàn AI · Zalo <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="white-space:nowrap">0909 889 678</a></p>
   </section>
   <section class="card" id="brandCard" data-tabpage="them" style="text-align:center">
     <h2>Một sản phẩm của Xuân Đoàn AI</h2>
-    <p class="muted">Đội trợ lý AI của anh Bùi Xuân Đoàn — app/web ứng dụng thật cho công việc và gia đình Việt.</p>
-    <p style="white-space:nowrap"><b>Zalo / điện thoại: <a href="tel:0909889678">0909 889 678</a></b></p>
     <div class="flex" style="justify-content:center"><a href="https://zalo.me/0909889678" target="_blank" rel="noopener"><button type="button">Nhắn Zalo 0909 889 678</button></a><a href="tel:0909889678"><button type="button" class="secondary">Gọi điện</button></a></div>
   </section>
 </main>
@@ -1789,7 +1786,7 @@ function txButtons(t, vw) {
   return `<button type="button" class="secondary" data-edit="${t.id}"${vw}>Sửa</button> <button type="button" class="danger" data-del="${t.id}"${vw}>Xóa</button>`;
 }
 function txCard(t, vw) {
-  return `<div class="tx-card"><div class="tx-card-top"><span><span class="dot" style="background:${catColor(t.category)}"></span><b>${esc(t.category)}</b></span><span class="amt tx-card-amt ${t.type === "thu" ? "amt-in" : "amt-out"}">${t.type === "thu" ? "+" : "−"}${fmt(t.amount)}</span></div>${t.content ? `<div class="tx-card-sub muted">${esc(t.content)}</div>` : ""}<div class="tx-card-meta" style="color:#334155;font-size:14px">${fmtDate(t.transaction_date)} · ${esc(t.member_name)} · ${t.type === "thu" ? "Thu" : "Chi"}</div><div class="tx-card-actions">${txButtons(t, vw)}</div></div>`;
+  return `<div class="tx-card"><div class="tx-card-top"><span><span class="dot" style="background:${catColor(t.category)}"></span><b>${esc(t.category)}</b></span><span class="amt tx-card-amt ${t.type === "thu" ? "amt-in" : "amt-out"}">${t.type === "thu" ? "+" : "−"}${fmt(t.amount)}</span></div>${t.content ? `<div class="tx-card-sub muted">${esc(t.content)}</div>` : ""}<div class="tx-card-meta" style="color:#111827;font-size:14px">${fmtDate(t.transaction_date)} · ${esc(t.member_name)} · ${t.type === "thu" ? "Thu" : "Chi"}</div><div class="tx-card-actions">${txButtons(t, vw)}</div></div>`;
 }
 function bindTxActions(root) {
   root.querySelectorAll("button[data-del]").forEach((b) => b.addEventListener("click", async () => {
