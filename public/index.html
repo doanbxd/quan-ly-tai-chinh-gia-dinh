@@ -23,8 +23,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Quản lý tài chính gia đình — v3.9.5 (dùng chung)</title>
-<!-- Quản lý tài chính gia đình v3.9.5 — Một sản phẩm của Xuân Đoàn AI. Nhật ký phiên bản giữ trong README (nội bộ), không hiện cho khách. -->
+<title>Quản lý tài chính gia đình — v3.9.6 (dùng chung)</title>
+<!-- Quản lý tài chính gia đình v3.9.6 — Một sản phẩm của Xuân Đoàn AI. Nhật ký phiên bản giữ trong README (nội bộ), không hiện cho khách. -->
 <style>
   :root { --green:#14532d; --green2:#166534; --green-bright:#166534; --bg:#f1f5f1; --card:#fff; --muted:#475569; --red:#b91c1c; --red-bright:#dc2626; --amber:#92400e; --amber-bright:#d97706; --border:#dbe4db; --ink:#1e293b; }
   * { box-sizing:border-box; }
@@ -291,7 +291,7 @@
     <img src="/logo.png" alt="Logo Quản lý tài chính gia đình" class="home-hero-logo">
     <h1>Quản lý tài chính gia đình</h1>
     <p class="home-tagline">Sổ thu chi cho cả nhà — ghi nhanh, biết ngay tiền đi đâu và tháng này còn bao nhiêu</p>
-    <p style="font-size:16px; max-width:640px; margin:0 auto 14px">Đăng ký xong vào thẳng sổ cá nhân, bấm <b>Ghi thu / Ghi chi</b> là ghi được ngay — không bắt tạo gia đình trước. Muốn cả nhà dùng chung thì mời thêm bằng mã mời, tối đa 4 người một sổ.</p>
+    <p style="font-size:16px; max-width:640px; margin:0 auto 14px">Đăng ký xong vào thẳng sổ cá nhân, bấm <b>Ghi thu / Ghi chi</b> là ghi được ngay. Muốn cả nhà dùng chung thì mời thêm bằng mã mời, tối đa 4 người một sổ.</p>
     <div><span class="home-badge">Dùng thử miễn phí 7 ngày — đủ mọi tính năng Pro như bản trả phí, không cần thẻ</span></div>
     <div class="home-cta">
       <button type="button" id="ctaRegister">Dùng thử miễn phí 7 ngày</button>
@@ -304,14 +304,14 @@
     <h2>Xem thử bên trong app</h2>
     <p class="muted">Hình chụp thật từ app với dữ liệu mẫu — sổ của nhà mình chỉ mình và người nhà được mời mới xem được.</p>
     <div class="home-shots">
-      <figure class="home-shot"><img src="/minh-hoa-so-20261216.jpg" alt="Màn hình tổng quan sổ thu chi trong app (dữ liệu mẫu)" loading="lazy"><figcaption>Tổng quan hôm nay &amp; tháng này (dữ liệu mẫu)</figcaption></figure>
-      <figure class="home-shot"><img src="/minh-hoa-co-van-vay-20261216.jpg" alt="Kết quả cố vấn tài chính vay vốn trong app (dữ liệu mẫu)" loading="lazy"><figcaption>Cố vấn vay vốn kết luận an toàn hay không (dữ liệu mẫu)</figcaption></figure>
+      <figure class="home-shot"><img src="/minh-hoa-so-20261216-v396.jpg" alt="Màn hình tổng quan sổ thu chi trong app (dữ liệu mẫu)" loading="lazy"><figcaption>Tổng quan hôm nay &amp; tháng này (dữ liệu mẫu)</figcaption></figure>
+      <figure class="home-shot"><img src="/minh-hoa-co-van-vay-20261216-v396.jpg" alt="Kết quả cố vấn tài chính vay vốn trong app (dữ liệu mẫu)" loading="lazy"><figcaption>Cố vấn vay vốn kết luận an toàn hay không (dữ liệu mẫu)</figcaption></figure>
     </div>
   </section>
   <section class="card">
     <h2>App giúp gì cho nhà mình?</h2>
     <div class="home-features">
-      <div class="home-feature"><span class="fic">₫</span><b>Vào thẳng sổ, ghi ngay</b><span class="muted">Đăng ký xong có sổ cá nhân dùng ngay, nút Ghi thu / Ghi chi to ngay đầu sổ — không bắt tạo gia đình trước.</span></div>
+      <div class="home-feature"><span class="fic">₫</span><b>Vào thẳng sổ, ghi ngay</b><span class="muted">Đăng ký xong có sổ cá nhân dùng ngay, nút Ghi thu / Ghi chi to ngay đầu sổ, bấm là ghi.</span></div>
       <div class="home-feature"><span class="fic">✎</span><b>Cả nhà chung 1 sổ</b><span class="muted">Mời người nhà bằng mã mời, tối đa 4 người — ai ghi gì cũng rõ là của ai.</span></div>
       <div class="home-feature"><span class="fic">80%</span><b>Ngân sách báo trước</b><span class="muted">Đặt hạn mức từng danh mục, dùng tới 80% app báo trước để kịp giữ tay.</span></div>
       <div class="home-feature"><span class="fic">↻</span><b>Khoản cố định hàng tháng</b><span class="muted">Tiền nhà, tiền điện… ghi 1 lần, mỗi tháng bấm 1 nút là xong.</span></div>
@@ -370,7 +370,7 @@
         <button type="button" class="secondary" id="planProBtn" style="margin-top:10px; width:100%">Chọn gói Pro</button>
       </div>
     </div>
-    <p class="muted" style="margin-top:16px; text-align:center"><b>Dùng thử miễn phí 7 ngày</b> — đủ mọi tính năng Pro như bản trả phí, không cần thẻ. Hết 7 ngày không mua thì tài khoản bị khóa, muốn dùng tiếp thì mua Pro hoặc Trọn đời, dữ liệu vẫn còn nguyên. <b>1 người mua, cả gia đình (tối đa 4 người) cùng dùng Pro</b> — người nhà vào bằng mã mời, không cần mua riêng.</p>
+    <p class="muted" style="margin-top:16px; text-align:center"><b>Dùng thử miễn phí 7 ngày</b> — đủ mọi tính năng Pro như bản trả phí, không cần thẻ. Hết 7 ngày không mua thì tài khoản bị khóa, muốn dùng tiếp thì mua Pro hoặc Trọn đời, dữ liệu vẫn còn nguyên. <b>1 người mua, cả gia đình (tối đa 4 người) cùng dùng Pro</b> — người nhà vào bằng mã mời, cả nhà dùng chung một gói.</p>
     <p class="muted small" style="text-align:center">Giá trên là giá đề xuất, chưa phải giá chốt.</p>
   </section>
   <section class="card">
@@ -378,7 +378,7 @@
     <div class="home-steps">
       <div class="home-step"><span class="n">1</span><b>Nhắn Zalo <span style="white-space:nowrap">0909 889 678</span></b>Nói gói muốn mua (Pro hoặc Trọn đời).</div>
       <div class="home-step"><span class="n">2</span><b>Chuyển khoản</b>Theo hướng dẫn được gửi qua Zalo.</div>
-      <div class="home-step"><span class="n">3</span><b>Báo email đăng ký</b>Anh duyệt tay trong Quản trị, tài khoản dùng được ngay — không cần mã kích hoạt.</div>
+      <div class="home-step"><span class="n">3</span><b>Báo email đăng ký</b>Anh duyệt tay trong Quản trị là tài khoản dùng được ngay.</div>
     </div>
   </section>
   <section class="card home-faq">
@@ -386,7 +386,7 @@
     <details><summary>Dùng thử 7 ngày có đủ tính năng không? Hết hạn thì sao?</summary><p>Dùng thử đủ mọi tính năng Pro như bản trả phí. Hết 7 ngày mà chưa mua thì tài khoản tạm khóa, dữ liệu vẫn giữ nguyên — mua Pro hoặc Trọn đời là dùng lại ngay, không mất gì.</p></details>
     <details><summary>Cả nhà dùng chung thế nào?</summary><p>1 người mua, cả nhà cùng dùng Pro: mời người nhà bằng mã mời, tối đa 4 người một gia đình. Mỗi người đăng nhập bằng tài khoản riêng.</p></details>
     <details><summary>Dữ liệu của nhà mình có riêng tư không?</summary><p>Có. Phải đăng nhập mới xem được sổ, và chỉ người nhà được mời vào sổ mới thấy số liệu. Bạn cũng tự tải file sao lưu về giữ riêng được.</p></details>
-    <details><summary>Mua gói thế nào, có thanh toán tự động không?</summary><p>Mua thủ công qua Zalo <span style="white-space:nowrap">0909 889 678</span>: nhắn Zalo, chuyển khoản theo hướng dẫn, báo email đăng ký — anh duyệt tay trong Quản trị. Không có cổng thanh toán tự động, không cần mã kích hoạt.</p></details>
+    <details><summary>Mua gói thế nào, có thanh toán tự động không?</summary><p>Mua thủ công qua Zalo <span style="white-space:nowrap">0909 889 678</span>: nhắn Zalo, chuyển khoản theo hướng dẫn, báo email đăng ký — anh duyệt tay trong Quản trị là dùng được ngay.</p></details>
     <details><summary>Quên mật khẩu thì làm sao?</summary><p>Ở màn hình đăng nhập bấm “Quên mật khẩu?”, nhập email và số điện thoại đã đăng ký rồi nhắn Zalo. Anh gọi lại đúng số đã đăng ký để xác minh rồi cấp mật khẩu tạm, bạn đăng nhập xong tự đổi mật khẩu mới.</p></details>
   </section>
   <section class="card" id="authCard" style="max-width:560px; margin:0 auto 16px">
@@ -871,7 +871,7 @@
       <label id="importLabel" class="btn-like secondary" tabindex="0" role="button">Nhập file sao lưu <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden"></label>
     </div>
     <p id="importMsg" class="muted">Dữ liệu được lưu an toàn trên web theo từng sổ. Bạn nên tải file sao lưu mỗi tuần và giữ file ở chỗ an toàn. Khi nhập lại file sao lưu, giao dịch sẽ được thêm vào sổ, dữ liệu cũ vẫn giữ nguyên.</p>
-    <p class="muted small" style="text-align:center; margin-top:16px">Quản lý tài chính gia đình v3.9.5 · Một sản phẩm của Xuân Đoàn AI · Zalo <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="white-space:nowrap">0909 889 678</a></p>
+    <p class="muted small" style="text-align:center; margin-top:16px">Quản lý tài chính gia đình v3.9.6 · Một sản phẩm của Xuân Đoàn AI · Zalo <a href="https://zalo.me/0909889678" target="_blank" rel="noopener" style="white-space:nowrap">0909 889 678</a></p>
   </section>
   <section class="card" id="brandCard" data-tabpage="them" style="text-align:center">
     <h2>Một sản phẩm của Xuân Đoàn AI</h2>
