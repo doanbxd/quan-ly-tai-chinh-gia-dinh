@@ -3252,5 +3252,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     </div>
   </div>
 </div>
+<script>
+// Vuốt xuống ở đầu trang = cập nhật bản mới nhất (chuẩn Xuân Đoàn AI 19/12/2026)
+(()=>{let y0=null,pulling=false;const ind=document.createElement('div');ind.id='pullRefresh';ind.style.cssText='position:fixed;top:0;left:50%;transform:translate(-50%,-60px);z-index:99999;background:#14532d;color:#fff;padding:9px 16px;border-radius:0 0 14px 14px;font-size:14px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .15s;pointer-events:none';ind.textContent='↓ Kéo xuống để cập nhật bản mới';document.body.appendChild(ind);
+const atTop=()=>window.scrollY<=0&&document.documentElement.scrollTop<=0;
+document.addEventListener('touchstart',e=>{y0=atTop()?e.touches[0].clientY:null;pulling=false},{passive:true});
+document.addEventListener('touchmove',e=>{if(y0===null)return;const dy=e.touches[0].clientY-y0;if(dy>20&&atTop()){pulling=true;ind.style.transform='translate(-50%,'+Math.min(dy-20,44)+'px)';ind.textContent=dy>95?'↻ Thả tay để cập nhật bản mới nhất':'↓ Kéo xuống để cập nhật bản mới'}},{passive:true});
+document.addEventListener('touchend',async e=>{const dy=y0===null?0:(e.changedTouches[0].clientY-y0);y0=null;if(!pulling||dy<=95){ind.style.transform='translate(-50%,-60px)';return}pulling=false;ind.textContent='↻ Đang cập nhật bản mới nhất…';try{if('serviceWorker' in navigator){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(_){}const u=new URL(location.href);u.searchParams.set('capnhat',Date.now());location.replace(u.toString())},{passive:true});})();
+</script>
 </body>
 </html>
