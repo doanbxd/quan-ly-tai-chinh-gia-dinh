@@ -2,7 +2,7 @@
    App shell: cache-first (chỉ file tĩnh, có phiên bản trong tên cache).
    /api/*: network-only — KHÔNG cache dữ liệu, KHÔNG cache phản hồi lỗi.
    Trang điều hướng: network-first, rớt mạng thì dùng lại vỏ app đã cache. */
-const CACHE_NAME = "qltc-v3.9.11";
+const CACHE_NAME = "qltc-v3.9.12";
 const APP_SHELL = [
   "/",
   "/index.html",

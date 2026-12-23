@@ -64,6 +64,7 @@ import {
   listBackups,
   getBackupJson,
 } from "../_lib.js";
+import { adminMcpKeys, adminMcpRequestDecide } from "../_mcp.js";
 
 // Băm giả để đăng nhập email không tồn tại cũng tốn thời gian như email
 // thật (chống dò tài khoản qua thời gian phản hồi). Không phải mật khẩu ai.
@@ -147,6 +148,9 @@ async function route(env, request, url, method, seg, context) {
     if (seg[1] === "revoke" && method === "POST") return adminRevoke(env, request);
     if (seg[1] === "reset-password" && method === "POST") return adminResetPassword(env, request);
     if (seg[1] === "audit" && method === "GET") return adminAuditLog(env, url);
+    if (seg[1] === "mcp-keys") return adminMcpKeys(env, request, method, seg, adminUser);
+    if (seg[1] === "mcp-requests" && seg[2] === "decide" && method === "POST")
+      return adminMcpRequestDecide(env, request, adminUser);
     if (seg[1] === "backups" && seg.length === 2 && method === "GET") return adminListBackups(env);
     if (seg[1] === "backups" && seg[2] === "run" && method === "POST") return adminRunBackup(env, request, adminUser);
     if (seg[1] === "backups" && seg.length === 4 && seg[3] === "download" && method === "GET") {

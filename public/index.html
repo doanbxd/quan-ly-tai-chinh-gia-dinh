@@ -23,7 +23,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Quản lý tài chính gia đình — v3.9.11 (dùng chung)</title>
+<title>Quản lý tài chính gia đình — v3.9.12 (dùng chung)</title>
 <!-- Quản lý tài chính gia đình v3.9.11 (nâng cấp bảo mật) — Một sản phẩm của Xuân Đoàn AI. Nhật ký phiên bản giữ trong README (nội bộ), không hiện cho khách. -->
 <style>
   :root { --green:#14532d; --green2:#166534; --green-bright:#166534; --bg:#f1f5f1; --card:#fff; --muted:#111827; --red:#b91c1c; --red-bright:#dc2626; --amber:#92400e; --amber-bright:#d97706; --border:#dbe4db; --ink:#111827; }
@@ -561,6 +561,23 @@
       <b class="small">Nhật ký gần nhất</b>
       <div id="adminAuditList" class="small" style="margin-top:6px"></div>
     </div>
+    <hr>
+    <h3 style="font-size:16px; margin:14px 0 4px">🤖 Cổng MCP cho trợ lý AI</h3>
+    <p class="muted">Trợ lý AI kết nối thẳng vào <b>tc.thiennhanland.vn/mcp</b> bằng khóa riêng từng agent. Khóa <b>read</b> chỉ xem số liệu tổng hợp, không xem dữ liệu riêng/số tiền của gia đình nào. Khóa <b>write</b> tạo thêm yêu cầu chờ anh duyệt. Máy chủ chỉ lưu bản băm, khóa hiện đúng 1 lần khi tạo.</p>
+    <div class="flex">
+      <input id="mcpName" type="text" placeholder="Tên agent (ví dụ: Lập)" style="flex:1; min-width:160px">
+      <select id="mcpScope"><option value="read">read — chỉ xem số tổng hợp</option><option value="write">write — xem + tạo yêu cầu chờ duyệt</option></select>
+      <input id="mcpAcct" type="text" placeholder="Mã gia đình (để trống = không xem nhà nào)" style="flex:1; min-width:200px">
+      <button type="button" id="mcpCreateBtn">Tạo khóa MCP</button>
+      <button type="button" id="mcpListBtn" class="secondary">Xem khóa + yêu cầu chờ duyệt</button>
+    </div>
+    <p class="muted" id="mcpMsg"></p>
+    <div id="mcpNewKey" class="hidden" style="border:2px solid var(--green2); background:#f0fdf4; border-radius:14px; padding:14px; margin-top:10px">
+      <b class="small">Khóa chỉ hiện lần này — sao chép gửi riêng cho agent:</b>
+      <p id="mcpKeyText" style="word-break:break-all; font-weight:700; margin:8px 0"></p>
+      <button type="button" id="mcpCopyBtn">Sao chép khóa</button>
+    </div>
+    <div id="mcpList" class="small" style="margin-top:10px"></div>
     <div class="flex" style="margin-top:16px"><button type="button" id="adminBackBtn2">← Quay lại sổ</button></div>
   </section>
   <section class="card">
@@ -2902,6 +2919,56 @@ document.addEventListener("DOMContentLoaded", async () => {
         : "Chưa có nhật ký nào.";
     } catch (err) { $("adminAuditList").textContent = err.message; }
   });
+  /* Cổng MCP v3.9.12: tạo/thu hồi khóa agent + duyệt yêu cầu. */
+  async function loadMcpKeys() {
+    try {
+      const data = await apiReq("/admin/mcp-keys");
+      const pend = (data.requests || []).filter((x) => x.status === "pending");
+      $("mcpList").innerHTML =
+        ((data.keys || []).length ? data.keys.map((k) =>
+          "<div style='padding:6px 0; border-bottom:1px solid #e5e7eb'><b>" + esc(k.name) + "</b> · " + esc(k.scope) +
+          (k.account_scope ? " · phạm vi 1 gia đình" : "") +
+          (k.revoked ? " · <span style='color:#b00020'>đã thu hồi</span>" : "") +
+          "<br><span class='muted'>Tạo " + esc(new Date(k.created_at).toLocaleString("vi-VN")) +
+          (k.last_used_at ? " · dùng cuối " + esc(new Date(k.last_used_at).toLocaleString("vi-VN")) : " · chưa dùng") + "</span>" +
+          (k.revoked ? "" : " <button type='button' class='secondary' data-mcp-revoke='" + esc(k.id) + "'>Thu hồi</button>") + "</div>").join("")
+          : "<p class='muted'>Chưa có khóa MCP nào.</p>") +
+        (pend.length ? "<h4>Yêu cầu chờ duyệt (" + pend.length + ")</h4>" + pend.map((x) =>
+          "<div style='padding:6px 0; border-bottom:1px solid #e5e7eb'><b>" + esc(x.title) + "</b><br><span class='muted'>" +
+          esc(x.agent || "") + " · " + esc(new Date(x.created_at).toLocaleString("vi-VN")) +
+          (x.detail ? " · " + esc(x.detail) : "") + "</span> " +
+          "<button type='button' data-mcp-approve='" + esc(x.id) + "'>Duyệt</button> " +
+          "<button type='button' class='secondary' data-mcp-reject='" + esc(x.id) + "'>Từ chối</button></div>").join("")
+          : "<p class='muted'>Không có yêu cầu MCP nào chờ duyệt.</p>");
+      $("mcpList").querySelectorAll("[data-mcp-revoke]").forEach((b) => b.addEventListener("click", async () => {
+        if (!confirm("Thu hồi khóa này? Agent dùng khóa sẽ bị chặn ngay.")) return;
+        try { await apiReq("/admin/mcp-keys/revoke", { method: "POST", body: JSON.stringify({ id: b.dataset.mcpRevoke }) });
+          $("mcpMsg").textContent = "Đã thu hồi khóa."; loadMcpKeys(); } catch (err) { $("mcpMsg").textContent = err.message; }
+      }));
+      const decide = async (id, decision) => {
+        try { await apiReq("/admin/mcp-requests/decide", { method: "POST", body: JSON.stringify({ id, decision }) });
+          $("mcpMsg").textContent = decision === "approve" ? "Đã duyệt yêu cầu." : "Đã từ chối yêu cầu."; loadMcpKeys(); }
+        catch (err) { $("mcpMsg").textContent = err.message; }
+      };
+      $("mcpList").querySelectorAll("[data-mcp-approve]").forEach((b) => b.addEventListener("click", () => decide(b.dataset.mcpApprove, "approve")));
+      $("mcpList").querySelectorAll("[data-mcp-reject]").forEach((b) => b.addEventListener("click", () => decide(b.dataset.mcpReject, "reject")));
+    } catch (err) { $("mcpMsg").textContent = err.message; }
+  }
+  $("mcpCreateBtn").addEventListener("click", async () => {
+    try {
+      const data = await apiReq("/admin/mcp-keys", { method: "POST", body: JSON.stringify({
+        name: $("mcpName").value.trim(), scope: $("mcpScope").value, account_scope: $("mcpAcct").value.trim() }) });
+      $("mcpKeyText").textContent = data.key;
+      $("mcpNewKey").classList.remove("hidden");
+      $("mcpMsg").textContent = "Đã tạo khóa " + data.scope + " cho " + data.name + ".";
+      loadMcpKeys();
+    } catch (err) { $("mcpMsg").textContent = err.message; }
+  });
+  $("mcpCopyBtn").addEventListener("click", async () => {
+    const ok = await copyText($("mcpKeyText").textContent);
+    toast(ok ? "Đã sao chép khóa MCP." : "Chưa sao chép được — anh bôi đen khóa ở trên để chép nhé.");
+  });
+  $("mcpListBtn").addEventListener("click", loadMcpKeys);
   /* Thẻ Bảo mật tài khoản: cài/tắt xác thực 2 bước. */
   let twoFaSetupData = null;
   $("twoFaSetupBtn").addEventListener("click", async () => {
